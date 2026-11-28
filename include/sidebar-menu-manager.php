@@ -25,7 +25,7 @@ if (!function_exists('chnSidebarItemsForRole')) {
         // Only pre-existing icon names from css/style.css.
         // Routes are project-root relative; unimplemented routes display Soon.
         $items = [
-            'dashboard' => ['label' => 'Dashboard', 'file' => 'pages/dashboard-test.php', 'icon' => 'dashboard'],
+            'dashboard' => ['label' => 'Dashboard', 'file' => 'pages/dashboard.php', 'icon' => 'dashboard'],
             'appointments' => ['label' => 'Appointments', 'file' => 'pages/appointments.php', 'icon' => 'appointments'],
             'patients' => ['label' => 'Patients', 'file' => 'pages/patients.php', 'icon' => 'patients'],
             'cases' => ['label' => 'Medical Cases', 'file' => 'pages/medical-cases.php', 'icon' => 'cases'],
