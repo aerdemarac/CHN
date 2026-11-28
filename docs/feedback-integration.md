@@ -1,17 +1,43 @@
-# Feedback & Support frontend
+# Feedback & Support — Backend & Frontend Integration
 
-One shared `test-endpoints/feedback.php` serves patient, doctor, staff and admin using the existing opt-in `include/prototype-role.php`. Only GET role determines the view. Missing/invalid/array roles default to patient; no session or cookie selects a prototype role. All internal links and form actions preserve it. Role switching intentionally resets the history filter. Sidebar targets now use the relocated path and enable Feedback & Support for patient/doctor/staff. Admin retains its existing navigation and can preview this page by URL or role selector without new menu permissions.
+This document describes the live Feedback & Support implementation in CHN (`pages/feedback.php`, `js/feedback.js`, `css/feedback.css`, `backend/create_feedback.php`, and `backend/respond_feedback.php`).
 
-`include/feedback-preview-data.php` contains isolated fictional feedback and responses using only schema columns. A separate fixture map identifies each demo user. Patient/doctor/staff histories are scoped to that user before filtering; staff starts empty. Admin sees a fictional read-only overview. Pending/Answered are derived from response presence, never stored columns. Responses are associated by feedback_id, with zero or one response per entry. No category, priority or status columns are introduced. Dates, message text and identifiers are escaped on output.
+---
 
-The feedback form checks a required, non-whitespace draft with native maxlength=255 and matching JavaScript validation. The counter uses native UTF-16 length, which conservatively limits supplementary characters (such as emoji) within the schema limit. It also catches overlong programmatically supplied values, without truncating drafts. No fetch, storage, database write or history insertion occurs. Valid drafts display an explicit not-sent/not-saved message. The check button stays disabled without JavaScript. If a POST is manually made to this preview, it does not process or echo the draft and explicitly states nothing was submitted. Do not enter real personal or medical data.
+## 1. Access & Unified Page (`pages/feedback.php`)
 
-Backend dependencies: authenticated feedback reads/writes, validated user ownership, approved admin read scope, server-side nonblank and VARCHAR(255) validation for feedback_msg/response_msg, trusted dates, CSRF protection for authenticated submissions, escaped responses, and enforcement of response.feedback_id uniqueness. Agree Unicode counting with the backend. Replace URL-selected identities with verified identity before connecting real data. No backend interface exists here; do not silently fall back to demo records after a failed live request. No reply/edit/delete/moderation actions are implemented. Add actual send behavior and confirmation only when a documented endpoint confirms persistence.
+- Protected by `requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], false)` (`backend/auth.php`).
+- Unauthenticated users are redirected to `login.php`.
+- The former redundant `pages/complaints-test.php` prototype (and its standalone assets/sidebar link) has been removed so `pages/feedback.php` is the single shared entry point for submitting feedback/complaints and replying to them.
 
-## Local XAMPP verification
+---
 
-The main file is `/Applications/XAMPP/xamppfiles/htdocs/CHN/test-endpoints/feedback.php`. With XAMPP's DocumentRoot set to `/Applications/XAMPP/xamppfiles/htdocs`, open `http://localhost/CHN/test-endpoints/feedback.php?role=patient` (or doctor/staff/admin). The page uses the existing shared shell and local assets.
+## 2. Database Usage (`db/schema.sql`)
 
-The reported 404 was confirmed in Apache logs: requests at 14:40 on 15 November 2026 preceded the files written at 14:42. A fresh request at 14:45 returned HTTP 200. No Apache configuration, branch or authentication change was needed.
+Uses the existing `feedback`, `response`, and `notification` tables without schema changes:
+- **`feedback`**: `feedback_id`, `user_id`, `feedback_msg` (`VARCHAR(255)`), `feedback_date` (`DATE`).
+- **`response`**: `response_id`, `feedback_id` (`UNIQUE` FK), `response_msg` (`VARCHAR(255)`), `response_date` (`DATE`).
+- **`notification`**: Notifies active `admin` accounts when new feedback is submitted, and notifies the author when an admin responds.
 
-The shared page now lives in test-endpoints/; the former root route is removed. Includes use dirname(__DIR__), page assets use ../, and Sidebar targets/file checks use the new project-relative path. Existing form/history filters preserve role.
+---
+
+## 3. Backend Endpoints
+
+### A. `backend/create_feedback.php` (`POST` JSON)
+- **Auth:** `requireRole(['patient', 'doctor', 'healthcare_staff'], true)`.
+- **Validation:** Requires non-empty `feedback_msg` (`<= 255` UTF-8 characters) restricted to CHN's allowed English/Turkish Latin alphabet, digits, whitespace, and standard punctuation (`chnIsValidFeedbackText()`).
+- **Transaction:** Inserts into `feedback` (`user_id = $_SESSION['user_id']`, `feedback_date = CURDATE()`) and creates notifications for active admins.
+- **Responses:** `201 Created` (`ok: true`, created entry payload), `400 INVALID_CHARACTERS`, `422 INVALID_INPUT`, `401`/`403`, `500 SERVER_ERROR`.
+
+### B. `backend/respond_feedback.php` (`POST` JSON)
+- **Auth:** `requireRole(['admin'], true)`.
+- **Validation:** Requires `feedback_id > 0` and valid `response_msg` (`<= 255` UTF-8 characters via `chnIsValidFeedbackText()`).
+- **Send-Once Enforcement:** Locks the target `feedback` row (`FOR UPDATE`), verifies no row exists in `response` (`uq_response_feedback_id`), inserts the single read-only response (`response_date = CURDATE()`), and notifies the feedback author.
+- **Responses:** `200 OK` (`ok: true`, created response payload), `400 INVALID_CHARACTERS`, `404 FEEDBACK_NOT_FOUND`, `409 ALREADY_ANSWERED`, `422 INVALID_INPUT`, `401`/`403`, `500 SERVER_ERROR`.
+
+---
+
+## 4. Frontend Behavior (`js/feedback.js`)
+
+- **Non-admin (`patient`, `doctor`, `healthcare_staff`):** Validates the 255-character limit and permitted character set on `input`, `paste`, `blur`, and `submit`; submits via `fetch()` to `backend/create_feedback.php`; and prepends the new entry directly into the user's history list.
+- **Admin (`admin`):** Displays summary metrics, search (`q`), and status filtering (`All`, `Pending response`, `Answered`), with inline **Respond** forms on pending items that POST to `backend/respond_feedback.php` and transition entries to a read-only answered state without reloading.

@@ -204,3 +204,17 @@ function chnIsValidGpsCoords(mixed $lat, mixed $lng): bool
     }
     return $latFloat >= -90.0 && $latFloat <= 90.0 && $lngFloat >= -180.0 && $lngFloat <= 180.0;
 }
+
+/**
+ * Validate feedback or admin response text (non-empty, <= 255 chars, permitted Latin charset).
+ */
+function chnIsValidFeedbackText(string $value): bool
+{
+    $len = mb_strlen($value, 'UTF-8');
+    if ($len < 1 || $len > 255) {
+        return false;
+    }
+
+    $pattern = '/^[' . CHN_ALLOWED_LETTERS . '0-9\s.,!?@#$%&*()\-_+=\/:;\'"\[\]]+$/u';
+    return preg_match($pattern, $value) === 1;
+}
