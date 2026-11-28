@@ -36,7 +36,13 @@ try {
             chnJsonError('INVALID_INPUT', 'Treatment description contains unsupported characters.', 400);
         }
 
-        $caseStmt = $pdo->prepare('SELECT case_id, department_id, case_state FROM `case` WHERE case_id = :case_id LIMIT 1');
+        $caseStmt = $pdo->prepare(
+            'SELECT c.case_id, c.department_id, c.case_state, p.user_id AS patient_user_id
+             FROM `case` c
+             INNER JOIN `patient` p ON p.patient_id = c.patient_id
+             WHERE c.case_id = :case_id
+             LIMIT 1'
+        );
         $caseStmt->execute([':case_id' => $caseId]);
         $caseRow = $caseStmt->fetch();
         if ($caseRow === false) {
@@ -49,6 +55,7 @@ try {
             chnJsonError('CASE_CLOSED', 'Cannot add active treatment to a closed case.', 409);
         }
 
+        $pdo->beginTransaction();
         $ins = $pdo->prepare(
             "INSERT INTO `treatment` (case_id, doctor_id, treatment_desc, treatment_status)
              VALUES (:case_id, :doctor_id, :treatment_desc, 'active')"
@@ -58,7 +65,10 @@ try {
             ':doctor_id' => $doctorId,
             ':treatment_desc' => $desc,
         ]);
-        chnJsonSuccess(['treatment_id' => (int) $pdo->lastInsertId()], 'Treatment added.', 201);
+        $treatmentId = (int) $pdo->lastInsertId();
+        chnCreateNotification($pdo, (int) $caseRow['patient_user_id'], "A new treatment plan was added to your medical case #{$caseId}.");
+        $pdo->commit();
+        chnJsonSuccess(['treatment_id' => $treatmentId], 'Treatment added.', 201);
     }
 
     $treatmentId = (int) ($input['treatment_id'] ?? 0);
@@ -67,9 +77,10 @@ try {
     }
 
     $tStmt = $pdo->prepare(
-        'SELECT t.treatment_id, c.department_id
+        'SELECT t.treatment_id, t.case_id, c.department_id, p.user_id AS patient_user_id
          FROM `treatment` t
          INNER JOIN `case` c ON c.case_id = t.case_id
+         INNER JOIN `patient` p ON p.patient_id = c.patient_id
          WHERE t.treatment_id = :treatment_id
          LIMIT 1'
     );
@@ -82,21 +93,30 @@ try {
         chnJsonError('FORBIDDEN', 'You can only manage treatments in your department.', 403);
     }
 
+    $pdo->beginTransaction();
     $upd = $pdo->prepare(
         "UPDATE `treatment`
          SET treatment_status = 'inactive', deactivated_by_doctor_id = :doctor_id, completed_at = NOW()
          WHERE treatment_id = :treatment_id"
     );
     $upd->execute([':doctor_id' => $doctorId, ':treatment_id' => $treatmentId]);
+    chnCreateNotification($pdo, (int) $tRow['patient_user_id'], "A treatment in your medical case #{$tRow['case_id']} was marked completed.");
+    $pdo->commit();
 
     chnJsonSuccess(['treatment_id' => $treatmentId], 'Treatment completed.', 200);
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     if ((string) $e->getCode() === '45000') {
         chnJsonError('INVALID_STATE', $e->getMessage(), 409);
     }
     chnLogError('Manage treatment error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to update treatment.', 500);
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     chnLogError('Manage treatment error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to update treatment.', 500);
 }

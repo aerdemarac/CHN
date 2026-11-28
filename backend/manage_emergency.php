@@ -93,7 +93,7 @@ try {
     $pdo->beginTransaction();
 
     $emStmt = $pdo->prepare(
-        'SELECT emergency_id, hospital_id, status, handled_by_staff_id, handled_at
+        'SELECT emergency_id, user_id, hospital_id, status, handled_by_staff_id, handled_at
          FROM `emergency_log`
          WHERE emergency_id = :emergency_id
          LIMIT 1
@@ -137,6 +137,10 @@ try {
         }
 
         $handledAt = date('Y-m-d H:i:s');
+        if ($record['user_id'] !== null) {
+            $hospitalLabel = $staffHospitalName !== null && $staffHospitalName !== '' ? $staffHospitalName : 'healthcare staff';
+            chnCreateNotification($pdo, (int) $record['user_id'], "Your emergency request #{$emergencyId} is now being handled by {$hospitalLabel}.");
+        }
         $pdo->commit();
 
         chnJsonSuccess([
@@ -166,6 +170,9 @@ try {
              WHERE emergency_id = :emergency_id"
         );
         $upd->execute([':emergency_id' => $emergencyId]);
+        if ($record['user_id'] !== null) {
+            chnCreateNotification($pdo, (int) $record['user_id'], "Your emergency request #{$emergencyId} has been marked resolved.");
+        }
         $pdo->commit();
 
         chnJsonSuccess([

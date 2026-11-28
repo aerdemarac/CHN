@@ -50,9 +50,13 @@ return [
     'topbar.notifications_unread' => [
         'other' => 'Bildirimler ({count} okunmamış)',
     ],
+    'topbar.notifications_unread_text' => 'Bildirimler ({count} okunmamış)',
     'topbar.notifications_empty' => 'Henüz bildirim yok.',
     'topbar.notification' => 'Bildirim',
     'topbar.unread' => 'Okunmadı',
+    'topbar.clear_all' => 'Tümünü temizle',
+    'topbar.dismiss' => 'Bildirimi kapat',
+    'topbar.clear_failed' => 'Bildirimler temizlenemedi.',
     'topbar.account_menu' => '{name} — Hesap menüsü',
     'topbar.account_settings' => 'Hesap Ayarları',
     'topbar.log_out' => 'Çıkış yap',

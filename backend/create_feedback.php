@@ -37,15 +37,11 @@ try {
 
     $feedbackId = (int) $pdo->lastInsertId();
 
-    $notifStmt = $pdo->prepare(
-        "INSERT INTO `notification` (user_id, message)
-         SELECT u.user_id, :message
-         FROM `user` u
-         WHERE u.role = 'admin' AND u.is_banned = 0"
+    chnCreateRoleNotification(
+        $pdo,
+        'admin',
+        'New feedback #' . $feedbackId . ' was submitted for review.'
     );
-    $notifStmt->execute([
-        ':message' => 'New feedback #' . $feedbackId . ' was submitted for review.',
-    ]);
 
     $pdo->commit();
 

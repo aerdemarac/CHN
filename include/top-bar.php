@@ -100,16 +100,58 @@ $chnEscapedName = htmlspecialchars((string) $chnResolvedName, ENT_QUOTES, 'UTF-8
 $chnEscapedRole = htmlspecialchars((string) $chnResolvedRole, ENT_QUOTES, 'UTF-8');
 $chnEscapedInitials = htmlspecialchars($chnInitials, ENT_QUOTES, 'UTF-8');
 
-// Optional notifications from a trusted backend (no database required for UI preview).
-// Example array item: ['title' => 'Appointment update', 'message' => '...', 'time' => 'Today', 'read' => false]
-// Do not place patient-sensitive details in notification previews.
-$chnNotifications = is_array($chnNotifications ?? null)
-    ? array_values(array_filter($chnNotifications, 'is_array'))
-    : [];
-$chnUnreadNotifications = count(array_filter(
-    $chnNotifications,
-    static fn(array $notice): bool => empty($notice['read'])
-));
+// Load user notifications from MySQL when an authenticated session is active
+// and the caller did not supply preview notifications.
+$chnHasDbNotifications = false;
+$chnUnreadNotifications = 0;
+
+if (!isset($chnNotifications)) {
+    $chnNotifications = [];
+    $chnSessionUserId = filter_var($_SESSION['user_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($chnSessionActive && $chnSessionUserId !== false && !empty($_SESSION['role'])) {
+        $chnHasDbNotifications = true;
+        try {
+            require_once $chnProjectRoot . '/backend/db.php';
+            $chnPdo = chnGetPdo();
+
+            $chnNotifCountStmt = $chnPdo->prepare('SELECT COUNT(*) FROM `notification` WHERE user_id = :user_id');
+            $chnNotifCountStmt->execute([':user_id' => (int) $chnSessionUserId]);
+            $chnUnreadNotifications = (int) $chnNotifCountStmt->fetchColumn();
+
+            if ($chnUnreadNotifications > 0) {
+                $chnNotifListStmt = $chnPdo->prepare(
+                    'SELECT notification_id, message
+                     FROM `notification`
+                     WHERE user_id = :user_id
+                     ORDER BY notification_id DESC
+                     LIMIT 20'
+                );
+                $chnNotifListStmt->execute([':user_id' => (int) $chnSessionUserId]);
+                $chnDefaultNotifTitle = t('topbar.notification');
+                foreach ($chnNotifListStmt->fetchAll() as $chnNotifRow) {
+                    $chnNotifications[] = [
+                        'id' => (int) $chnNotifRow['notification_id'],
+                        'title' => $chnDefaultNotifTitle,
+                        'message' => (string) $chnNotifRow['message'],
+                        'read' => false,
+                    ];
+                }
+            }
+        } catch (Throwable $chnNotifError) {
+            if (function_exists('chnLogError')) {
+                chnLogError('Topbar notification load error: ' . $chnNotifError->getMessage());
+            }
+        }
+    }
+} else {
+    $chnNotifications = is_array($chnNotifications)
+        ? array_values(array_filter($chnNotifications, 'is_array'))
+        : [];
+    $chnUnreadNotifications = count(array_filter(
+        $chnNotifications,
+        static fn(array $notice): bool => empty($notice['read'])
+    ));
+}
 
 $chnLanguages = CHN_LANGUAGES;
 $chnActiveLang = chnLang();
@@ -160,7 +202,19 @@ $chnActiveLang = chnLang();
             <span class="topbar__emergency-number">112</span>
         </a>
 
-        <div class="topbar__dropdown topbar__notification-dropdown" id="chn-notification-dropdown" data-dropdown>
+        <div class="topbar__dropdown topbar__notification-dropdown" id="chn-notification-dropdown" data-dropdown
+             <?php if ($chnHasDbNotifications): ?>
+             data-notifications-clear-url="<?= htmlspecialchars($chnBaseUrl . 'backend/clear_notifications.php', ENT_QUOTES, 'UTF-8') ?>"
+             data-notifications-get-url="<?= htmlspecialchars($chnBaseUrl . 'backend/get_notifications.php', ENT_QUOTES, 'UTF-8') ?>"
+             data-messages="<?= chnJsMessages([
+                 'notifications' => 'topbar.notifications',
+                 'unreadText' => 'topbar.notifications_unread_text',
+                 'notificationTitle' => 'topbar.notification',
+                 'unread' => 'topbar.unread',
+                 'dismiss' => 'topbar.dismiss',
+                 'clearFailed' => 'topbar.clear_failed',
+             ]) ?>"
+             <?php endif; ?>>
             <button type="button" class="btn btn--outline btn--sm topbar__notification-toggle"
                     id="chn-notification-toggle" data-dropdown-toggle
                     aria-expanded="false"
@@ -169,35 +223,46 @@ $chnActiveLang = chnLang();
                 <img class="topbar__bell-image"
                      src="<?= htmlspecialchars($chnBaseUrl . 'assets/icons/bell.svg', ENT_QUOTES, 'UTF-8') ?>"
                      alt="" width="20" height="20" aria-hidden="true">
-                <?php if ($chnUnreadNotifications > 0): ?>
-                    <span class="topbar__notification-count" aria-hidden="true"><?= $chnUnreadNotifications > 99 ? '99+' : $chnUnreadNotifications ?></span>
-                <?php endif; ?>
+                <span class="topbar__notification-count" id="chn-notification-count" aria-hidden="true"<?= $chnUnreadNotifications > 0 ? '' : ' hidden' ?>><?= $chnUnreadNotifications > 99 ? '99+' : $chnUnreadNotifications ?></span>
             </button>
             <div class="topbar__menu topbar__menu--notifications" id="chn-notification-menu"
                  data-dropdown-menu role="region" aria-label="<?= te('topbar.notifications') ?>" hidden>
-                <div class="topbar__notifications-title"><?= te('topbar.notifications') ?></div>
-                <?php if ($chnNotifications === []): ?>
-                    <p class="topbar__notifications-empty"><?= te('topbar.notifications_empty') ?></p>
-                <?php else: ?>
-                    <div class="topbar__notification-list">
-                        <?php foreach ($chnNotifications as $chnNotification): ?>
-                            <div class="topbar__notification-item<?= empty($chnNotification['read']) ? ' topbar__notification-item--unread' : '' ?>">
-                                <div class="topbar__notification-heading">
-                                    <strong><?= htmlspecialchars((string)($chnNotification['title'] ?? t('topbar.notification')), ENT_QUOTES, 'UTF-8') ?></strong>
+                <div class="topbar__notifications-header">
+                    <span class="topbar__notifications-title"><?= te('topbar.notifications') ?></span>
+                    <?php if ($chnHasDbNotifications): ?>
+                        <button type="button" class="topbar__notifications-clear" id="chn-notifications-clear"<?= $chnNotifications === [] ? ' hidden' : '' ?>>
+                            <?= te('topbar.clear_all') ?>
+                        </button>
+                    <?php endif; ?>
+                </div>
+                <p class="topbar__notifications-empty" id="chn-notifications-empty"<?= $chnNotifications === [] ? '' : ' hidden' ?>><?= te('topbar.notifications_empty') ?></p>
+                <div class="topbar__notification-list" id="chn-notification-list"<?= $chnNotifications === [] ? ' hidden' : '' ?>>
+                    <?php foreach ($chnNotifications as $chnNotification):
+                        $chnNotifId = (int) ($chnNotification['id'] ?? 0);
+                    ?>
+                        <div class="topbar__notification-item<?= empty($chnNotification['read']) ? ' topbar__notification-item--unread' : '' ?>"<?= $chnNotifId > 0 ? ' data-notification-id="' . $chnNotifId . '"' : '' ?>>
+                            <div class="topbar__notification-heading">
+                                <strong><?= htmlspecialchars((string)($chnNotification['title'] ?? t('topbar.notification')), ENT_QUOTES, 'UTF-8') ?></strong>
+                                <span class="topbar__notification-controls">
                                     <?php if (empty($chnNotification['read'])): ?>
                                         <span class="topbar__notification-dot" aria-label="<?= te('topbar.unread') ?>"></span>
                                     <?php endif; ?>
-                                </div>
-                                <?php if (!empty($chnNotification['message'])): ?>
-                                    <p><?= htmlspecialchars((string)$chnNotification['message'], ENT_QUOTES, 'UTF-8') ?></p>
-                                <?php endif; ?>
-                                <?php if (!empty($chnNotification['time'])): ?>
-                                    <small><?= htmlspecialchars((string)$chnNotification['time'], ENT_QUOTES, 'UTF-8') ?></small>
-                                <?php endif; ?>
+                                    <?php if ($chnHasDbNotifications && $chnNotifId > 0): ?>
+                                        <button type="button" class="topbar__notification-dismiss"
+                                                data-dismiss-notification="<?= $chnNotifId ?>"
+                                                aria-label="<?= te('topbar.dismiss') ?>">&times;</button>
+                                    <?php endif; ?>
+                                </span>
                             </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
+                            <?php if (!empty($chnNotification['message'])): ?>
+                                <p><?= htmlspecialchars((string)$chnNotification['message'], ENT_QUOTES, 'UTF-8') ?></p>
+                            <?php endif; ?>
+                            <?php if (!empty($chnNotification['time'])): ?>
+                                <small><?= htmlspecialchars((string)$chnNotification['time'], ENT_QUOTES, 'UTF-8') ?></small>
+                            <?php endif; ?>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
             </div>
         </div>
 

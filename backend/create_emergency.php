@@ -178,15 +178,11 @@ try {
 
     $emergencyId = (int) $pdo->lastInsertId();
 
-    $notifStmt = $pdo->prepare(
-        "INSERT INTO `notification` (user_id, message)
-         SELECT u.user_id, :message
-         FROM `user` u
-         WHERE u.role = 'healthcare_staff' AND u.is_banned = 0"
+    chnCreateRoleNotification(
+        $pdo,
+        'healthcare_staff',
+        'New emergency alert #' . $emergencyId . ' requires triage review.'
     );
-    $notifStmt->execute([
-        ':message' => 'New emergency alert #' . $emergencyId . ' requires triage review.',
-    ]);
 
     $pdo->commit();
 

@@ -67,13 +67,15 @@ try {
     $departmentId = (int) $caseRow['department_id'];
 
     $docStmt = $pdo->prepare(
-        'SELECT doctor_id FROM `doctor` WHERE doctor_id = :doctor_id AND department_id = :department_id LIMIT 1'
+        'SELECT doctor_id, user_id FROM `doctor` WHERE doctor_id = :doctor_id AND department_id = :department_id LIMIT 1'
     );
     $docStmt->execute([':doctor_id' => $doctorId, ':department_id' => $departmentId]);
-    if ($docStmt->fetch() === false) {
+    $docRow = $docStmt->fetch();
+    if ($docRow === false) {
         $pdo->rollBack();
         chnJsonError('INVALID_INPUT', 'Selected doctor does not belong to the case department.', 422);
     }
+    $doctorUserId = (int) $docRow['user_id'];
 
     if ($appointmentId > 0) {
         $existingStmt = $pdo->prepare(
@@ -136,6 +138,8 @@ try {
             ':id' => $appointmentId,
             ':patient_id' => $patientId,
         ]);
+        chnCreateNotification($pdo, $sessionUser['user_id'], "Appointment #{$appointmentId} was rescheduled to {$dateStr} at {$timeStr}.");
+        chnCreateNotification($pdo, $doctorUserId, "Appointment #{$appointmentId} was rescheduled to {$dateStr} at {$timeStr}.");
         $pdo->commit();
         chnJsonSuccess(['appointment_id' => $appointmentId], 'Appointment rescheduled.', 200);
     }
@@ -153,6 +157,8 @@ try {
         ':appointment_time' => $timeSql,
     ]);
     $newId = (int) $pdo->lastInsertId();
+    chnCreateNotification($pdo, $sessionUser['user_id'], "Your appointment #{$newId} is confirmed for {$dateStr} at {$timeStr}.");
+    chnCreateNotification($pdo, $doctorUserId, "New appointment #{$newId} was booked for {$dateStr} at {$timeStr}.");
     $pdo->commit();
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
