@@ -381,7 +381,7 @@ require $chnProjectRoot . '/include/top-bar.php';
                 <div class="empty-state">
                     <h2 class="empty-state__title" id="appointments-admin-title"><?= te('appointments.admin_title') ?></h2>
                     <p class="empty-state__text"><?= te('appointments.admin_text') ?></p>
-                    <a class="btn btn--outline" href="dashboard-test.php"><?= te('appointments.back_dashboard') ?></a>
+                    <a class="btn btn--outline" href="dashboard.php"><?= te('appointments.back_dashboard') ?></a>
                 </div>
             </section>
         <?php else: ?>

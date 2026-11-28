@@ -88,9 +88,7 @@ function chnDestroySession(): void
  */
 function chnDashboardUrlForRole(string $role): string
 {
-    $allowed = ['patient', 'doctor', 'healthcare_staff', 'admin'];
-    $safeRole = in_array($role, $allowed, true) ? $role : 'patient';
-    return 'pages/dashboard-test.php?' . http_build_query(['role' => $safeRole]);
+    return 'pages/dashboard.php';
 }
 
 /**

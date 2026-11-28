@@ -1,5 +1,15 @@
 <?php
-require_once __DIR__ . '/../include/i18n.php';
+declare(strict_types=1);
+
+$chnProjectRoot = dirname(__DIR__);
+require_once $chnProjectRoot . '/backend/auth.php';
+require_once $chnProjectRoot . '/backend/db.php';
+require_once $chnProjectRoot . '/include/i18n.php';
+require_once $chnProjectRoot . '/include/departments.php';
+
+$sessionUser = requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], false);
+$dashboardRole = $sessionUser['role'];
+$userId = $sessionUser['user_id'];
 
 $dashboardRoles = [
     'patient'          => t('role.patient'),
@@ -7,10 +17,6 @@ $dashboardRoles = [
     'healthcare_staff' => t('role.healthcare_staff'),
     'admin'            => t('role.admin'),
 ];
-
-$dashboardRole =isset($_GET['role']) && is_string($_GET['role']) && isset($dashboardRoles[$_GET['role']])
-    ? $_GET['role']
-    : 'patient';
 
 $dashboardToday = new DateTimeImmutable('today');
 $dashboardTodayKey = $dashboardToday->format('Y-m-d');
@@ -35,7 +41,7 @@ $dashboardCaseStates = [
 
 function dashboardEscape(string $value): string
 {
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function dashboardNumber(int $value): string
@@ -48,35 +54,23 @@ function dashboardLowerFirst(string $value): string
     return mb_strtolower(mb_substr($value, 0, 1, 'UTF-8'), 'UTF-8') . mb_substr($value, 1, null, 'UTF-8');
 }
 
-function dashboardDate(int $days): string
-{
-    return (new DateTimeImmutable('today'))->modify(sprintf('%+d days', $days))->format('Y-m-d');
-}
-
-function dashboardPage(?string $file, string $role): ?string
+function dashboardPage(?string $file): ?string
 {
     if ($file === null) {
         return null;
     }
 
-    $query = '?' . http_build_query(['role' => $role]);
-
-    if (is_file(dirname(__DIR__) . '/' . $file)) {
-        return '../' . $file . $query;
+    $pathOnly = strtok($file, '?') ?: $file;
+    if (is_file(dirname(__DIR__) . '/' . $pathOnly) || is_file(__DIR__ . '/' . basename($pathOnly))) {
+        return $file;
     }
 
-    if (is_file(__DIR__ . '/' . basename($file))) {
-        return basename($file) . $query;
-    }
-
-    $demo = pathinfo($file, PATHINFO_FILENAME) . '-test.php';
-
-    return is_file(__DIR__ . '/' . $demo) ? $demo . $query : null;
+    return null;
 }
 
-function dashboardButton(string $label, ?string $file, string $class, string $role): string
+function dashboardButton(string $label, ?string $file, string $class): string
 {
-    $page = dashboardPage($file, $role);
+    $page = dashboardPage($file);
 
     if ($page === null) {
         return '<button type="button" class="' . $class . '" disabled>' . dashboardEscape($label) . '</button>';
@@ -85,9 +79,14 @@ function dashboardButton(string $label, ?string $file, string $class, string $ro
     return '<a class="' . $class . '" href="' . dashboardEscape($page) . '">' . dashboardEscape($label) . '</a>';
 }
 
-function dashboardRelativeDay(string $date, DateTimeImmutable $today): string
+function dashboardRelativeDay(?string $date, DateTimeImmutable $today): string
 {
-    $days = (int) $today->diff(new DateTimeImmutable($date))->format('%r%a');
+    $parsed = ($date !== null && $date !== '') ? DateTimeImmutable::createFromFormat('!Y-m-d', $date) : false;
+    if ($parsed === false) {
+        return t('dashboard.today');
+    }
+
+    $days = (int) $parsed->diff($today)->format('%r%a');
 
     if ($days === 0) {
         return t('dashboard.today');
@@ -127,412 +126,388 @@ function dashboardStatusBadge(string $value, array $statuses): string
 
 function dashboardSortCases(array $cases, array $tiers): array
 {
-    usort($cases, function (array $a, array $b) use ($tiers): int {
+    usort($cases, static function (array $a, array $b) use ($tiers): int {
         return [
             $a['case_state'] === 'open' ? 0 : 1,
             $tiers[$a['tier_color']]['order'] ?? 9,
+            -((int) $a['case_id']),
         ] <=> [
             $b['case_state'] === 'open' ? 0 : 1,
             $tiers[$b['tier_color']]['order'] ?? 9,
+            -((int) $b['case_id']),
         ];
     });
 
     return $cases;
 }
 
-$dashboardUsers = [
-    'patient'          => ['name' => 'Elif',    'surname' => 'Arslan',    'display' => 'Elif Arslan'],
-    'doctor'           => ['name' => 'Andreas', 'surname' => 'Kyrou',     'display' => 'Dr. Andreas Kyrou'],
-    'healthcare_staff' => ['name' => 'Zeynep',  'surname' => 'Şahin',     'display' => 'Zeynep Şahin'],
-    'admin'            => ['name' => 'Nikos',   'surname' => 'Demetriou', 'display' => 'Nikos Demetriou'],
+$firstName = trim($sessionUser['name']);
+$surname = trim($sessionUser['surname']);
+$dashboardGreeting = $dashboardRole === 'doctor'
+    ? t('dashboard.doctor_name', ['surname' => $surname !== '' ? $surname : $firstName])
+    : ($firstName !== '' ? $firstName : ($dashboardRoles[$dashboardRole] ?? 'CHN'));
+
+$dashboardAppointments = [];
+$dashboardUpcoming = [];
+$dashboardTodayAppointments = [];
+$dashboardCases = [];
+$dashboardOpenCaseRows = [];
+$dashboardCasesById = [];
+$dashboardFeedback = [];
+$dashboardEmergencies = [];
+$dashboardOpenCases = 0;
+$dashboardCompletedVisits = 0;
+$dashboardNeedsCare = 0;
+$dashboardEmergenciesToday = 0;
+$dashboardTierCounts = ['orange' => 0, 'yellow' => 0, 'green' => 0];
+$dashboardTierTotal = 0;
+$dashboardDepartment = '';
+$dashboardHospitalName = null;
+$dashboardUserCounts = ['patient' => 0, 'doctor' => 0, 'healthcare_staff' => 0, 'admin' => 0];
+$dashboardUserTotal = 0;
+$dashboardEstablishmentStaffTotal = 0;
+$dashboardOpenComplaints = 0;
+$dashboardUserRoleNotes = [
+    'patient'          => t('dashboard.self_registered'),
+    'doctor'           => t('dashboard.created_by_admins'),
+    'healthcare_staff' => t('dashboard.created_by_admins'),
+    'admin'            => t('dashboard.created_by_admins'),
 ];
 
-$dashboardUser = $dashboardUsers[$dashboardRole];
-$dashboardGreeting = $dashboardRole === 'doctor'
-    ? t('dashboard.doctor_name', ['surname' => $dashboardUser['surname']])
-    : $dashboardUser['name'];
+try {
+    $pdo = chnGetPdo();
+    $scope = chnGetUserHospitalScope($pdo, $sessionUser);
 
-if ($dashboardRole === 'patient') {
-    $dashboardAppointments = [
-        [
-            'appointment_id'     => 501,
-            'case_id'            => 1042,
-            'appointment_date'   => dashboardDate(2),
-            'appointment_time'   => '10:30:00',
-            'appointment_status' => 'confirmed',
-            'doctor_name'        => 'Dr. Andreas Kyrou',
-            'department_name'    => 'Cardiology',
-        ],
-        [
-            'appointment_id'     => 502,
-            'case_id'            => 1038,
-            'appointment_date'   => dashboardDate(9),
-            'appointment_time'   => '14:00:00',
-            'appointment_status' => 'pending',
-            'doctor_name'        => 'Dr. Selin Aydın',
-            'department_name'    => 'Dermatology',
-        ],
-        [
-            'appointment_id'     => 497,
-            'case_id'            => 1011,
-            'appointment_date'   => dashboardDate(-12),
-            'appointment_time'   => '09:00:00',
-            'appointment_status' => 'completed',
-            'doctor_name'        => 'Dr. Can Öztürk',
-            'department_name'    => 'Internal Medicine',
-        ],
-        [
-            'appointment_id'     => 489,
-            'case_id'            => 1042,
-            'appointment_date'   => dashboardDate(-30),
-            'appointment_time'   => '11:15:00',
-            'appointment_status' => 'completed',
-            'doctor_name'        => 'Dr. Andreas Kyrou',
-            'department_name'    => 'Cardiology',
-        ],
-    ];
+    if ($dashboardRole === 'patient') {
+        $patStmt = $pdo->prepare('SELECT patient_id FROM `patient` WHERE user_id = :user_id LIMIT 1');
+        $patStmt->execute([':user_id' => $userId]);
+        $patRow = $patStmt->fetch();
 
-    $dashboardCases = dashboardSortCases([
-        [
-            'case_id'         => 1011,
-            'department_name' => 'Internal Medicine',
-            'tier_color'      => 'green',
-            'case_state'      => 'closed',
-            'treatment_desc'  => 'Routine check-up completed, no further visits needed.',
-        ],
-        [
-            'case_id'         => 1042,
-            'department_name' => 'Cardiology',
-            'tier_color'      => 'orange',
-            'case_state'      => 'open',
-            'treatment_desc'  => 'Blood pressure monitoring and medication review.',
-        ],
-        [
-            'case_id'         => 1038,
-            'department_name' => 'Dermatology',
-            'tier_color'      => 'yellow',
-            'case_state'      => 'open',
-            'treatment_desc'  => 'Topical treatment, follow-up in four weeks.',
-        ],
-    ], $dashboardTiers);
+        if ($patRow !== false) {
+            $patientId = (int) $patRow['patient_id'];
 
-    $dashboardUpcoming = array_values(array_filter(
-        $dashboardAppointments,
-        fn (array $item): bool => $item['appointment_date'] >= $dashboardTodayKey
-            && in_array($item['appointment_status'], ['pending', 'confirmed'], true)
-    ));
-    usort(
-        $dashboardUpcoming,
-        fn (array $a, array $b): int => [$a['appointment_date'], $a['appointment_time']]
-            <=> [$b['appointment_date'], $b['appointment_time']]
-    );
+            $apptStmt = $pdo->prepare(
+                "SELECT a.appointment_id, a.case_id, a.appointment_date, a.appointment_time, a.appointment_status,
+                        CONCAT('Dr. ', du.name, ' ', du.surname) AS doctor_name,
+                        dep.department_name
+                 FROM `appointment` a
+                 INNER JOIN `doctor` d ON d.doctor_id = a.doctor_id
+                 INNER JOIN `user` du ON du.user_id = d.user_id
+                 INNER JOIN `department` dep ON dep.department_id = a.department_id
+                 WHERE a.patient_id = :patient_id
+                 ORDER BY a.appointment_date ASC, a.appointment_time ASC"
+            );
+            $apptStmt->execute([':patient_id' => $patientId]);
+            foreach ($apptStmt->fetchAll() as $row) {
+                $item = [
+                    'appointment_id'     => (int) $row['appointment_id'],
+                    'case_id'            => (int) $row['case_id'],
+                    'appointment_date'   => (string) $row['appointment_date'],
+                    'appointment_time'   => (string) $row['appointment_time'],
+                    'appointment_status' => (string) $row['appointment_status'],
+                    'doctor_name'        => trim((string) $row['doctor_name']),
+                    'department_name'    => chnDepartmentLabel((string) $row['department_name']),
+                ];
+                $dashboardAppointments[] = $item;
+                if ($item['appointment_date'] >= $dashboardTodayKey && in_array($item['appointment_status'], ['pending', 'confirmed'], true)) {
+                    $dashboardUpcoming[] = $item;
+                }
+                if ($item['appointment_status'] === 'completed') {
+                    $dashboardCompletedVisits += 1;
+                }
+            }
 
-    $dashboardOpenCases = count(array_filter($dashboardCases, fn (array $item): bool => $item['case_state'] === 'open'));
-    $dashboardCompletedVisits = count(array_filter(
-        $dashboardAppointments,
-        fn (array $item): bool => $item['appointment_status'] === 'completed'
-    ));
+            $caseStmt = $pdo->prepare(
+                "SELECT c.case_id, c.tier_color, c.case_state, c.case_description,
+                        dep.department_name,
+                        (SELECT t.treatment_desc FROM `treatment` t
+                         WHERE t.case_id = c.case_id
+                         ORDER BY t.treatment_date DESC, t.treatment_id DESC LIMIT 1) AS latest_treatment
+                 FROM `case` c
+                 INNER JOIN `department` dep ON dep.department_id = c.department_id
+                 WHERE c.patient_id = :patient_id"
+            );
+            $caseStmt->execute([':patient_id' => $patientId]);
+            $rawCases = [];
+            foreach ($caseStmt->fetchAll() as $row) {
+                $desc = trim((string) ($row['latest_treatment'] ?? ''));
+                if ($desc === '') {
+                    $desc = trim((string) ($row['case_description'] ?? ''));
+                }
+                $rawCases[] = [
+                    'case_id'         => (int) $row['case_id'],
+                    'department_name' => chnDepartmentLabel((string) $row['department_name']),
+                    'tier_color'      => (string) $row['tier_color'],
+                    'case_state'      => (string) $row['case_state'],
+                    'treatment_desc'  => $desc,
+                ];
+            }
+            $dashboardCases = dashboardSortCases($rawCases, $dashboardTiers);
+            $dashboardOpenCases = count(array_filter($dashboardCases, static fn(array $item): bool => $item['case_state'] === 'open'));
+        }
 
-    $dashboardFeedback = [
-        [
-            'feedback_id'   => 282,
-            'feedback_msg'  => 'A reminder the day before my appointment would be very helpful.',
-            'feedback_date' => dashboardDate(-20),
-            'response_date' => dashboardDate(-18),
-        ],
-        [
-            'feedback_id'   => 304,
-            'feedback_msg'  => 'The appointment confirmation email arrived two hours late.',
-            'feedback_date' => dashboardDate(-1),
-            'response_date' => null,
-        ],
-        [
-            'feedback_id'   => 261,
-            'feedback_msg'  => 'Booking my first appointment was quick and easy, thank you.',
-            'feedback_date' => dashboardDate(-41),
-            'response_date' => dashboardDate(-40),
-        ],
-    ];
-    usort(
-        $dashboardFeedback,
-        fn (array $a, array $b): int => $b['feedback_date'] <=> $a['feedback_date']
-    );
-    $dashboardFeedback = array_slice($dashboardFeedback, 0, 2);
-} elseif ($dashboardRole === 'doctor') {
-    $dashboardDepartment = 'Cardiology';
+        $fbStmt = $pdo->prepare(
+            "SELECT f.feedback_id, f.feedback_msg, f.feedback_date, r.response_date
+             FROM `feedback` f
+             LEFT JOIN `response` r ON r.feedback_id = f.feedback_id
+             WHERE f.user_id = :user_id
+             ORDER BY f.feedback_date DESC, f.feedback_id DESC
+             LIMIT 2"
+        );
+        $fbStmt->execute([':user_id' => $userId]);
+        foreach ($fbStmt->fetchAll() as $row) {
+            $dashboardFeedback[] = [
+                'feedback_id'   => (int) $row['feedback_id'],
+                'feedback_msg'  => (string) $row['feedback_msg'],
+                'feedback_date' => (string) $row['feedback_date'],
+                'response_date' => $row['response_date'] !== null ? (string) $row['response_date'] : null,
+            ];
+        }
+    } elseif ($dashboardRole === 'doctor') {
+        $dashboardDepartment = $scope['department_name'] !== null
+            ? chnDepartmentLabel((string) $scope['department_name'])
+            : t('role.doctor');
 
-    $dashboardCases = dashboardSortCases([
-        [
-            'case_id'        => 1027,
-            'patient_name'   => 'Sophia Ioannou',
-            'tier_color'     => 'green',
-            'case_state'     => 'closed',
-            'treatment_desc' => 'Routine screening completed, no findings.',
-        ],
-        [
-            'case_id'        => 1033,
-            'patient_name'   => 'Hasan Çelik',
-            'tier_color'     => 'yellow',
-            'case_state'     => 'closed',
-            'treatment_desc' => 'Medication adjusted, condition stable.',
-        ],
-        [
-            'case_id'        => 1042,
-            'patient_name'   => 'Elif Arslan',
-            'tier_color'     => 'orange',
-            'case_state'     => 'open',
-            'treatment_desc' => 'Blood pressure monitoring and medication review.',
-        ],
-        [
-            'case_id'        => 1049,
-            'patient_name'   => 'Andreas Georgiou',
-            'tier_color'     => 'green',
-            'case_state'     => 'open',
-            'treatment_desc' => 'Post-operative check, recovering well.',
-        ],
-        [
-            'case_id'        => 1051,
-            'patient_name'   => 'Mehmet Yıldız',
-            'tier_color'     => 'yellow',
-            'case_state'     => 'open',
-            'treatment_desc' => 'Irregular heartbeat, 24-hour Holter test requested.',
-        ],
-        [
-            'case_id'        => 1056,
-            'patient_name'   => 'Maria Kouppa',
-            'tier_color'     => 'orange',
-            'case_state'     => 'open',
-            'treatment_desc' => 'Chest pain under observation, ECG scheduled.',
-        ],
-        [
-            'case_id'        => 1060,
-            'patient_name'   => 'Ayşe Demir',
-            'tier_color'     => 'yellow',
-            'case_state'     => 'open',
-            'treatment_desc' => 'Shortness of breath on exertion, echocardiogram planned.',
-        ],
-    ], $dashboardTiers);
+        $docStmt = $pdo->prepare('SELECT doctor_id, department_id FROM `doctor` WHERE user_id = :user_id LIMIT 1');
+        $docStmt->execute([':user_id' => $userId]);
+        $docRow = $docStmt->fetch();
 
-    $dashboardCasesById = array_column($dashboardCases, null, 'case_id');
-    $dashboardOpenCaseRows = array_values(array_filter(
-        $dashboardCases,
-        fn (array $item): bool => $item['case_state'] === 'open'
-    ));
+        if ($docRow !== false) {
+            $doctorId = (int) $docRow['doctor_id'];
+            $departmentId = (int) $docRow['department_id'];
 
-    $dashboardAppointments = [
-        [
-            'appointment_id'     => 611,
-            'case_id'            => 1060,
-            'appointment_date'   => $dashboardTodayKey,
-            'appointment_time'   => '15:00:00',
-            'appointment_status' => 'pending',
-        ],
-        [
-            'appointment_id'     => 608,
-            'case_id'            => 1056,
-            'appointment_date'   => $dashboardTodayKey,
-            'appointment_time'   => '09:00:00',
-            'appointment_status' => 'completed',
-        ],
-        [
-            'appointment_id'     => 609,
-            'case_id'            => 1051,
-            'appointment_date'   => $dashboardTodayKey,
-            'appointment_time'   => '10:30:00',
-            'appointment_status' => 'confirmed',
-        ],
-        [
-            'appointment_id'     => 610,
-            'case_id'            => 1049,
-            'appointment_date'   => $dashboardTodayKey,
-            'appointment_time'   => '13:15:00',
-            'appointment_status' => 'confirmed',
-        ],
-        [
-            'appointment_id'     => 612,
-            'case_id'            => 1042,
-            'appointment_date'   => dashboardDate(2),
-            'appointment_time'   => '10:30:00',
-            'appointment_status' => 'confirmed',
-        ],
-    ];
+            $caseStmt = $pdo->prepare(
+                "SELECT c.case_id, c.tier_color, c.case_state, c.case_description,
+                        CONCAT(pu.name, ' ', pu.surname) AS patient_name,
+                        (SELECT t.treatment_desc FROM `treatment` t
+                         WHERE t.case_id = c.case_id
+                         ORDER BY t.treatment_date DESC, t.treatment_id DESC LIMIT 1) AS latest_treatment
+                 FROM `case` c
+                 INNER JOIN `patient` p ON p.patient_id = c.patient_id
+                 INNER JOIN `user` pu ON pu.user_id = p.user_id
+                 WHERE c.department_id = :department_id"
+            );
+            $caseStmt->execute([':department_id' => $departmentId]);
+            $rawCases = [];
+            foreach ($caseStmt->fetchAll() as $row) {
+                $desc = trim((string) ($row['latest_treatment'] ?? ''));
+                if ($desc === '') {
+                    $desc = trim((string) ($row['case_description'] ?? ''));
+                }
+                $rawCases[] = [
+                    'case_id'        => (int) $row['case_id'],
+                    'patient_name'   => trim((string) $row['patient_name']),
+                    'tier_color'     => (string) $row['tier_color'],
+                    'case_state'     => (string) $row['case_state'],
+                    'treatment_desc' => $desc,
+                ];
+            }
+            $dashboardCases = dashboardSortCases($rawCases, $dashboardTiers);
+            $dashboardCasesById = array_column($dashboardCases, null, 'case_id');
+            $dashboardOpenCaseRows = array_values(array_filter(
+                $dashboardCases,
+                static fn(array $item): bool => $item['case_state'] === 'open'
+            ));
+            $dashboardOpenCases = count($dashboardOpenCaseRows);
+            $dashboardNeedsCare = count(array_filter(
+                $dashboardOpenCaseRows,
+                static fn(array $item): bool => $item['tier_color'] === 'orange'
+            ));
 
-    $dashboardTodayAppointments = array_values(array_filter(
-        $dashboardAppointments,
-        fn (array $item): bool => $item['appointment_date'] === $dashboardTodayKey
-            && $item['appointment_status'] !== 'cancelled'
-    ));
-    usort(
-        $dashboardTodayAppointments,
-        fn (array $a, array $b): int => $a['appointment_time'] <=> $b['appointment_time']
-    );
+            $apptStmt = $pdo->prepare(
+                "SELECT a.appointment_id, a.case_id, a.appointment_date, a.appointment_time, a.appointment_status,
+                        CONCAT(pu.name, ' ', pu.surname) AS patient_name,
+                        c.tier_color
+                 FROM `appointment` a
+                 INNER JOIN `patient` p ON p.patient_id = a.patient_id
+                 INNER JOIN `user` pu ON pu.user_id = p.user_id
+                 INNER JOIN `case` c ON c.case_id = a.case_id
+                 WHERE a.doctor_id = :doctor_id
+                   AND a.appointment_date = CURDATE()
+                   AND a.appointment_status <> 'cancelled'
+                 ORDER BY a.appointment_time ASC"
+            );
+            $apptStmt->execute([':doctor_id' => $doctorId]);
+            foreach ($apptStmt->fetchAll() as $row) {
+                $dashboardTodayAppointments[] = [
+                    'appointment_id'     => (int) $row['appointment_id'],
+                    'case_id'            => (int) $row['case_id'],
+                    'appointment_date'   => (string) $row['appointment_date'],
+                    'appointment_time'   => (string) $row['appointment_time'],
+                    'appointment_status' => (string) $row['appointment_status'],
+                    'patient_name'       => trim((string) $row['patient_name']),
+                    'tier_color'         => (string) $row['tier_color'],
+                ];
+            }
+        }
+    } elseif ($dashboardRole === 'healthcare_staff') {
+        $staffHospitalId = $scope['hospital_id'];
+        $dashboardHospitalName = $scope['hospital_name'];
 
-    $dashboardOpenCases = count($dashboardOpenCaseRows);
-    $dashboardNeedsCare = count(array_filter(
-        $dashboardOpenCaseRows,
-        fn (array $item): bool => $item['tier_color'] === 'orange'
-    ));
-} elseif ($dashboardRole === 'healthcare_staff') {
-    $dashboardEmergencies = [
-        [
-            'emergency_id'       => 87,
-            'patient_name'       => 'Eleni Christou',
-            'emergency_date'     => $dashboardTodayKey,
-            'emergency_time'     => '08:15:00',
-            'emergency_location' => 'Famagusta, Salamis Road',
-        ],
-        [
-            'emergency_id'       => 88,
-            'patient_name'       => 'Kemal Aksoy',
-            'emergency_date'     => $dashboardTodayKey,
-            'emergency_time'     => '11:42:00',
-            'emergency_location' => 'Kyrenia, harbour area',
-        ],
-        [
-            'emergency_id'       => 85,
-            'patient_name'       => 'Murat Eren',
-            'emergency_date'     => dashboardDate(-1),
-            'emergency_time'     => '22:05:00',
-            'emergency_location' => 'Nicosia, Dereboyu Avenue',
-        ],
-    ];
-    usort(
-        $dashboardEmergencies,
-        fn (array $a, array $b): int => [$b['emergency_date'], $b['emergency_time']]
-            <=> [$a['emergency_date'], $a['emergency_time']]
-    );
+        $emTodayStmt = $pdo->prepare(
+            "SELECT COUNT(*)
+             FROM `emergency_log` e
+             WHERE ((e.status = 'pending' AND e.hospital_id IS NULL)
+                    OR (:hosp_id IS NOT NULL AND e.hospital_id = :hosp_id_match))
+               AND COALESCE(e.emergency_date, DATE(e.created_at)) = CURDATE()"
+        );
+        $emTodayStmt->execute([
+            ':hosp_id' => $staffHospitalId,
+            ':hosp_id_match' => $staffHospitalId,
+        ]);
+        $dashboardEmergenciesToday = (int) $emTodayStmt->fetchColumn();
 
-    $dashboardEmergenciesToday = count(array_filter(
-        $dashboardEmergencies,
-        fn (array $item): bool => $item['emergency_date'] === $dashboardTodayKey
-    ));
+        $emStmt = $pdo->prepare(
+            "SELECT e.emergency_id,
+                    COALESCE(e.emergency_date, DATE(e.created_at)) AS emergency_date,
+                    COALESCE(e.emergency_time, TIME(e.created_at)) AS emergency_time,
+                    e.gps_location, e.manual_address, e.anon_name,
+                    CONCAT(u.name, ' ', u.surname) AS registered_name,
+                    p.full_address AS account_address
+             FROM `emergency_log` e
+             LEFT JOIN `user` u ON u.user_id = e.user_id
+             LEFT JOIN `patient` p ON p.user_id = e.user_id
+             WHERE (e.status = 'pending' AND e.hospital_id IS NULL)
+                OR (:hosp_id IS NOT NULL AND e.hospital_id = :hosp_id_match)
+             ORDER BY COALESCE(e.emergency_date, DATE(e.created_at)) DESC,
+                      COALESCE(e.emergency_time, TIME(e.created_at)) DESC,
+                      e.emergency_id DESC
+             LIMIT 5"
+        );
+        $emStmt->execute([
+            ':hosp_id' => $staffHospitalId,
+            ':hosp_id_match' => $staffHospitalId,
+        ]);
+        foreach ($emStmt->fetchAll() as $row) {
+            $regName = trim((string) ($row['registered_name'] ?? ''));
+            $anonName = trim((string) ($row['anon_name'] ?? ''));
+            $callerName = $regName !== '' ? $regName : ($anonName !== '' ? $anonName : t('emergency.anonymous'));
+            $locParts = array_values(array_unique(array_filter([
+                trim((string) ($row['gps_location'] ?? '')),
+                trim((string) ($row['manual_address'] ?? '')),
+                trim((string) ($row['account_address'] ?? '')),
+            ], static fn(string $v): bool => $v !== '')));
+            $locationText = $locParts !== [] ? implode(' · ', $locParts) : t('emergency.not_available');
 
-    $dashboardTierCounts = [
-        'orange' => 6,
-        'yellow' => 11,
-        'green'  => 19,
-    ];
-    $dashboardTierTotal = array_sum($dashboardTierCounts);
+            $dashboardEmergencies[] = [
+                'emergency_id'       => (int) $row['emergency_id'],
+                'patient_name'       => $callerName,
+                'emergency_date'     => (string) ($row['emergency_date'] ?? $dashboardTodayKey),
+                'emergency_time'     => (string) ($row['emergency_time'] ?? '00:00:00'),
+                'emergency_location' => $locationText,
+            ];
+        }
 
-    $dashboardAppointments = [
-        ['appointment_time' => '09:00:00', 'patient_name' => 'Maria Kouppa',     'doctor_name' => 'Dr. Andreas Kyrou', 'department_name' => 'Cardiology',        'appointment_status' => 'completed'],
-        ['appointment_time' => '09:30:00', 'patient_name' => 'Can Yılmaz',       'doctor_name' => 'Dr. Selin Aydın',   'department_name' => 'Dermatology',       'appointment_status' => 'completed'],
-        ['appointment_time' => '10:30:00', 'patient_name' => 'Mehmet Yıldız',    'doctor_name' => 'Dr. Andreas Kyrou', 'department_name' => 'Cardiology',        'appointment_status' => 'confirmed'],
-        ['appointment_time' => '11:00:00', 'patient_name' => 'Lefteris Pavlou',  'doctor_name' => 'Dr. Can Öztürk',    'department_name' => 'Internal Medicine', 'appointment_status' => 'confirmed'],
-        ['appointment_time' => '13:15:00', 'patient_name' => 'Andreas Georgiou', 'doctor_name' => 'Dr. Andreas Kyrou', 'department_name' => 'Cardiology',        'appointment_status' => 'confirmed'],
-        ['appointment_time' => '14:30:00', 'patient_name' => 'Deniz Kara',       'doctor_name' => 'Dr. Elena Costa',   'department_name' => 'Pediatrics',        'appointment_status' => 'pending'],
-        ['appointment_time' => '15:00:00', 'patient_name' => 'Ayşe Demir',       'doctor_name' => 'Dr. Andreas Kyrou', 'department_name' => 'Cardiology',        'appointment_status' => 'pending'],
-    ];
-} elseif ($dashboardRole === 'admin') {
-    $dashboardUserCounts = [
-        'patient'          => 1248,
-        'doctor'           => 64,
-        'healthcare_staff' => 137,
-        'admin'            => 4,
-    ];
-    $dashboardUserTotal = array_sum($dashboardUserCounts);
-    $dashboardEstablishmentStaffTotal = $dashboardUserTotal - $dashboardUserCounts['patient'];
+        $tierStmt = $pdo->prepare(
+            "SELECT c.tier_color, COUNT(*) AS cnt
+             FROM `case` c
+             INNER JOIN `department` dep ON dep.department_id = c.department_id
+             WHERE c.case_state = 'open'
+               AND (:hosp_id IS NULL OR dep.hospital_id = :hosp_id_match)
+             GROUP BY c.tier_color"
+        );
+        $tierStmt->execute([
+            ':hosp_id' => $staffHospitalId,
+            ':hosp_id_match' => $staffHospitalId,
+        ]);
+        foreach ($tierStmt->fetchAll() as $row) {
+            $tier = (string) $row['tier_color'];
+            if (isset($dashboardTierCounts[$tier])) {
+                $dashboardTierCounts[$tier] = (int) $row['cnt'];
+            }
+        }
+        $dashboardTierTotal = array_sum($dashboardTierCounts);
 
-    $dashboardFeedback = [
-        [
-            'feedback_id'   => 298,
-            'user_name'     => 'Can Yılmaz',
-            'feedback_msg'  => 'Thank you, booking an appointment was quick and easy.',
-            'feedback_date' => dashboardDate(-6),
-            'response_date' => dashboardDate(-5),
-        ],
-        [
-            'feedback_id'   => 304,
-            'user_name'     => 'Elif Arslan',
-            'feedback_msg'  => 'The appointment confirmation email arrived two hours late.',
-            'feedback_date' => dashboardDate(-1),
-            'response_date' => null,
-        ],
-        [
-            'feedback_id'   => 301,
-            'user_name'     => 'Maria Kouppa',
-            'feedback_msg'  => 'I could not find where to change the language on my phone.',
-            'feedback_date' => dashboardDate(-4),
-            'response_date' => null,
-        ],
-        [
-            'feedback_id'   => 303,
-            'user_name'     => 'Hasan Çelik',
-            'feedback_msg'  => 'It would help to see the room number on the appointment page.',
-            'feedback_date' => dashboardDate(-2),
-            'response_date' => null,
-        ],
-        [
-            'feedback_id'   => 295,
-            'user_name'     => 'Sophia Ioannou',
-            'feedback_msg'  => 'The emergency button is hard to find on small screens.',
-            'feedback_date' => dashboardDate(-9),
-            'response_date' => dashboardDate(-8),
-        ],
-    ];
-    usort(
-        $dashboardFeedback,
-        fn (array $a, array $b): int => [$a['response_date'] === null ? 0 : 1, $b['feedback_date']]
-            <=> [$b['response_date'] === null ? 0 : 1, $a['feedback_date']]
-    );
+        $apptStmt = $pdo->prepare(
+            "SELECT a.appointment_time, a.appointment_status,
+                    CONCAT(pu.name, ' ', pu.surname) AS patient_name,
+                    CONCAT('Dr. ', du.name, ' ', du.surname) AS doctor_name,
+                    dep.department_name
+             FROM `appointment` a
+             INNER JOIN `patient` p ON p.patient_id = a.patient_id
+             INNER JOIN `user` pu ON pu.user_id = p.user_id
+             INNER JOIN `doctor` d ON d.doctor_id = a.doctor_id
+             INNER JOIN `user` du ON du.user_id = d.user_id
+             INNER JOIN `department` dep ON dep.department_id = a.department_id
+             WHERE a.appointment_date = CURDATE()
+               AND (:hosp_id IS NULL OR dep.hospital_id = :hosp_id_match)
+             ORDER BY a.appointment_time ASC"
+        );
+        $apptStmt->execute([
+            ':hosp_id' => $staffHospitalId,
+            ':hosp_id_match' => $staffHospitalId,
+        ]);
+        foreach ($apptStmt->fetchAll() as $row) {
+            $dashboardAppointments[] = [
+                'appointment_time'   => (string) $row['appointment_time'],
+                'patient_name'       => trim((string) $row['patient_name']),
+                'doctor_name'        => trim((string) $row['doctor_name']),
+                'department_name'    => chnDepartmentLabel((string) $row['department_name']),
+                'appointment_status' => (string) $row['appointment_status'],
+            ];
+        }
+    } elseif ($dashboardRole === 'admin') {
+        foreach ($pdo->query('SELECT role, COUNT(*) AS cnt FROM `user` GROUP BY role')->fetchAll() as $row) {
+            $rKey = (string) $row['role'];
+            if (isset($dashboardUserCounts[$rKey])) {
+                $dashboardUserCounts[$rKey] = (int) $row['cnt'];
+            }
+        }
+        $dashboardUserTotal = array_sum($dashboardUserCounts);
+        $dashboardEstablishmentStaffTotal = $dashboardUserTotal - $dashboardUserCounts['patient'];
 
-    $dashboardOpenComplaints = count(array_filter(
-        $dashboardFeedback,
-        fn (array $item): bool => $item['response_date'] === null
-    ));
-    $dashboardFeedback = array_slice($dashboardFeedback, 0, 4);
+        $dashboardOpenComplaints = (int) $pdo->query(
+            'SELECT COUNT(*) FROM `feedback` f LEFT JOIN `response` r ON r.feedback_id = f.feedback_id WHERE r.response_id IS NULL'
+        )->fetchColumn();
 
-    $dashboardUserRoleNotes = [
-        'patient'          => t('dashboard.self_registered'),
-        'doctor'           => t('dashboard.created_by_admins'),
-        'healthcare_staff' => t('dashboard.created_by_admins'),
-        'admin'            => t('dashboard.created_by_admins'),
-    ];
+        $fbStmt = $pdo->query(
+            "SELECT f.feedback_id, f.feedback_msg, f.feedback_date,
+                    CONCAT(u.name, ' ', u.surname) AS user_name,
+                    r.response_date
+             FROM `feedback` f
+             INNER JOIN `user` u ON u.user_id = f.user_id
+             LEFT JOIN `response` r ON r.feedback_id = f.feedback_id
+             ORDER BY (r.response_id IS NOT NULL) ASC, f.feedback_date DESC, f.feedback_id DESC
+             LIMIT 4"
+        );
+        foreach ($fbStmt->fetchAll() as $row) {
+            $dashboardFeedback[] = [
+                'feedback_id'   => (int) $row['feedback_id'],
+                'user_name'     => trim((string) $row['user_name']),
+                'feedback_msg'  => (string) $row['feedback_msg'],
+                'feedback_date' => (string) $row['feedback_date'],
+                'response_date' => $row['response_date'] !== null ? (string) $row['response_date'] : null,
+            ];
+        }
+    }
+} catch (Throwable $e) {
+    chnLogError('Dashboard load error: ' . $e->getMessage());
 }
 
 $chnPageTitle = t('nav.dashboard');
-$chnUserName = $dashboardUser['display'];
+$chnUserName = trim($sessionUser['name'] . ' ' . $sessionUser['surname']);
+$chnUserRole = $dashboardRole;
 ?>
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars(chnLang(), ENT_QUOTES, 'UTF-8') ?>">
+<html lang="<?= dashboardEscape(chnLang()) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CHN | <?= te('nav.dashboard') ?></title>
-    <link rel="stylesheet" href="../css/style.css?v=<?= filemtime(__DIR__ . '/../css/style.css') ?>">
-    <link rel="stylesheet" href="../css/dashboard.css">
-    <script src="../js/sidebar.js" defer></script>
-    <script src="../js/topbar.js?v=<?= filemtime(__DIR__ . '/../js/topbar.js') ?>" defer></script>
-    <script src="../js/dashboard.js" defer></script>
+    <link rel="stylesheet" href="../css/style.css?v=<?= filemtime($chnProjectRoot . '/css/style.css') ?>">
+    <link rel="stylesheet" href="../css/dashboard.css?v=<?= filemtime($chnProjectRoot . '/css/dashboard.css') ?>">
+    <script src="../js/sidebar.js?v=<?= filemtime($chnProjectRoot . '/js/sidebar.js') ?>" defer></script>
+    <script src="../js/topbar.js?v=<?= filemtime($chnProjectRoot . '/js/topbar.js') ?>" defer></script>
+    <script src="../js/dashboard.js?v=<?= filemtime($chnProjectRoot . '/js/dashboard.js') ?>" defer></script>
 </head>
 <body>
 <?php
-$chnUserRole = $dashboardRole;
-require __DIR__ . '/../include/left-sidebar.php';
-
-$chnUserRole = $dashboardRoles[$dashboardRole];
-require __DIR__ . '/../include/top-bar.php';
+require $chnProjectRoot . '/include/left-sidebar.php';
+require $chnProjectRoot . '/include/top-bar.php';
 ?>
 
 <main class="content" id="main-content" tabindex="-1">
     <div class="content__inner dashboard">
-        <aside class="alert alert--info dashboard-demo" aria-label="<?= te('dashboard.demo_notice') ?>">
-            <p class="dashboard-demo__text"><strong><?= te('common.demo_title') ?></strong> <?= te('common.demo_text') ?></p>
-            <nav aria-label="<?= te('dashboard.preview_role') ?>">
-                <ul class="dashboard-demo__roles">
-                    <?php foreach ($dashboardRoles as $dashboardRoleKey => $dashboardRoleLabel): ?>
-                        <li>
-                            <a class="dashboard-demo__link"
-                               href="?role=<?= dashboardEscape($dashboardRoleKey) ?>"
-                               <?= $dashboardRoleKey === $dashboardRole ? 'aria-current="page"' : '' ?>>
-                                <?= dashboardEscape($dashboardRoleLabel) ?>
-                            </a>
-                        </li>
-                    <?php endforeach; ?>
-                </ul>
-            </nav>
-        </aside>
-
         <div class="page-header">
             <div>
                 <h1 class="page-header__title"><?= te('dashboard.welcome', ['name' => $dashboardGreeting]) ?></h1>
@@ -544,7 +519,7 @@ require __DIR__ . '/../include/top-bar.php';
                         · <?= dashboardEscape($dashboardDepartment) ?>
                         · <?= dashboardEscape(tn('dashboard.subtitle_doctor', count($dashboardTodayAppointments))) ?>
                     <?php elseif ($dashboardRole === 'healthcare_staff'): ?>
-                        · <?= te('dashboard.subtitle_staff') ?>
+                        · <?= $dashboardHospitalName !== null ? dashboardEscape($dashboardHospitalName) . ' · ' : '' ?><?= te('dashboard.subtitle_staff') ?>
                     <?php elseif ($dashboardRole === 'admin'): ?>
                         · <?= te('dashboard.subtitle_admin') ?>
                     <?php endif; ?>
@@ -552,15 +527,15 @@ require __DIR__ . '/../include/top-bar.php';
             </div>
             <?php if ($dashboardRole === 'patient'): ?>
                 <div class="page-header__actions">
-                    <?= dashboardButton(t('dashboard.book_appointment'), 'appointments.php', 'btn btn--primary', $dashboardRole) ?>
+                    <?= dashboardButton(t('dashboard.book_appointment'), 'appointments.php', 'btn btn--primary') ?>
                 </div>
             <?php elseif ($dashboardRole === 'doctor'): ?>
                 <div class="page-header__actions">
-                    <?= dashboardButton(t('dashboard.add_diagnosis'), 'medical-records.php', 'btn btn--primary', $dashboardRole) ?>
+                    <?= dashboardButton(t('dashboard.add_diagnosis'), 'medical-cases.php', 'btn btn--primary') ?>
                 </div>
             <?php elseif ($dashboardRole === 'admin'): ?>
                 <div class="page-header__actions">
-                    <?= dashboardButton(t('dashboard.create_staff_account'), null, 'btn btn--primary', $dashboardRole) ?>
+                    <?= dashboardButton(t('dashboard.create_staff_account'), 'user-management.php?form=create', 'btn btn--primary') ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -603,7 +578,7 @@ require __DIR__ . '/../include/top-bar.php';
                             <h2 class="card__title" id="dashboard-appointments-title"><?= te('dashboard.upcoming_appointments') ?></h2>
                             <p class="card__subtitle"><?= te('dashboard.upcoming_subtitle') ?></p>
                         </div>
-                        <?= dashboardButton(t('dashboard.view_all'), 'appointments.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                        <?= dashboardButton(t('dashboard.view_all'), 'appointments.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <?php if ($dashboardUpcoming === []): ?>
@@ -633,7 +608,6 @@ require __DIR__ . '/../include/top-bar.php';
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
-
                 </section>
 
                 <section class="card" aria-labelledby="dashboard-cases-title">
@@ -642,7 +616,7 @@ require __DIR__ . '/../include/top-bar.php';
                             <h2 class="card__title" id="dashboard-cases-title"><?= te('dashboard.my_cases') ?></h2>
                             <p class="card__subtitle"><?= te('dashboard.my_cases_subtitle') ?></p>
                         </div>
-                        <?= dashboardButton(t('dashboard.medical_records'), 'medical-records.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                        <?= dashboardButton(t('dashboard.medical_cases'), 'medical-cases.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <?php if ($dashboardCases === []): ?>
@@ -669,7 +643,6 @@ require __DIR__ . '/../include/top-bar.php';
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
-
                 </section>
             </div>
 
@@ -679,7 +652,7 @@ require __DIR__ . '/../include/top-bar.php';
                         <h2 class="card__title" id="dashboard-feedback-title"><?= te('dashboard.my_feedback') ?></h2>
                         <p class="card__subtitle"><?= te('dashboard.my_feedback_subtitle') ?></p>
                     </div>
-                    <?= dashboardButton(t('dashboard.view_all'), 'feedback.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                    <?= dashboardButton(t('dashboard.view_all'), 'feedback.php', 'btn btn--outline btn--sm') ?>
                 </header>
 
                 <?php if ($dashboardFeedback === []): ?>
@@ -714,7 +687,6 @@ require __DIR__ . '/../include/top-bar.php';
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
-
             </section>
         <?php elseif ($dashboardRole === 'doctor'): ?>
             <section class="grid grid--3" aria-label="<?= te('dashboard.summary') ?>">
@@ -757,7 +729,7 @@ require __DIR__ . '/../include/top-bar.php';
                                 · <?= dashboardEscape(tn('dashboard.appointments_total', count($dashboardTodayAppointments))) ?>
                             </p>
                         </div>
-                        <?= dashboardButton(t('dashboard.view_all'), 'appointments.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                        <?= dashboardButton(t('dashboard.view_all'), 'appointments.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <?php if ($dashboardTodayAppointments === []): ?>
@@ -768,21 +740,16 @@ require __DIR__ . '/../include/top-bar.php';
                     <?php else: ?>
                         <ul class="dashboard-list">
                             <?php foreach ($dashboardTodayAppointments as $dashboardItem): ?>
-                                <?php
-                                    $dashboardWhen = new DateTimeImmutable($dashboardItem['appointment_date'] . ' ' . $dashboardItem['appointment_time']);
-                                    $dashboardCase = $dashboardCasesById[$dashboardItem['case_id']] ?? null;
-                                ?>
+                                <?php $dashboardWhen = new DateTimeImmutable($dashboardItem['appointment_date'] . ' ' . $dashboardItem['appointment_time']); ?>
                                 <li class="dashboard-item dashboard-item--appointment">
                                     <time class="dashboard-date dashboard-date--time" datetime="<?= dashboardEscape($dashboardWhen->format('Y-m-d\TH:i')) ?>">
                                         <?= dashboardEscape($dashboardWhen->format('H:i')) ?>
                                     </time>
                                     <div class="dashboard-item__body">
-                                        <p class="dashboard-item__title"><?= dashboardEscape($dashboardCase['patient_name'] ?? t('dashboard.unknown_patient')) ?></p>
+                                        <p class="dashboard-item__title"><?= dashboardEscape($dashboardItem['patient_name'] !== '' ? $dashboardItem['patient_name'] : t('dashboard.unknown_patient')) ?></p>
                                         <div class="dashboard-item__meta dashboard-item__meta--row">
                                             <span><?= te('dashboard.case_number', ['id' => (int) $dashboardItem['case_id']]) ?></span>
-                                            <?php if ($dashboardCase !== null): ?>
-                                                <?= dashboardTierBadge($dashboardCase['tier_color'], $dashboardTiers) ?>
-                                            <?php endif; ?>
+                                            <?= dashboardTierBadge($dashboardItem['tier_color'], $dashboardTiers) ?>
                                         </div>
                                     </div>
                                     <?= dashboardStatusBadge($dashboardItem['appointment_status'], $dashboardAppointmentStatuses) ?>
@@ -790,7 +757,6 @@ require __DIR__ . '/../include/top-bar.php';
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
-
                 </section>
 
                 <section class="card" aria-labelledby="dashboard-department-title">
@@ -842,7 +808,6 @@ require __DIR__ . '/../include/top-bar.php';
                         </div>
                         <p class="dashboard-filters__empty" id="dashboard-cases-empty" role="status" hidden><?= te('dashboard.no_cases_match') ?></p>
                     <?php endif; ?>
-
                 </section>
             </div>
         <?php elseif ($dashboardRole === 'healthcare_staff'): ?>
@@ -883,6 +848,7 @@ require __DIR__ . '/../include/top-bar.php';
                             <h2 class="card__title" id="dashboard-emergency-title"><?= te('dashboard.emergency_alerts') ?></h2>
                             <p class="card__subtitle"><?= te('dashboard.emergency_subtitle') ?></p>
                         </div>
+                        <?= dashboardButton(t('dashboard.view_all'), 'emergency-audit.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <?php if ($dashboardEmergencies === []): ?>
@@ -899,7 +865,7 @@ require __DIR__ . '/../include/top-bar.php';
                                         <?= dashboardEscape($dashboardWhen->format('H:i')) ?>
                                     </time>
                                     <div class="dashboard-item__body">
-                                        <p class="dashboard-item__title"><?= dashboardEscape($dashboardItem['patient_name']) ?></p>
+                                        <p class="dashboard-item__title"><?= dashboardEscape($dashboardItem['patient_name']) ?> <span class="dashboard-item__id">#<?= (int) $dashboardItem['emergency_id'] ?></span></p>
                                         <p class="dashboard-item__meta">
                                             <?= dashboardEscape($dashboardItem['emergency_location']) ?>
                                             · <?= dashboardEscape(dashboardRelativeDay($dashboardItem['emergency_date'], $dashboardToday)) ?>
@@ -917,7 +883,7 @@ require __DIR__ . '/../include/top-bar.php';
                             <h2 class="card__title" id="dashboard-tiers-title"><?= te('dashboard.cases_by_tier') ?></h2>
                             <p class="card__subtitle"><?= dashboardEscape(tn('dashboard.cases_by_tier_subtitle', (int) $dashboardTierTotal)) ?></p>
                         </div>
-                        <?= dashboardButton(t('dashboard.medical_cases'), 'medical-cases.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                        <?= dashboardButton(t('dashboard.medical_cases'), 'medical-cases.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <ul class="dashboard-list">
@@ -932,7 +898,6 @@ require __DIR__ . '/../include/top-bar.php';
                             </li>
                         <?php endforeach; ?>
                     </ul>
-
                 </section>
             </div>
 
@@ -942,7 +907,7 @@ require __DIR__ . '/../include/top-bar.php';
                         <h2 class="card__title" id="dashboard-schedule-title"><?= te('dashboard.todays_appointments') ?></h2>
                         <p class="card__subtitle"><?= te('dashboard.schedule_subtitle', ['date' => chnDate($dashboardToday, 'weekday_day_month')]) ?></p>
                     </div>
-                    <?= dashboardButton(t('dashboard.view_all'), 'appointments.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                    <?= dashboardButton(t('dashboard.view_all'), 'appointments.php', 'btn btn--outline btn--sm') ?>
                 </header>
 
                 <?php if ($dashboardAppointments === []): ?>
@@ -976,7 +941,6 @@ require __DIR__ . '/../include/top-bar.php';
                         </table>
                     </div>
                 <?php endif; ?>
-
             </section>
         <?php elseif ($dashboardRole === 'admin'): ?>
             <section class="grid grid--3" aria-label="<?= te('dashboard.summary') ?>">
@@ -1016,6 +980,7 @@ require __DIR__ . '/../include/top-bar.php';
                             <h2 class="card__title" id="dashboard-users-title"><?= te('dashboard.users_by_role') ?></h2>
                             <p class="card__subtitle"><?= te('dashboard.users_by_role_subtitle') ?></p>
                         </div>
+                        <?= dashboardButton(t('dashboard.view_all'), 'user-management.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <ul class="dashboard-list">
@@ -1037,7 +1002,7 @@ require __DIR__ . '/../include/top-bar.php';
                             <h2 class="card__title" id="dashboard-feedback-title"><?= te('dashboard.complaints_feedback') ?></h2>
                             <p class="card__subtitle"><?= te('dashboard.complaints_subtitle') ?></p>
                         </div>
-                        <?= dashboardButton(t('dashboard.all_feedback'), 'feedback.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                        <?= dashboardButton(t('dashboard.all_feedback'), 'feedback.php', 'btn btn--outline btn--sm') ?>
                     </header>
 
                     <?php if ($dashboardFeedback === []): ?>
@@ -1060,7 +1025,7 @@ require __DIR__ . '/../include/top-bar.php';
                                     <div class="dashboard-item__tags">
                                         <?php if ($dashboardIsOpen): ?>
                                             <span class="badge badge--warning"><?= te('dashboard.feedback_open') ?></span>
-                                            <?= dashboardButton(t('dashboard.respond'), 'feedback.php', 'btn btn--outline btn--sm', $dashboardRole) ?>
+                                            <?= dashboardButton(t('dashboard.respond'), 'feedback.php?view=pending', 'btn btn--outline btn--sm') ?>
                                         <?php else: ?>
                                             <span class="badge badge--success"><?= te('dashboard.feedback_answered') ?></span>
                                         <?php endif; ?>
@@ -1069,7 +1034,6 @@ require __DIR__ . '/../include/top-bar.php';
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
-
                 </section>
             </div>
         <?php endif; ?>
