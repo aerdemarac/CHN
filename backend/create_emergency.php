@@ -129,7 +129,10 @@ try {
             chnJsonError('MATCH_CONFIRMATION_REQUIRED', 'Please confirm whether your GPS location matches your account address.', 422);
         }
         $finalGpsLocation = $gpsLocation;
-        if ($locationsMatch === false) {
+        if ($locationsMatch === true && $authenticatedUserId === null) {
+            // Guest submissions have user_id=NULL, so persist the matched account address in manual_address for audit visibility.
+            $finalManualAddress = $accountAddress;
+        } elseif ($locationsMatch === false) {
             $finalManualAddress = $manualAddressRaw !== '' ? $manualAddressRaw : null;
         }
     } elseif ($hasAccountAddress && !$hasGps) {
