@@ -738,7 +738,7 @@ require $chnProjectRoot . '/include/top-bar.php';
                             <p class="empty-state__text"><?= te('dashboard.no_appointments_today_text') ?></p>
                         </div>
                     <?php else: ?>
-                        <ul class="dashboard-list">
+                        <ul class="dashboard-list dashboard-list--scroll-5">
                             <?php foreach ($dashboardTodayAppointments as $dashboardItem): ?>
                                 <?php $dashboardWhen = new DateTimeImmutable($dashboardItem['appointment_date'] . ' ' . $dashboardItem['appointment_time']); ?>
                                 <li class="dashboard-item dashboard-item--appointment">
@@ -783,7 +783,7 @@ require $chnProjectRoot . '/include/top-bar.php';
                             <p class="empty-state__text"><?= te('dashboard.no_open_cases_text') ?></p>
                         </div>
                     <?php else: ?>
-                        <div class="table-responsive dashboard-table">
+                        <div class="table-responsive dashboard-table dashboard-table--scroll-5">
                             <table class="table" id="dashboard-cases-table">
                                 <thead>
                                     <tr>
