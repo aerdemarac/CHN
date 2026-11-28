@@ -1,6 +1,10 @@
 /* Feedback & Support only; use the existing CHN shell and design tokens. */
 .feedback .content__inner, .feedback .card { min-width: 0; }
-.feedback__notice, .feedback__toolbar { margin-bottom: 24px; }
+.feedback__notice, .feedback__toolbar, .feedback__admin-notice { margin-bottom: 24px; }
+.feedback__summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; margin-bottom: 24px; }
+.feedback__summary .card + .card { margin-top: 0; }
+.feedback__metric-label { margin: 0; color: var(--color-text-muted); font-weight: 500; font-size: 0.875rem; }
+.feedback__metric { margin: 8px 0 0; color: var(--color-primary); font-size: 1.75rem; font-weight: 600; }
 .feedback__toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .feedback__toolbar > div { flex: 0 1 280px; min-width: 0; }
 .feedback__toolbar .form-label { display: block; }
@@ -11,19 +15,23 @@
 .feedback__counter { color: var(--color-text-muted); font-size: 0.875rem; }
 .feedback__counter.is-invalid { color: var(--color-danger); }
 .feedback__form-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-.feedback__result { margin: 16px 0 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
-.feedback__result:empty { margin: 0; }
+.feedback__result { margin: 16px 0 0; overflow-wrap: anywhere; }
 .feedback__count { margin: 0 0 16px; }
 .feedback__entries { list-style: none; padding: 0; margin: 0; }
 .feedback__entries > li + li { margin-top: 16px; }
 .feedback__entry { padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius); }
 .feedback__entry-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.feedback__entry-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--color-primary); }
+.feedback__entry-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--color-primary); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.feedback__role-badge { font-weight: 500; }
 .feedback__message { margin: 16px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback__response { margin-top: 16px; padding: 16px; background: var(--color-bg); border-radius: var(--radius); }
 .feedback__response-title { margin: 0; font-size: 1rem; font-weight: 600; color: var(--color-primary); }
 .feedback__pending { margin: 0; font-size: 0.875rem; color: var(--color-text-muted); }
+.feedback__reply-trigger-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.feedback__reply-form { margin-top: 12px; }
+.feedback [hidden] { display: none !important; }
 @media (max-width: 767px) {
     .feedback .card, .feedback__entry { padding: 16px; }
+    .feedback__summary { grid-template-columns: 1fr; gap: 16px; }
     .feedback__toolbar > div { flex-basis: 100%; }
 }
