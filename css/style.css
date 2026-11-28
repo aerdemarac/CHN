@@ -1167,11 +1167,37 @@ textarea.form-control {
     overflow-y: auto;
     padding: 0;
 }
-.topbar__notifications-title {
-    padding: 16px;
+.topbar__notifications-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--color-border);
+}
+.topbar__notifications-title {
     color: var(--color-primary);
     font-weight: 600;
+}
+.topbar__notifications-clear {
+    background: transparent;
+    border: 0;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    color: var(--color-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.topbar__notifications-clear:hover {
+    background: rgba(22, 125, 141, 0.1);
+    color: var(--color-secondary-hover);
+}
+.topbar__notifications-clear:focus-visible,
+.topbar__notification-dismiss:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
 }
 .topbar__notifications-empty {
     margin: 0;
@@ -1190,11 +1216,36 @@ textarea.form-control {
 .topbar__notification-heading {
     display: flex;
     gap: 8px;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     font-size: 0.875rem;
 }
 .topbar__notification-heading strong { font-weight: 600; }
+.topbar__notification-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.topbar__notification-dismiss {
+    background: transparent;
+    border: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.topbar__notification-dismiss:hover {
+    background: rgba(214, 69, 69, 0.1);
+    color: var(--color-danger);
+}
 .topbar__notification-dot {
     width: 8px;
     height: 8px;

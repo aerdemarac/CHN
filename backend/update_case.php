@@ -25,9 +25,10 @@ try {
     $scope = chnGetUserHospitalScope($pdo, $sessionUser);
 
     $caseStmt = $pdo->prepare(
-        'SELECT c.case_id, c.department_id, c.case_state, c.tier_color, dep.hospital_id
+        'SELECT c.case_id, c.department_id, c.case_state, c.tier_color, dep.hospital_id, p.user_id AS patient_user_id
          FROM `case` c
          INNER JOIN `department` dep ON dep.department_id = c.department_id
+         INNER JOIN `patient` p ON p.patient_id = c.patient_id
          WHERE c.case_id = :case_id
          LIMIT 1'
     );
@@ -48,6 +49,8 @@ try {
         }
     }
 
+    $patientUserId = (int) $caseRow['patient_user_id'];
+
     if ($action === 'update_status') {
         $newState = chnInputString($input, 'case_state');
         if (!in_array($newState, ['open', 'closed'], true)) {
@@ -62,6 +65,7 @@ try {
         }
         $doctorId = (int) $docRow['doctor_id'];
 
+        $pdo->beginTransaction();
         if ($newState === 'closed') {
             $upd = $pdo->prepare(
                 "UPDATE `case`
@@ -77,6 +81,9 @@ try {
             );
             $upd->execute([':case_id' => $caseId]);
         }
+        $stateWord = $newState === 'closed' ? 'closed' : 'reopened';
+        chnCreateNotification($pdo, $patientUserId, "Your medical case #{$caseId} was {$stateWord}.");
+        $pdo->commit();
 
         chnJsonSuccess(['case_id' => $caseId, 'case_state' => $newState], 'Case status updated.', 200);
     }
@@ -86,11 +93,17 @@ try {
         chnJsonError('INVALID_INPUT', 'Invalid triage color.', 422);
     }
 
+    $pdo->beginTransaction();
     $upd = $pdo->prepare('UPDATE `case` SET tier_color = :tier_color WHERE case_id = :case_id');
     $upd->execute([':tier_color' => $tierColor, ':case_id' => $caseId]);
+    chnCreateNotification($pdo, $patientUserId, "The triage status of your medical case #{$caseId} was updated to {$tierColor}.");
+    $pdo->commit();
 
     chnJsonSuccess(['case_id' => $caseId, 'tier_color' => $tierColor], 'Medical triage updated.', 200);
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     if ((string) $e->getCode() === '45000') {
         chnJsonError(
             'ACTIVE_TREATMENTS',
@@ -101,6 +114,9 @@ try {
     chnLogError('Update case error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to update medical case.', 500);
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     chnLogError('Update case error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to update medical case.', 500);
 }

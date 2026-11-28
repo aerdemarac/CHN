@@ -66,14 +66,11 @@ try {
 
     $responseId = (int) $pdo->lastInsertId();
 
-    $notifStmt = $pdo->prepare(
-        'INSERT INTO `notification` (user_id, message)
-         VALUES (:user_id, :message)'
+    chnCreateNotification(
+        $pdo,
+        (int) $fbRow['user_id'],
+        'Your feedback #' . $feedbackId . ' received a response from CHN administration.'
     );
-    $notifStmt->execute([
-        ':user_id' => (int) $fbRow['user_id'],
-        ':message' => 'Your feedback #' . $feedbackId . ' received a response from CHN administration.',
-    ]);
 
     $pdo->commit();
 

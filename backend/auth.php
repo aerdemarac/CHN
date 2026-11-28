@@ -285,6 +285,47 @@ function chnClearLastAccountCookie(): void
 }
 
 /**
+ * Insert a non-PII notification for a single user (safe to call inside an active transaction).
+ */
+function chnCreateNotification(PDO $pdo, int $userId, string $message): void
+{
+    $clean = trim($message);
+    if ($userId <= 0 || $clean === '') {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO `notification` (user_id, message) VALUES (:user_id, :message)'
+    );
+    $stmt->execute([
+        ':user_id' => $userId,
+        ':message' => $clean,
+    ]);
+}
+
+/**
+ * Insert a non-PII notification for all active, non-banned users of a given role.
+ */
+function chnCreateRoleNotification(PDO $pdo, string $role, string $message): void
+{
+    $clean = trim($message);
+    if ($clean === '' || !in_array($role, ['patient', 'doctor', 'healthcare_staff', 'admin'], true)) {
+        return;
+    }
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO `notification` (user_id, message)
+         SELECT u.user_id, :message
+         FROM `user` u
+         WHERE u.role = :role AND u.is_banned = 0'
+    );
+    $stmt->execute([
+        ':message' => $clean,
+        ':role' => $role,
+    ]);
+}
+
+/**
  * Resolve the authenticated user's island-wide vs hospital/department scope.
  */
 function chnGetUserHospitalScope(PDO $pdo, array $sessionUser): array

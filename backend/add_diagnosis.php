@@ -41,7 +41,13 @@ try {
     $doctorId = (int) $docRow['doctor_id'];
     $departmentId = (int) $docRow['department_id'];
 
-    $caseStmt = $pdo->prepare('SELECT case_id, department_id, case_state FROM `case` WHERE case_id = :case_id LIMIT 1');
+    $caseStmt = $pdo->prepare(
+        'SELECT c.case_id, c.department_id, c.case_state, p.user_id AS patient_user_id
+         FROM `case` c
+         INNER JOIN `patient` p ON p.patient_id = c.patient_id
+         WHERE c.case_id = :case_id
+         LIMIT 1'
+    );
     $caseStmt->execute([':case_id' => $caseId]);
     $caseRow = $caseStmt->fetch();
 
@@ -55,6 +61,7 @@ try {
         chnJsonError('CASE_CLOSED', 'Cannot add diagnosis to a closed case.', 409);
     }
 
+    $pdo->beginTransaction();
     $ins = $pdo->prepare(
         'INSERT INTO `diagnosis` (case_id, doctor_id, diagnosis_text, icd_code)
          VALUES (:case_id, :doctor_id, :diagnosis_text, :icd_code)'
@@ -66,7 +73,12 @@ try {
         ':icd_code' => $icdCode !== '' ? $icdCode : null,
     ]);
     $diagnosisId = (int) $pdo->lastInsertId();
+    chnCreateNotification($pdo, (int) $caseRow['patient_user_id'], "A new diagnosis note was added to your medical case #{$caseId}.");
+    $pdo->commit();
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     chnLogError('Add diagnosis error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to save diagnosis.', 500);
 }

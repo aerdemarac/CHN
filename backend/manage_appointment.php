@@ -33,9 +33,10 @@ try {
         $patientId = (int) $patRow['patient_id'];
 
         $stmt = $pdo->prepare(
-            'SELECT appointment_id, appointment_date, appointment_time, appointment_status
-             FROM `appointment`
-             WHERE appointment_id = :id AND patient_id = :patient_id
+            'SELECT a.appointment_id, a.appointment_date, a.appointment_time, a.appointment_status, d.user_id AS doctor_user_id
+             FROM `appointment` a
+             INNER JOIN `doctor` d ON d.doctor_id = a.doctor_id
+             WHERE a.appointment_id = :id AND a.patient_id = :patient_id
              LIMIT 1'
         );
         $stmt->execute([':id' => $appointmentId, ':patient_id' => $patientId]);
@@ -57,8 +58,15 @@ try {
         }
 
         // Hard delete frees the slot immediately per BACKEND_STRUCTURE_DESIGN.md.
+        $pdo->beginTransaction();
         $del = $pdo->prepare('DELETE FROM `appointment` WHERE appointment_id = :id AND patient_id = :patient_id');
         $del->execute([':id' => $appointmentId, ':patient_id' => $patientId]);
+        chnCreateNotification(
+            $pdo,
+            (int) $appt['doctor_user_id'],
+            "Appointment #{$appointmentId} on {$appt['appointment_date']} was cancelled by the patient."
+        );
+        $pdo->commit();
 
         chnJsonSuccess(['appointment_id' => $appointmentId, 'deleted' => true], 'Appointment cancelled.', 200);
     }
@@ -73,9 +81,10 @@ try {
     $doctorId = (int) $docRow['doctor_id'];
 
     $stmt = $pdo->prepare(
-        'SELECT appointment_id, appointment_status
-         FROM `appointment`
-         WHERE appointment_id = :id AND doctor_id = :doctor_id
+        'SELECT a.appointment_id, a.appointment_date, a.appointment_status, p.user_id AS patient_user_id
+         FROM `appointment` a
+         INNER JOIN `patient` p ON p.patient_id = a.patient_id
+         WHERE a.appointment_id = :id AND a.doctor_id = :doctor_id
          LIMIT 1'
     );
     $stmt->execute([':id' => $appointmentId, ':doctor_id' => $doctorId]);
@@ -89,13 +98,22 @@ try {
     }
 
     $nextStatus = $action === 'cancel' ? 'cancelled' : 'completed';
+    $pdo->beginTransaction();
     $upd = $pdo->prepare(
         'UPDATE `appointment` SET appointment_status = :status WHERE appointment_id = :id AND doctor_id = :doctor_id'
     );
     $upd->execute([':status' => $nextStatus, ':id' => $appointmentId, ':doctor_id' => $doctorId]);
+    $notifMessage = $nextStatus === 'completed'
+        ? "Your appointment #{$appointmentId} on {$appt['appointment_date']} was marked completed."
+        : "Your appointment #{$appointmentId} on {$appt['appointment_date']} was cancelled.";
+    chnCreateNotification($pdo, (int) $appt['patient_user_id'], $notifMessage);
+    $pdo->commit();
 
     chnJsonSuccess(['appointment_id' => $appointmentId, 'appointment_status' => $nextStatus], 'Appointment updated.', 200);
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     chnLogError('Manage appointment error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to update appointment.', 500);
 }

@@ -42,7 +42,7 @@ try {
         $patientId = (int) $patientRow['patient_id'];
 
         $docStmt = $pdo->prepare(
-            'SELECT d.doctor_id
+            'SELECT d.doctor_id, d.user_id
              FROM `doctor` d
              INNER JOIN `department` dep ON dep.department_id = d.department_id
              WHERE d.doctor_id = :doctor_id AND d.department_id = :department_id AND dep.hospital_id = :hospital_id
@@ -53,9 +53,12 @@ try {
             ':department_id' => $departmentId,
             ':hospital_id' => $hospitalId,
         ]);
-        if ($docStmt->fetch() === false) {
+        $docRow = $docStmt->fetch();
+        if ($docRow === false) {
             chnJsonError('INVALID_INPUT', 'Selected doctor does not belong to the chosen hospital and department.', 422);
         }
+        $targetNotifyUserId = (int) $docRow['user_id'];
+        $targetNotifyMessage = null;
     } else {
         $nationalIdRaw = chnInputString($input, 'national_id');
         $cleanNid = strtoupper(preg_replace('/[\s-]+/', '', $nationalIdRaw) ?? '');
@@ -73,7 +76,7 @@ try {
         $departmentId = (int) $docRow['department_id'];
 
         $patStmt = $pdo->prepare(
-            "SELECT p.patient_id
+            "SELECT p.patient_id, p.user_id
              FROM `patient` p
              INNER JOIN `user` u ON u.user_id = p.user_id
              WHERE UPPER(REPLACE(REPLACE(u.national_id, ' ', ''), '-', '')) = :nid
@@ -86,7 +89,11 @@ try {
             chnJsonError('PATIENT_NOT_FOUND', 'No patient found with that National ID.', 404);
         }
         $patientId = (int) $patientRow['patient_id'];
+        $targetNotifyUserId = (int) $patientRow['user_id'];
+        $targetNotifyMessage = null;
     }
+
+    $pdo->beginTransaction();
 
     $insertStmt = $pdo->prepare(
         "INSERT INTO `case` (patient_id, department_id, doctor_id, case_description, tier_color, case_state)
@@ -99,7 +106,17 @@ try {
         ':case_description' => $description,
     ]);
     $caseId = (int) $pdo->lastInsertId();
+
+    $targetNotifyMessage = $role === 'patient'
+        ? "New medical case #{$caseId} was assigned to you."
+        : "A new medical case #{$caseId} was opened for you.";
+    chnCreateNotification($pdo, $targetNotifyUserId, $targetNotifyMessage);
+
+    $pdo->commit();
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     chnLogError('Create case error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to create medical case.', 500);
 }
