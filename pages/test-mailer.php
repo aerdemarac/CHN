@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../backend/mailer.php';
 
 $result = sendEmail(
-    'izgihanizgi@hotmail.com',
+    'aerdemarac@gmail.com',
     'Welcome!',
     '<h1>Welcome to CHN!</h1>'
 );
