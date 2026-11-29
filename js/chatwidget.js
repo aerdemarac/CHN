@@ -9,13 +9,29 @@
     const STORAGE_KEY = 'chn_ai_chat_history_v1';
     const MAX_STORED_MESSAGES = 40;
 
-    // Default welcome message
-    const DEFAULT_WELCOME = {
-        id: 'msg_welcome',
-        role: 'bot',
-        text: 'Merhaba! Ben **Kıbrıs Sağlık Ağı (CHN)** Yapay Zeka Asistanıyım. 🩺\n\nSize randevu süreçleri, doktor branşları, aciliyet (triage) renkleri veya genel sağlık konularında nasıl yardımcı olabilirim?',
-        time: formatTime(new Date())
+    const WELCOME_TEXTS = {
+        en: 'Hello! I am the **Cyprus Health-Care Network (CHN)** AI Assistant. 🩺\n\nHow can I help you with appointments, doctor specialties, urgency (triage) colors or general health topics?',
+        tr: 'Merhaba! Ben **Kıbrıs Sağlık Ağı (CHN)** Yapay Zeka Asistanıyım. 🩺\n\nSize randevu süreçleri, doktor branşları, aciliyet (triage) renkleri veya genel sağlık konularında nasıl yardımcı olabilirim?',
+        ru: 'Здравствуйте! Я ИИ-ассистент **Кипрской сети здравоохранения (CHN)**. 🩺\n\nЧем я могу помочь: записи на приём, специальности врачей, цвета срочности (триаж) или общие вопросы о здоровье?'
     };
+
+    function getPageLang() {
+        const lang = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
+        return Object.prototype.hasOwnProperty.call(WELCOME_TEXTS, lang) ? lang : 'en';
+    }
+
+    function createWelcome() {
+        return {
+            id: 'msg_welcome_' + Date.now(),
+            role: 'bot',
+            text: WELCOME_TEXTS[getPageLang()],
+            time: formatTime(new Date())
+        };
+    }
+
+    function isWelcomeOnly(messages) {
+        return messages.every((m) => m && m.role === 'bot' && String(m.id || '').startsWith('msg_welcome'));
+    }
 
     // Calculate endpoint relative to this script location
     function getChatEndpoint() {
@@ -123,14 +139,14 @@
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (Array.isArray(parsed) && parsed.length > 0 && !isWelcomeOnly(parsed)) {
                         return parsed;
                     }
                 }
             } catch (err) {
                 console.warn('[CHN Chatbot] LocalStorage okuma hatası:', err);
             }
-            return [DEFAULT_WELCOME];
+            return [createWelcome()];
         }
 
         saveHistory() {
@@ -144,13 +160,7 @@
 
         clearHistory() {
             if (window.confirm('Sohbet geçmişinizi temizlemek istediğinizden emin misiniz?')) {
-                this.history = [
-                    {
-                        ...DEFAULT_WELCOME,
-                        id: 'msg_welcome_' + Date.now(),
-                        time: formatTime(new Date())
-                    }
-                ];
+                this.history = [createWelcome()];
                 this.saveHistory();
                 this.renderMessages();
             }

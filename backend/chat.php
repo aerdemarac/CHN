@@ -184,7 +184,8 @@ $userContext = "\n\n## CURRENT USER CONTEXT (set by the server, trustworthy)\n"
     . "- user_role: " . $chatRoleLabels[$chatUser['role']] . "\n"
     . "- chn_lang (interface language): " . $chatLangLabels[$chatUser['lang']] . "\n"
     . "- device_platform: " . $chatDeviceLabels[$devicePlatform] . "\n"
-    . "- current_page: " . $currentPageLabel . "\n";
+    . "- current_page: " . $currentPageLabel . "\n"
+    . "- reply_language: ALWAYS the language of the user's latest message (English → English, Turkish → Turkish, Russian → Russian), even if chn_lang, the welcome message or earlier messages use another language. chn_lang only decides how buttons and pages are named.\n";
 
 $systemInstruction = $baseTrainingContext . $styleDirectives . $userContext;
 
