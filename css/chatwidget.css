@@ -567,6 +567,10 @@
     height: 54px;
   }
 
+  .chn-chat-bean.is-active {
+    display: none;
+  }
+
   .chn-chat-window {
     bottom: 0;
     right: 0;
