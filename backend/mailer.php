@@ -34,7 +34,10 @@ function sendEmail(
         $mail->CharSet = 'UTF-8';
 
         $fromEmail = (string) (getenv('SMTP_FROM_EMAIL') ?: $mail->Username);
-        $fromName = (string) (getenv('SMTP_FROM_NAME') ?: 'CHN Website');
+        $fromName = trim((string) getenv('SMTP_FROM_NAME'));
+        if ($fromName === '' || strcasecmp($fromName, 'CHN Website') === 0) {
+            $fromName = 'Cyprus Healthcare Network';
+        }
 
         $mail->setFrom($fromEmail, $fromName);
         $mail->addAddress($to);
