@@ -29,6 +29,18 @@
             : 'backend/chat.php';
     }
 
+    function getDevicePlatform() {
+        if (/\bElectron\//.test(navigator.userAgent)) {
+            return 'desktop_app';
+        }
+        return window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop';
+    }
+
+    function getCurrentPage() {
+        const file = window.location.pathname.split('/').pop() || '';
+        return file.replace(/\.php$/i, '');
+    }
+
     function formatTime(date) {
         return new Intl.DateTimeFormat('tr-TR', {
             hour: '2-digit',
@@ -444,7 +456,9 @@
                     },
                     body: JSON.stringify({
                         message: text,
-                        history: historyPayload
+                        history: historyPayload,
+                        device_platform: getDevicePlatform(),
+                        current_page: getCurrentPage()
                     })
                 });
 

@@ -116,12 +116,27 @@ $chatRoleLabels = [
     'guest' => 'Guest (not signed in)',
 ];
 $chatLangLabels = ['en' => 'English', 'tr' => 'Turkish', 'ru' => 'Russian'];
-
-$userContext = "\n\n## CURRENT USER CONTEXT (set by the server, trustworthy)\n"
-    . "- Role: " . $chatRoleLabels[$chatUser['role']] . "\n"
-    . "- Interface language: " . $chatLangLabels[$chatUser['lang']] . "\n";
-
-$systemInstruction = $baseTrainingContext . $styleDirectives . $userContext;
+$chatDeviceLabels = [
+    'desktop' => 'desktop (computer browser; the left menu is always visible)',
+    'mobile' => 'mobile (narrow screen; the left menu is hidden behind the Menu button at the top right)',
+    'desktop_app' => 'desktop_app (CHN desktop application; the left menu is always visible)',
+    'unknown' => 'unknown',
+];
+$chatPageLabels = [
+    'login' => 'Login',
+    'register' => 'Register',
+    'verify-acc' => 'Email verification',
+    'dashboard' => 'Dashboard',
+    'appointments' => 'Appointments',
+    'medical-cases' => 'Medical Cases',
+    'patients' => 'Patients',
+    'feedback' => 'Feedback & Support',
+    'account-settings' => 'Account Settings',
+    'user-management' => 'User Management',
+    'hospitals' => 'Hospitals',
+    'emergency-call' => 'Emergency request page',
+    'emergency-audit' => 'Emergency Alerts (healthcare staff) / Emergency Logs (admin)',
+];
 
 // Read JSON payload from request body
 $rawInput = file_get_contents('php://input');
@@ -157,6 +172,21 @@ if (mb_strlen($userMessage) > 2000) {
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
+
+$devicePlatform = is_string($data['device_platform'] ?? null) ? $data['device_platform'] : '';
+if (!isset($chatDeviceLabels[$devicePlatform])) {
+    $devicePlatform = 'unknown';
+}
+$currentPage = is_string($data['current_page'] ?? null) ? $data['current_page'] : '';
+$currentPageLabel = $chatPageLabels[$currentPage] ?? 'unknown';
+
+$userContext = "\n\n## CURRENT USER CONTEXT (set by the server, trustworthy)\n"
+    . "- user_role: " . $chatRoleLabels[$chatUser['role']] . "\n"
+    . "- chn_lang (interface language): " . $chatLangLabels[$chatUser['lang']] . "\n"
+    . "- device_platform: " . $chatDeviceLabels[$devicePlatform] . "\n"
+    . "- current_page: " . $currentPageLabel . "\n";
+
+$systemInstruction = $baseTrainingContext . $styleDirectives . $userContext;
 
 // If GEMINI_API_KEY is not configured yet, provide an informative simulated response
 if (empty($geminiApiKey)) {
