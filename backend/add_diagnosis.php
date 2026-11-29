@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 $sessionUser = requireRole(['doctor'], true);
 $input = chnRequireJsonPost();
@@ -42,9 +43,10 @@ try {
     $departmentId = (int) $docRow['department_id'];
 
     $caseStmt = $pdo->prepare(
-        'SELECT c.case_id, c.department_id, c.case_state, p.user_id AS patient_user_id
+        'SELECT c.case_id, c.department_id, c.case_state, p.user_id AS patient_user_id, u.email, u.name, u.surname
          FROM `case` c
          INNER JOIN `patient` p ON p.patient_id = c.patient_id
+         INNER JOIN `user` u ON u.user_id = p.user_id
          WHERE c.case_id = :case_id
          LIMIT 1'
     );
@@ -82,6 +84,14 @@ try {
     chnLogError('Add diagnosis error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to save diagnosis.', 500);
 }
+
+chnSendNotificationEmail(
+    $caseRow,
+    'A new diagnosis was added',
+    'Your doctor added a diagnosis to your medical case. Sign in to the CHN portal to view the details.',
+    'pages/medical-cases.php',
+    'View medical cases'
+);
 
 chnJsonSuccess([
     'diagnosis_id' => $diagnosisId,

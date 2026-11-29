@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 $sessionUser = requireRole(['patient'], true);
 $input = chnRequireJsonPost();
@@ -39,7 +40,13 @@ try {
     $pdo = chnGetPdo();
     $pdo->beginTransaction();
 
-    $patStmt = $pdo->prepare('SELECT patient_id FROM `patient` WHERE user_id = :user_id LIMIT 1');
+    $patStmt = $pdo->prepare(
+        'SELECT p.patient_id, u.email, u.name, u.surname
+         FROM `patient` p
+         INNER JOIN `user` u ON u.user_id = p.user_id
+         WHERE p.user_id = :user_id
+         LIMIT 1'
+    );
     $patStmt->execute([':user_id' => $sessionUser['user_id']]);
     $patRow = $patStmt->fetch();
     if ($patRow === false) {
@@ -67,7 +74,11 @@ try {
     $departmentId = (int) $caseRow['department_id'];
 
     $docStmt = $pdo->prepare(
-        'SELECT doctor_id, user_id FROM `doctor` WHERE doctor_id = :doctor_id AND department_id = :department_id LIMIT 1'
+        'SELECT d.doctor_id, d.user_id, u.email, u.name, u.surname
+         FROM `doctor` d
+         INNER JOIN `user` u ON u.user_id = d.user_id
+         WHERE d.doctor_id = :doctor_id AND d.department_id = :department_id
+         LIMIT 1'
     );
     $docStmt->execute([':doctor_id' => $doctorId, ':department_id' => $departmentId]);
     $docRow = $docStmt->fetch();
@@ -138,27 +149,37 @@ try {
             ':id' => $appointmentId,
             ':patient_id' => $patientId,
         ]);
-        chnCreateNotification($pdo, $sessionUser['user_id'], "Appointment #{$appointmentId} was rescheduled to {$dateStr} at {$timeStr}.");
-        chnCreateNotification($pdo, $doctorUserId, "Appointment #{$appointmentId} was rescheduled to {$dateStr} at {$timeStr}.");
-        $pdo->commit();
-        chnJsonSuccess(['appointment_id' => $appointmentId], 'Appointment rescheduled.', 200);
+        $changed = $upd->rowCount() > 0;
+        $subject = 'Appointment rescheduled';
+        $message = "Appointment #{$appointmentId} was rescheduled to {$dateStr} at {$timeStr}.";
+        if ($changed) {
+            chnCreateNotification($pdo, $sessionUser['user_id'], $message);
+            chnCreateNotification($pdo, $doctorUserId, $message);
+        }
+        $status = 200;
+        $responseMessage = 'Appointment rescheduled.';
+    } else {
+        $ins = $pdo->prepare(
+            "INSERT INTO `appointment` (case_id, doctor_id, patient_id, department_id, appointment_date, appointment_time, appointment_status)
+             VALUES (:case_id, :doctor_id, :patient_id, :department_id, :appointment_date, :appointment_time, 'confirmed')"
+        );
+        $ins->execute([
+            ':case_id' => $caseId,
+            ':doctor_id' => $doctorId,
+            ':patient_id' => $patientId,
+            ':department_id' => $departmentId,
+            ':appointment_date' => $dateStr,
+            ':appointment_time' => $timeSql,
+        ]);
+        $appointmentId = (int) $pdo->lastInsertId();
+        $changed = true;
+        $subject = 'Appointment confirmed';
+        $message = "Appointment #{$appointmentId} is confirmed for {$dateStr} at {$timeStr}.";
+        chnCreateNotification($pdo, $sessionUser['user_id'], "Your appointment #{$appointmentId} is confirmed for {$dateStr} at {$timeStr}.");
+        chnCreateNotification($pdo, $doctorUserId, "New appointment #{$appointmentId} was booked for {$dateStr} at {$timeStr}.");
+        $status = 201;
+        $responseMessage = 'Appointment booked.';
     }
-
-    $ins = $pdo->prepare(
-        "INSERT INTO `appointment` (case_id, doctor_id, patient_id, department_id, appointment_date, appointment_time, appointment_status)
-         VALUES (:case_id, :doctor_id, :patient_id, :department_id, :appointment_date, :appointment_time, 'confirmed')"
-    );
-    $ins->execute([
-        ':case_id' => $caseId,
-        ':doctor_id' => $doctorId,
-        ':patient_id' => $patientId,
-        ':department_id' => $departmentId,
-        ':appointment_date' => $dateStr,
-        ':appointment_time' => $timeSql,
-    ]);
-    $newId = (int) $pdo->lastInsertId();
-    chnCreateNotification($pdo, $sessionUser['user_id'], "Your appointment #{$newId} is confirmed for {$dateStr} at {$timeStr}.");
-    chnCreateNotification($pdo, $doctorUserId, "New appointment #{$newId} was booked for {$dateStr} at {$timeStr}.");
     $pdo->commit();
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
@@ -168,4 +189,10 @@ try {
     chnJsonError('SERVER_ERROR', 'Unable to save appointment.', 500);
 }
 
-chnJsonSuccess(['appointment_id' => $newId], 'Appointment booked.', 201);
+if ($changed) {
+    foreach ([$patRow, $docRow] as $recipient) {
+        chnSendNotificationEmail($recipient, $subject, $message, 'pages/appointments.php', 'View appointments');
+    }
+}
+
+chnJsonSuccess(['appointment_id' => $appointmentId], $responseMessage, $status);

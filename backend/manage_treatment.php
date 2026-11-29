@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 $sessionUser = requireRole(['doctor'], true);
 $input = chnRequireJsonPost();
@@ -37,9 +38,10 @@ try {
         }
 
         $caseStmt = $pdo->prepare(
-            'SELECT c.case_id, c.department_id, c.case_state, p.user_id AS patient_user_id
+            'SELECT c.case_id, c.department_id, c.case_state, p.user_id AS patient_user_id, u.email, u.name, u.surname
              FROM `case` c
              INNER JOIN `patient` p ON p.patient_id = c.patient_id
+             INNER JOIN `user` u ON u.user_id = p.user_id
              WHERE c.case_id = :case_id
              LIMIT 1'
         );
@@ -68,6 +70,15 @@ try {
         $treatmentId = (int) $pdo->lastInsertId();
         chnCreateNotification($pdo, (int) $caseRow['patient_user_id'], "A new treatment plan was added to your medical case #{$caseId}.");
         $pdo->commit();
+
+        chnSendNotificationEmail(
+            $caseRow,
+            'A new treatment was added',
+            'Your doctor added a treatment to your medical case. Sign in to the CHN portal to view the details.',
+            'pages/medical-cases.php',
+            'View medical cases'
+        );
+
         chnJsonSuccess(['treatment_id' => $treatmentId], 'Treatment added.', 201);
     }
 
@@ -77,10 +88,11 @@ try {
     }
 
     $tStmt = $pdo->prepare(
-        'SELECT t.treatment_id, t.case_id, c.department_id, p.user_id AS patient_user_id
+        'SELECT t.case_id, c.department_id, p.user_id AS patient_user_id, u.email, u.name, u.surname
          FROM `treatment` t
          INNER JOIN `case` c ON c.case_id = t.case_id
          INNER JOIN `patient` p ON p.patient_id = c.patient_id
+         INNER JOIN `user` u ON u.user_id = p.user_id
          WHERE t.treatment_id = :treatment_id
          LIMIT 1'
     );
@@ -97,11 +109,24 @@ try {
     $upd = $pdo->prepare(
         "UPDATE `treatment`
          SET treatment_status = 'inactive', deactivated_by_doctor_id = :doctor_id, completed_at = NOW()
-         WHERE treatment_id = :treatment_id"
+         WHERE treatment_id = :treatment_id AND treatment_status = 'active'"
     );
     $upd->execute([':doctor_id' => $doctorId, ':treatment_id' => $treatmentId]);
-    chnCreateNotification($pdo, (int) $tRow['patient_user_id'], "A treatment in your medical case #{$tRow['case_id']} was marked completed.");
+    $completed = $upd->rowCount() > 0;
+    if ($completed) {
+        chnCreateNotification($pdo, (int) $tRow['patient_user_id'], "A treatment in your medical case #{$tRow['case_id']} was marked completed.");
+    }
     $pdo->commit();
+
+    if ($completed) {
+        chnSendNotificationEmail(
+            $tRow,
+            'A treatment was completed',
+            'Your doctor marked a treatment as completed. Sign in to the CHN portal to view the details.',
+            'pages/medical-cases.php',
+            'View medical cases'
+        );
+    }
 
     chnJsonSuccess(['treatment_id' => $treatmentId], 'Treatment completed.', 200);
 } catch (PDOException $e) {
