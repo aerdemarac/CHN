@@ -115,7 +115,7 @@ Opening a page your role may not use (e.g. by typing its address) sends you back
 
 **Language**
 - Click the language button → **EN English**, **TR Türkçe** or **RU Русский**. The page reloads translated, on the same page. Remembered **on this browser** for one year (not in the account), also on Login / Register.
-- Not translated: notification messages and emails (always English), server error messages (English), country and hospital names, and the assistant's own buttons (always Turkish). The assistant answers in any language you write in.
+- Not translated: notification messages and emails (always English), server error messages (English), and country and hospital names. The assistant answers in any language you write in.
 
 **Notifications (bell)**
 - Badge = total number of notifications (99+ above 99). There is no "mark as read": each counts until removed.
@@ -129,13 +129,13 @@ Opening a page your role may not use (e.g. by typing its address) sends you back
 
 **AI assistant (round chat button, bottom right, signed-in pages only)**
 - Click to open; close with the round button (now **×**), the **×** in the header, or Escape. Closing keeps the conversation. **On phones** the chat fills the screen and the round button is hidden while it is open: close it with the **×** in the chat header.
-- Trash-can icon ("Sohbeti Temizle") clears the chat after a confirmation.
-- Quick-question buttons in Turkish (booking, triage colors, emergency, specialties). Enter sends, Shift+Enter new line, up to 2,000 characters.
+- Trash-can icon (**Clear chat** / Sohbeti Temizle / Очистить чат) clears the chat after a confirmation.
+- Quick-question buttons in the interface language (booking, triage colors, emergency, specialties). Enter sends, Shift+Enter new line, up to 2,000 characters.
 - The chat (last 40 messages) is saved **in this browser only**, even after logging out; clear it on shared computers. Errors start with "⚠️".
 
 **Common problems**
 - **"I can't see the menu on my phone"** → hidden on narrow screens → tap **Menu** at the top right.
-- **"Some texts are still English / Turkish after changing language"** → notifications, emails and server messages are always English; assistant buttons always Turkish → expected.
+- **"Some texts are still English after changing language"** → notifications, emails, server messages and hospital names are not translated → expected.
 - **"The red number on the bell won't go away"** → opening the panel does not remove them → click **×** on each or **Clear all**.
 - **"Clicking a notification does nothing"** → they have no links → open the page from the menu: **Appointments**, **Medical Cases** (case, diagnosis, treatment) or **Feedback & Support**.
 - **"I expected a notification but see none"** → reload the page; check it was not cleared earlier.

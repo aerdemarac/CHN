@@ -203,7 +203,7 @@ if (empty($geminiApiKey)) {
     } elseif (str_contains($lower, 'triage') || str_contains($lower, 'renk') || str_contains($lower, 'tier') || str_contains($lower, 'kırmızı')) {
         $demoReply = "🚦 **CHN Tıbbi Durum Seviyelendirmesi (Tiering):**\n\n- 🟠 **Turuncu (Orange):** Yüksek Risk / Bakım Gerektirir.\n- 🟡 **Sarı (Yellow):** Önemli / Orta Düzey Risk.\n- 🟢 **Yeşil (Green):** Hayati Risk Yok (0 Risk).\n\n*(Not: Sistemimizde Kırmızı seviye bilerek yoktur; acil durumdaki hastaların sistem yerine doğrudan 112'ye yönlendirilmesi hedeflenmiştir.)*";
     } elseif (str_contains($lower, 'vaka') || str_contains($lower, 'case')) {
-        $demoReply = "📋 **Vaka Bazlı Yapı (Case-Based Structure):**\n\nCHN'de hastanın her rahatsızlığı bir 'Vaka (Case)' olarak açılır. Tüm tahlil, randevu ve reçeteler bu vakanın altında toplanır. Böylece hekimler geçmişinizi bütüncül görebilir.";
+        $demoReply = "📋 **Vaka Bazlı Yapı (Case-Based Structure):**\n\nCHN'de hastanın her rahatsızlığı bir 'Vaka (Case)' olarak açılır. Tüm randevular, tanılar (diagnoses) ve tedavi planları (treatments) bu vakanın altında toplanır. Böylece hekimler geçmişinizi bütüncül görebilir.";
     } else {
         $demoReply = "👋 Merhaba! Ben **CHN Yapay Zeka Sağlık Asistanıyım**.\n\n`ai-training/ai-training.md` bilgi bankası başarıyla yüklendi! 📚\nŞu anda sistem **Demo Modunda** çalışmaktadır çünkü `config/.env` dosyasına henüz `GEMINI_API_KEY` eklenmemiştir.\n\n📌 **Sorunuz:**\n> \"{$userMessage}\"\n\nAnahtarınızı eklediğiniz anda Google Gemini yapay zekası `ai-training.md` içindeki tüm kurallara uyarak yanıt verecektir.";
     }
