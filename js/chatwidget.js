@@ -9,22 +9,99 @@
     const STORAGE_KEY = 'chn_ai_chat_history_v1';
     const MAX_STORED_MESSAGES = 40;
 
-    const WELCOME_TEXTS = {
-        en: 'Hello! I am the **Cyprus Health-Care Network (CHN)** AI Assistant. 🩺\n\nHow can I help you with appointments, doctor specialties, urgency (triage) colors or general health topics?',
-        tr: 'Merhaba! Ben **Kıbrıs Sağlık Ağı (CHN)** Yapay Zeka Asistanıyım. 🩺\n\nSize randevu süreçleri, doktor branşları, aciliyet (triage) renkleri veya genel sağlık konularında nasıl yardımcı olabilirim?',
-        ru: 'Здравствуйте! Я ИИ-ассистент **Кипрской сети здравоохранения (CHN)**. 🩺\n\nЧем я могу помочь: записи на приём, специальности врачей, цвета срочности (триаж) или общие вопросы о здоровье?'
+    const UI_TEXTS = {
+        en: {
+            locale: 'en-GB',
+            welcome: 'Hello! I am the **Cyprus Health-Care Network (CHN)** AI Assistant. 🩺\n\nHow can I help you with appointments, doctor specialties, urgency (triage) colors or general health topics?',
+            openChat: 'Open Molehi-AI assistant chat',
+            status: 'Online',
+            clearTitle: 'Clear chat',
+            clearLabel: 'Clear chat history',
+            closeTitle: 'Close',
+            closeLabel: 'Close chat window',
+            chips: [
+                { label: '📅 Book an appointment', prompt: 'How can I book an appointment?' },
+                { label: '🚦 Triage colors', prompt: 'What do the triage colors mean?' },
+                { label: '🚨 Emergency (112)', prompt: 'What should I do in an emergency?' },
+                { label: '🩺 Doctor specialties', prompt: 'Which medical specialties are available?' }
+            ],
+            placeholder: 'Ask a question... (Enter to send)',
+            send: 'Send',
+            disclaimer: 'Molehi-AI does not give medical diagnoses. In an emergency, please call 112.',
+            clearConfirm: 'Are you sure you want to clear your chat history?',
+            errorPrefix: 'Error',
+            errorFallback: 'Sorry, a reply could not be generated right now. Please try again.',
+            networkError: '⚠️ Could not reach the server. Please check your connection.'
+        },
+        tr: {
+            locale: 'tr-TR',
+            welcome: 'Merhaba! Ben **Kıbrıs Sağlık Ağı (CHN)** Yapay Zeka Asistanıyım. 🩺\n\nSize randevu süreçleri, doktor branşları, aciliyet (triage) renkleri veya genel sağlık konularında nasıl yardımcı olabilirim?',
+            openChat: 'Molehi-AI Asistanı Sohbetini Aç',
+            status: 'Çevrimiçi',
+            clearTitle: 'Sohbeti Temizle',
+            clearLabel: 'Sohbet geçmişini temizle',
+            closeTitle: 'Kapat',
+            closeLabel: 'Sohbet penceresini kapat',
+            chips: [
+                { label: '📅 Randevu Alma', prompt: 'Randevu nasıl alabilirim?' },
+                { label: '🚦 Triage Renkleri', prompt: 'Triage aciliyet renkleri nelerdir?' },
+                { label: '🚨 Acil Durum (112)', prompt: 'Acil durumda ne yapmalıyım?' },
+                { label: '🩺 Doktor Branşları', prompt: 'Hangi tıbbi branşlar var?' }
+            ],
+            placeholder: 'Bir soru sorun... (Enter gönderir)',
+            send: 'Gönder',
+            disclaimer: 'Molehi-AI tıbbi tanı koymaz. Acil durumlar için lütfen 112\'yi arayınız.',
+            clearConfirm: 'Sohbet geçmişinizi temizlemek istediğinizden emin misiniz?',
+            errorPrefix: 'Hata',
+            errorFallback: 'Üzgünüm, şu anda yanıt oluşturulamadı. Lütfen tekrar deneyiniz.',
+            networkError: '⚠️ Sunucu veya ağ bağlantısı kurulamadı. Lütfen bağlantınızı kontrol ediniz.'
+        },
+        ru: {
+            locale: 'ru-RU',
+            welcome: 'Здравствуйте! Я ИИ-ассистент **Кипрской сети здравоохранения (CHN)**. 🩺\n\nЧем я могу помочь: записи на приём, специальности врачей, цвета срочности (триаж) или общие вопросы о здоровье?',
+            openChat: 'Открыть чат с ассистентом Molehi-AI',
+            status: 'В сети',
+            clearTitle: 'Очистить чат',
+            clearLabel: 'Очистить историю чата',
+            closeTitle: 'Закрыть',
+            closeLabel: 'Закрыть окно чата',
+            chips: [
+                { label: '📅 Запись на приём', prompt: 'Как записаться на приём?' },
+                { label: '🚦 Цвета триажа', prompt: 'Что означают цвета триажа?' },
+                { label: '🚨 Экстренно (112)', prompt: 'Что делать в экстренной ситуации?' },
+                { label: '🩺 Специальности врачей', prompt: 'Какие медицинские специальности есть?' }
+            ],
+            placeholder: 'Задайте вопрос... (Enter — отправить)',
+            send: 'Отправить',
+            disclaimer: 'Molehi-AI не ставит медицинские диагнозы. В экстренной ситуации звоните 112.',
+            clearConfirm: 'Вы уверены, что хотите очистить историю чата?',
+            errorPrefix: 'Ошибка',
+            errorFallback: 'Извините, сейчас не удалось получить ответ. Попробуйте ещё раз.',
+            networkError: '⚠️ Не удалось связаться с сервером. Проверьте подключение к интернету.'
+        }
     };
 
     function getPageLang() {
         const lang = (document.documentElement.lang || '').slice(0, 2).toLowerCase();
-        return Object.prototype.hasOwnProperty.call(WELCOME_TEXTS, lang) ? lang : 'en';
+        return Object.prototype.hasOwnProperty.call(UI_TEXTS, lang) ? lang : 'en';
+    }
+
+    const T = UI_TEXTS[getPageLang()];
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function createWelcome() {
         return {
             id: 'msg_welcome_' + Date.now(),
             role: 'bot',
-            text: WELCOME_TEXTS[getPageLang()],
+            text: T.welcome,
             time: formatTime(new Date())
         };
     }
@@ -58,7 +135,7 @@
     }
 
     function formatTime(date) {
-        return new Intl.DateTimeFormat('tr-TR', {
+        return new Intl.DateTimeFormat(T.locale, {
             hour: '2-digit',
             minute: '2-digit'
         }).format(date);
@@ -159,7 +236,7 @@
         }
 
         clearHistory() {
-            if (window.confirm('Sohbet geçmişinizi temizlemek istediğinizden emin misiniz?')) {
+            if (window.confirm(T.clearConfirm)) {
                 this.history = [createWelcome()];
                 this.saveHistory();
                 this.renderMessages();
@@ -178,7 +255,7 @@
 
             root.innerHTML = `
                 <!-- Floating Bean Button -->
-                <button type="button" class="chn-chat-bean" id="chn-chat-bean" aria-label="Molehi-AI Asistanı Sohbetini Aç" aria-expanded="false">
+                <button type="button" class="chn-chat-bean" id="chn-chat-bean" aria-label="${escapeHtml(T.openChat)}" aria-expanded="false">
                     <span class="chn-chat-bean__badge" aria-hidden="true"></span>
                     
                     <!-- Chat Icon -->
@@ -208,17 +285,17 @@
                                 <h3 class="chn-chat-header__title" id="chn-chat-title">Molehi-AI Assistant</h3>
                                 <span class="chn-chat-header__status">
                                     <span class="chn-chat-header__status-dot"></span>
-                                    Çevrimiçi
+                                    ${escapeHtml(T.status)}
                                 </span>
                             </div>
                         </div>
                         <div class="chn-chat-header__actions">
-                            <button type="button" class="chn-chat-header__btn" id="chn-chat-btn-clear" title="Sohbeti Temizle" aria-label="Sohbet geçmişini temizle">
+                            <button type="button" class="chn-chat-header__btn" id="chn-chat-btn-clear" title="${escapeHtml(T.clearTitle)}" aria-label="${escapeHtml(T.clearLabel)}">
                                 <svg viewBox="0 0 24 24">
                                     <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
                                 </svg>
                             </button>
-                            <button type="button" class="chn-chat-header__btn" id="chn-chat-btn-close" title="Kapat" aria-label="Sohbet penceresini kapat">
+                            <button type="button" class="chn-chat-header__btn" id="chn-chat-btn-close" title="${escapeHtml(T.closeTitle)}" aria-label="${escapeHtml(T.closeLabel)}">
                                 <svg viewBox="0 0 24 24">
                                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
                                 </svg>
@@ -230,10 +307,7 @@
                     <div class="chn-chat-body" id="chn-chat-body">
                         <!-- Quick suggestions -->
                         <div class="chn-chat-quick-actions" id="chn-chat-quick-actions">
-                            <button type="button" class="chn-chat-chip" data-prompt="Randevu nasıl alabilirim?">📅 Randevu Alma</button>
-                            <button type="button" class="chn-chat-chip" data-prompt="Triage aciliyet renkleri nelerdir?">🚦 Triage Renkleri</button>
-                            <button type="button" class="chn-chat-chip" data-prompt="Acil durumda ne yapmalıyım?">🚨 Acil Durum (112)</button>
-                            <button type="button" class="chn-chat-chip" data-prompt="Hangi tıbbi branşlar var?">🩺 Doktor Branşları</button>
+                            ${T.chips.map((chip) => `<button type="button" class="chn-chat-chip" data-prompt="${escapeHtml(chip.prompt)}">${escapeHtml(chip.label)}</button>`).join('')}
                         </div>
 
                         <!-- Message items injected here -->
@@ -262,19 +336,19 @@
                             <textarea 
                                 class="chn-chat-input" 
                                 id="chn-chat-input" 
-                                placeholder="Bir soru sorun... (Enter gönderir)" 
+                                placeholder="${escapeHtml(T.placeholder)}"
                                 rows="1" 
                                 maxlength="2000"
                                 required
                             ></textarea>
-                            <button type="submit" class="chn-chat-send-btn" id="chn-chat-send-btn" aria-label="Gönder" disabled>
+                            <button type="submit" class="chn-chat-send-btn" id="chn-chat-send-btn" aria-label="${escapeHtml(T.send)}" disabled>
                                 <svg viewBox="0 0 24 24">
                                     <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                                 </svg>
                             </button>
                         </form>
                         <div class="chn-chat-disclaimer">
-                            Molehi-AI tıbbi tanı koymaz. Acil durumlar için lütfen 112'yi arayınız.
+                            ${escapeHtml(T.disclaimer)}
                         </div>
                     </footer>
                 </section>
@@ -487,11 +561,11 @@
                 } else {
                     const errorText = (data && data.error)
                         ? data.error
-                        : 'Üzgünüm, şu anda yanıt oluşturulamadı. Lütfen tekrar deneyiniz.';
+                        : T.errorFallback;
                     const errorMsg = {
                         id: 'msg_err_' + Date.now(),
                         role: 'bot',
-                        text: `⚠️ **Hata:** ${errorText}`,
+                        text: `⚠️ **${T.errorPrefix}:** ${errorText}`,
                         time: formatTime(new Date())
                     };
                     this.history.push(errorMsg);
@@ -503,7 +577,7 @@
                 const networkMsg = {
                     id: 'msg_net_' + Date.now(),
                     role: 'bot',
-                    text: '⚠️ Sunucu veya ağ bağlantısı kurulamadı. Lütfen bağlantınızı kontrol ediniz.',
+                    text: T.networkError,
                     time: formatTime(new Date())
                 };
                 this.history.push(networkMsg);
