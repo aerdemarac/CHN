@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 $sessionUser = requireRole(['patient', 'doctor'], true);
 $input = chnRequireJsonPost();
@@ -76,7 +77,7 @@ try {
         $departmentId = (int) $docRow['department_id'];
 
         $patStmt = $pdo->prepare(
-            "SELECT p.patient_id, p.user_id
+            "SELECT p.patient_id, p.user_id, u.email, u.name, u.surname
              FROM `patient` p
              INNER JOIN `user` u ON u.user_id = p.user_id
              WHERE UPPER(REPLACE(REPLACE(u.national_id, ' ', ''), '-', '')) = :nid
@@ -119,6 +120,16 @@ try {
     }
     chnLogError('Create case error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to create medical case.', 500);
+}
+
+if ($role === 'doctor') {
+    chnSendNotificationEmail(
+        $patientRow,
+        'A new medical case was opened',
+        'Your doctor opened a medical case for you. Sign in to the CHN portal to view the details.',
+        'pages/medical-cases.php',
+        'View medical cases'
+    );
 }
 
 chnJsonSuccess(['case_id' => $caseId], 'Medical case created.', 201);

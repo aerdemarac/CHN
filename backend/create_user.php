@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 requireRole(['admin'], true);
 $input = chnRequireJsonPost();
@@ -134,6 +135,7 @@ try {
         $roleStmt->execute([':user_id' => $newUserId]);
     }
 
+    chnCreateNotification($pdo, $newUserId, 'Your CHN account was created by an administrator.');
     $pdo->commit();
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
@@ -142,5 +144,13 @@ try {
     chnLogError('Create user error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to create user account.', 500);
 }
+
+chnSendNotificationEmail(
+    ['email' => $email, 'name' => $firstName, 'surname' => $lastName],
+    'Your CHN account is ready',
+    'A CHN administrator created an account for you. You can sign in with the credentials provided by your administrator.',
+    'login.php',
+    'Sign in to CHN'
+);
 
 chnJsonSuccess(['user_id' => $newUserId], 'User account created.', 201);

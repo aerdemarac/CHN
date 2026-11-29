@@ -345,15 +345,20 @@
             this.beanBtn.classList.add('is-active');
             this.beanBtn.setAttribute('aria-expanded', 'true');
             this.scrollToBottom();
-            setTimeout(() => this.chatInput.focus(), 150);
+            this.inputFocusTimer = setTimeout(() => this.chatInput.focus(), 150);
         }
 
         closeWindow() {
+            const restoreLauncherFocus = getComputedStyle(this.beanBtn).display === 'none';
             this.isOpen = false;
             this.chatWindow.classList.remove('is-open');
-            this.chatWindow.setAttribute('aria-hidden', 'true');
             this.beanBtn.classList.remove('is-active');
             this.beanBtn.setAttribute('aria-expanded', 'false');
+            if (restoreLauncherFocus) {
+                clearTimeout(this.inputFocusTimer);
+                this.beanBtn.focus();
+            }
+            this.chatWindow.setAttribute('aria-hidden', 'true');
         }
 
         scrollToBottom() {
