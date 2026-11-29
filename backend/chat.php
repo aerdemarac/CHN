@@ -25,60 +25,24 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-/**
- * Loads environment variables from config/.env without external dependencies.
- */
-function loadChnEnv(): void
+require_once __DIR__ . '/auth.php';
+
+function chnChatUserContext(): array
 {
-    static $loaded = false;
-    if ($loaded) {
-        return;
-    }
-    $loaded = true;
+    chnStartSession();
+    $role = (string) ($_SESSION['role'] ?? '');
+    session_write_close();
 
-    $candidates = [
-        dirname(__DIR__) . '/config/.env',
-        dirname(__DIR__) . '/.env',
-    ];
-
-    $envPath = null;
-    foreach ($candidates as $candidate) {
-        if (is_file($candidate)) {
-            $envPath = $candidate;
-            break;
-        }
+    if (!in_array($role, ['patient', 'doctor', 'healthcare_staff', 'admin'], true)) {
+        $role = 'guest';
     }
 
-    if ($envPath === null) {
-        return;
+    $lang = $_COOKIE['chn_lang'] ?? '';
+    if (!is_string($lang) || !in_array($lang, ['en', 'tr', 'ru'], true)) {
+        $lang = 'en';
     }
 
-    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-    if ($lines === false) {
-        return;
-    }
-
-    foreach ($lines as $line) {
-        $line = trim($line);
-        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) {
-            continue;
-        }
-
-        [$key, $value] = explode('=', $line, 2);
-        $key = trim($key);
-        $value = trim($value);
-
-        if ((str_starts_with($value, '"') && str_ends_with($value, '"')) ||
-            (str_starts_with($value, "'") && str_ends_with($value, "'"))) {
-            $value = substr($value, 1, -1);
-        }
-
-        if (getenv($key) === false) {
-            putenv("{$key}={$value}");
-            $_ENV[$key] = $value;
-            $_SERVER[$key] = $value;
-        }
-    }
+    return ['role' => $role, 'lang' => $lang];
 }
 
 /**
@@ -140,10 +104,24 @@ $baseTrainingContext = loadAiTrainingContext();
 // Reinforce concise, friendly conversation with selective bolding and emojis
 $styleDirectives = "\n\nKRİTİK İLETİŞİM VE FORMAT KURALLARI:
 1. YANIT UZUNLUĞU VE ESNEKLİK: Yanıtlarını olabildiğince 3-4 kısa cümleye sığdırmaya çalış. Ancak adım adım navigasyon veya yönlendirme gereken durumlarda madde işaretleri (bullet list) kullanmaktan ve kullanıcıyı aydınlatacak kadar yeterli cümle kurmaktan çekinme.
-2. VURGULAR VE EMOJİ: Önemli sayfa adlarını, butonları, numaraları veya kritik uyarıları **kalın** (bold) olarak vurgula (örneğin **Appointments**, **112**, **Tıbbi Kayıtlar**). Mesajı samimi, sıcak ve profesyonel kılmak için uygun emojiler (🩺, 📅, 🚨, vb.) kullan.
+2. VURGULAR VE EMOJİ: Önemli sayfa adlarını, butonları, numaraları veya kritik uyarıları **kalın** (bold) olarak vurgula (örneğin **112**). Mesajı samimi, sıcak ve profesyonel kılmak için uygun emojiler (🩺, 📅, 🚨, vb.) kullan.
 3. AKICI VE DOĞAL DİL: Genel sohbetlerde robotik başlıklar (###) kullanma; canlı bir sohbetteki gibi akıcı, doğrudan ve samimi konuş.";
 
-$systemInstruction = $baseTrainingContext . $styleDirectives;
+$chatUser = chnChatUserContext();
+$chatRoleLabels = [
+    'patient' => 'Patient',
+    'doctor' => 'Doctor',
+    'healthcare_staff' => 'Healthcare Staff',
+    'admin' => 'Admin',
+    'guest' => 'Guest (not signed in)',
+];
+$chatLangLabels = ['en' => 'English', 'tr' => 'Turkish', 'ru' => 'Russian'];
+
+$userContext = "\n\n## CURRENT USER CONTEXT (set by the server, trustworthy)\n"
+    . "- Role: " . $chatRoleLabels[$chatUser['role']] . "\n"
+    . "- Interface language: " . $chatLangLabels[$chatUser['lang']] . "\n";
+
+$systemInstruction = $baseTrainingContext . $styleDirectives . $userContext;
 
 // Read JSON payload from request body
 $rawInput = file_get_contents('php://input');
