@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 require_once dirname(__DIR__) . '/include/i18n.php';
 
 $sessionUser = requireRole(['admin'], true);
@@ -30,9 +31,10 @@ try {
     $pdo->beginTransaction();
 
     $fbStmt = $pdo->prepare(
-        'SELECT feedback_id, user_id
-         FROM `feedback`
-         WHERE feedback_id = :feedback_id
+        'SELECT f.user_id, u.email, u.name, u.surname
+         FROM `feedback` f
+         INNER JOIN `user` u ON u.user_id = f.user_id
+         WHERE f.feedback_id = :feedback_id
          LIMIT 1
          FOR UPDATE'
     );
@@ -73,17 +75,6 @@ try {
     );
 
     $pdo->commit();
-
-    $dateObj = DateTimeImmutable::createFromFormat('!Y-m-d', $today);
-    $formattedDate = $dateObj ? chnDate($dateObj, 'medium') : $today;
-
-    chnJsonSuccess([
-        'response_id' => $responseId,
-        'feedback_id' => $feedbackId,
-        'response_msg' => $responseMsg,
-        'response_date' => $today,
-        'formatted_date' => $formattedDate,
-    ], 'Response sent.', 200);
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
         $pdo->rollBack();
@@ -100,3 +91,22 @@ try {
     chnLogError('Respond feedback error: ' . $e->getMessage());
     chnJsonError('SERVER_ERROR', 'Unable to save response.', 500);
 }
+
+chnSendNotificationEmail(
+    $fbRow,
+    'CHN replied to your feedback',
+    'CHN administration responded to your feedback. Sign in to the CHN portal to read the response.',
+    'pages/feedback.php',
+    'View feedback'
+);
+
+$dateObj = DateTimeImmutable::createFromFormat('!Y-m-d', $today);
+$formattedDate = $dateObj ? chnDate($dateObj, 'medium') : $today;
+
+chnJsonSuccess([
+    'response_id' => $responseId,
+    'feedback_id' => $feedbackId,
+    'response_msg' => $responseMsg,
+    'response_date' => $today,
+    'formatted_date' => $formattedDate,
+], 'Response sent.', 200);

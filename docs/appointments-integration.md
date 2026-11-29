@@ -57,3 +57,11 @@ All endpoints enforce `requireRole(..., true)` and PDO prepared statements. Writ
 - Live slot availability is fetched from `backend/get_appointment_slots.php` whenever the patient selects a doctor or calendar date, disabling taken slots in real time.
 - Booking, rescheduling, cancelling, and completing visits send `fetch()` requests with `credentials: 'same-origin'` and persist feedback banners across page reloads via `sessionStorage` (`chn_appointments_flash`).
 - Localization files: `lang/en/appointments.php`, `lang/tr/appointments.php`, `lang/ru/appointments.php`.
+
+## 4. Appointment Emails
+
+Booking and rescheduling email the patient and the doctor assigned to the appointment. When either party cancels, only the other party receives an email. Each email is sent after the appointment change and its top-bar notifications are committed.
+
+The upcoming appointment reminder below is a static demonstration using sample data.
+
+![Example CHN email showing an appointment scheduled for tomorrow](appointment-reminder-example.png)

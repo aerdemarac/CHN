@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 $sessionUser = requireRole(['doctor', 'healthcare_staff'], true);
 $input = chnRequireJsonPost();
@@ -25,10 +26,11 @@ try {
     $scope = chnGetUserHospitalScope($pdo, $sessionUser);
 
     $caseStmt = $pdo->prepare(
-        'SELECT c.case_id, c.department_id, c.case_state, c.tier_color, dep.hospital_id, p.user_id AS patient_user_id
+        'SELECT c.department_id, dep.hospital_id, p.user_id AS patient_user_id, u.email, u.name, u.surname
          FROM `case` c
          INNER JOIN `department` dep ON dep.department_id = c.department_id
          INNER JOIN `patient` p ON p.patient_id = c.patient_id
+         INNER JOIN `user` u ON u.user_id = p.user_id
          WHERE c.case_id = :case_id
          LIMIT 1'
     );
@@ -70,20 +72,33 @@ try {
             $upd = $pdo->prepare(
                 "UPDATE `case`
                  SET case_state = 'closed', closed_by_doctor_id = :doctor_id, closed_at = NOW()
-                 WHERE case_id = :case_id"
+                 WHERE case_id = :case_id AND case_state = 'open'"
             );
             $upd->execute([':doctor_id' => $doctorId, ':case_id' => $caseId]);
         } else {
             $upd = $pdo->prepare(
                 "UPDATE `case`
                  SET case_state = 'open', closed_by_doctor_id = NULL, closed_at = NULL
-                 WHERE case_id = :case_id"
+                 WHERE case_id = :case_id AND case_state = 'closed'"
             );
             $upd->execute([':case_id' => $caseId]);
         }
         $stateWord = $newState === 'closed' ? 'closed' : 'reopened';
-        chnCreateNotification($pdo, $patientUserId, "Your medical case #{$caseId} was {$stateWord}.");
+        $changed = $upd->rowCount() > 0;
+        if ($changed) {
+            chnCreateNotification($pdo, $patientUserId, "Your medical case #{$caseId} was {$stateWord}.");
+        }
         $pdo->commit();
+
+        if ($changed) {
+            chnSendNotificationEmail(
+                $caseRow,
+                "Your medical case was {$stateWord}",
+                "Your doctor marked your medical case as {$stateWord}. Sign in to the CHN portal to view the details.",
+                'pages/medical-cases.php',
+                'View medical cases'
+            );
+        }
 
         chnJsonSuccess(['case_id' => $caseId, 'case_state' => $newState], 'Case status updated.', 200);
     }
