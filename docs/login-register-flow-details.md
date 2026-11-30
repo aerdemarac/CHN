@@ -161,3 +161,19 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
    - `setcookie(session_name(), '', ['expires' => time() - 42000, ...])` ile tarayıcıdaki `PHPSESSID` cookie'si geçersiz kılınarak silinir.
    - `session_destroy()` ile sunucudaki session dosyası kalıcı olarak silinir.
 4. `chnJsonSuccess(['redirect' => $baseUrl . 'login.php'], 'Logged out.', 200)` ile `200 OK` JSON yanıtı döndürülür; yönlendirme istemci tarafında yapılır.
+
+---
+
+## 7. Şifremi Unuttum ve Şifre Sıfırlama Akışı (`forgot-password.php` & `reset-password.php`)
+
+1. Kullanıcı `login.php` üzerindeki **Forgot password?** bağlantısına tıkladığında `forgot-password.php` sayfasına yönlendirilir.
+2. E-posta adresi girilip gönderildiğinde `js/auth.js` (`initForgotPasswordForm()`) `POST backend/request_password_reset.php` isteği atar:
+   - Geçerli e-posta formatı doğrulanır; aynı e-posta için oturum bazlı 60 saniyelik cooldown uygulanır.
+   - Veritabanı şeması değiştirilmeden mevcut `user.verify_token` kolonu (`verify = 1` ve `is_banned = 0` olan doğrulanmış hesaplar için) kullanılır; 64 karakterlik rastgele token üretilip `hash('sha256', $rawToken)` değeri kaydedilir (kayıt doğrulama ham token tuttuğu için çakışmaz).
+   - Transaction commit edildikten sonra `chnSendNotificationEmail()` ile `reset-password.php?token=<ham_token>` bağlantısını içeren e-posta gönderilir.
+   - Hesap enumeration'ı önlemek için e-posta kayıtlı/uygun olsa da olmasa da aynı `200 OK` yanıtı döndürülür.
+3. Kullanıcı e-postadaki bağlantıya tıkladığında `reset-password.php` token'ın SHA-256 özetini (`verify_token = :hash AND verify = 1 AND is_banned = 0`) kontrol eder; geçerliyse yeni şifre formunu gösterir.
+4. Form gönderildiğinde `js/auth.js` (`initResetPasswordForm()`) `POST backend/reset_password.php` isteği atar:
+   - Şifre gücü (`chnIsValidPassword()`) ve eşleşme doğrulanır.
+   - `FOR UPDATE` transaction içinde token tekrar doğrulanır; yeni `password_hash` kaydedilir, `verify_token = NULL` yapılarak link **tek kullanımlık** olarak tüketilir ve `failed_attempts = 0`, `locked_until = NULL` sıfırlanır.
+   - `chnCreateNotification()` ile top-bar bildirimi yazılır, transaction commit edilir ve ardından `chnSendNotificationEmail()` ile standart CHN şablonunda *"Your CHN password was changed"* bilgilendirme e-postası gönderilir.
