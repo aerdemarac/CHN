@@ -30,7 +30,8 @@ This document describes the live Admin User Management implementation in CHN (`p
    - Password fields are optional: leaving both blank preserves the existing password.
 3. **Character & Input Validation:**
    - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) on names (`input` and `paste` events without stripping characters), email format, international phone (`+` and 7–15 digits), birth date (`1900-01-01` to today), `gender` (`female`/`male`), nationality (`2-letter code`), and `national_id` (11-digit TC Kimlik No algorithm for `TR`, passport/document format otherwise).
-4. **Delete Action:**
+4. **Ban & Delete Actions:**
+   - Clicking **Ban** on a non-admin user prompts for confirmation and sends `POST` JSON (`{"action": "ban_user", "user_id": ...}`) to `backend/manage_emergency.php`. Banned accounts display a **Banned** badge.
    - Clicking **Delete** prompts for confirmation and sends `POST` JSON to `backend/delete_user.php`. Self-deletion is disabled in the UI and rejected on the backend.
 
 ---

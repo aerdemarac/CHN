@@ -104,7 +104,7 @@ try {
 
     $userRows = $pdo->query(
         'SELECT u.user_id, u.email, u.role, u.name, u.surname, u.gender, u.phone,
-                u.birth_date, u.nationality, u.national_id, u.created_at,
+                u.birth_date, u.nationality, u.national_id, u.is_banned, u.created_at,
                 COALESCE(s.hospital_id, dd.hospital_id) AS hospital_id,
                 COALESCE(d.department_id, s.department_id) AS department_id
          FROM `user` u
@@ -127,6 +127,7 @@ try {
             'birth_date' => $row['birth_date'] !== null ? (string) $row['birth_date'] : '',
             'nationality' => $row['nationality'] !== null ? (string) $row['nationality'] : '',
             'national_id' => $row['national_id'] !== null ? (string) $row['national_id'] : '',
+            'is_banned' => (int) $row['is_banned'] === 1,
             'hospital_id' => $row['hospital_id'] !== null ? (int) $row['hospital_id'] : null,
             'department_id' => $row['department_id'] !== null ? (int) $row['department_id'] : null,
             'created_at' => (string) $row['created_at'],
@@ -232,6 +233,9 @@ require $chnProjectRoot . '/include/top-bar.php';
                'update_notice'             => 'users.update_notice',
                'delete_confirm'            => 'users.delete_confirm',
                'delete_notice'             => 'users.delete_notice',
+               'banned'                    => 'users.banned',
+               'ban_confirm'               => 'users.ban_confirm',
+               'ban_notice'                => 'users.ban_notice',
                'request_failed'            => 'users.request_failed',
            ]) ?>"></p>
 
@@ -484,6 +488,9 @@ require $chnProjectRoot . '/include/top-bar.php';
                                         <?php if ($usersId === $usersCurrentUserId): ?>
                                             <span class="badge badge--neutral"><?= te('users.you') ?></span>
                                         <?php endif; ?>
+                                        <?php if (!empty($usersItem['is_banned'])): ?>
+                                            <span class="badge badge--danger" data-users-banned-badge><?= te('users.banned') ?></span>
+                                        <?php endif; ?>
                                     </span>
                                     <span class="users-table__sub"><?= usersEscape($usersItem['email']) ?></span>
                                 </th>
@@ -497,6 +504,15 @@ require $chnProjectRoot . '/include/top-bar.php';
                                                 data-users-edit
                                                 data-user="<?= usersEscape((string) $usersEditPayload) ?>"
                                                 aria-label="<?= te('users.edit_label', ['name' => $usersFullName]) ?>"><?= te('users.edit') ?></button>
+                                        <?php if ($usersItem['role'] !== 'admin' && $usersId !== $usersCurrentUserId): ?>
+                                            <form method="post" data-users-ban data-users-name="<?= usersEscape($usersFullName) ?>"
+                                                  data-ban-url="../backend/manage_emergency.php">
+                                                <input type="hidden" name="user_id" value="<?= (int) $usersId ?>">
+                                                <button type="submit" class="btn btn--outline btn--sm users-table__delete"
+                                                        aria-label="<?= te('users.ban_label', ['name' => $usersFullName]) ?>"
+                                                        <?= !empty($usersItem['is_banned']) ? 'disabled' : '' ?>><?= !empty($usersItem['is_banned']) ? te('users.banned') : te('users.ban') ?></button>
+                                            </form>
+                                        <?php endif; ?>
                                         <form method="post" data-users-delete data-users-name="<?= usersEscape($usersFullName) ?>"
                                               data-delete-url="../backend/delete_user.php">
                                             <input type="hidden" name="user_id" value="<?= (int) $usersId ?>">

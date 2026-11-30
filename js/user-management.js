@@ -485,6 +485,54 @@
         });
     }
 
+    function initBan() {
+        var forms = Array.prototype.slice.call(document.querySelectorAll('[data-users-ban]'));
+
+        forms.forEach(function (banForm) {
+            banForm.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                var row = banForm.closest('[data-users-row]');
+                var name = banForm.dataset.usersName;
+                var banBtn = banForm.querySelector('button[type="submit"]');
+                var banUrl = banForm.dataset.banUrl;
+                var userId = Number(banForm.elements.user_id.value);
+
+                if (!window.confirm(msg('ban_confirm', { name: name }))) {
+                    return;
+                }
+
+                if (banBtn) banBtn.disabled = true;
+
+                try {
+                    var result = await postJson(banUrl, { action: 'ban_user', user_id: userId });
+                    if (result.ok) {
+                        var nameWrap = row ? row.querySelector('.users-table__name') : null;
+                        if (nameWrap && !row.querySelector('[data-users-banned-badge]')) {
+                            var badge = document.createElement('span');
+                            badge.className = 'badge badge--danger';
+                            badge.setAttribute('data-users-banned-badge', '');
+                            badge.textContent = msg('banned');
+                            nameWrap.appendChild(document.createTextNode(' '));
+                            nameWrap.appendChild(badge);
+                        }
+                        if (banBtn) {
+                            banBtn.disabled = true;
+                            banBtn.textContent = msg('banned');
+                        }
+                        showNotice(msg('ban_notice', { name: name }), false);
+                        return;
+                    }
+                    if (banBtn) banBtn.disabled = false;
+                    showNotice((result.body && result.body.message) || msg('request_failed'), true);
+                } catch (e) {
+                    if (banBtn) banBtn.disabled = false;
+                    showNotice(msg('request_failed'), true);
+                }
+            });
+        });
+    }
+
     initForm();
+    initBan();
     initDelete();
 })();
