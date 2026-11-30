@@ -388,6 +388,19 @@ button.auth-form__link:disabled {
 .auth-notice__actions {
     margin-block-start: -8px;
     margin-block-end: 16px;
+    text-align: center;
+}
+
+.auth-notice__actions .auth-form__link {
+    color: #800020;
+}
+
+.auth-notice__actions .auth-form__link:hover {
+    color: #5C0017;
+}
+
+.auth-notice__actions .auth-form__link:focus-visible {
+    outline-color: #800020;
 }
 
 .auth-form__link:hover {
