@@ -91,6 +91,7 @@ if ($isAuthenticated) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= te('emergency_call.page_title') ?> | CHN</title>
+    <link rel="icon" type="image/x-icon" href="../assets/icon.ico">
     <link rel="stylesheet" href="../css/style.css?v=<?= filemtime($chnProjectRoot . '/css/style.css') ?>">
     <link rel="stylesheet" href="../css/emergency.css?v=<?= filemtime($chnProjectRoot . '/css/emergency.css') ?>">
     <?php if ($isAuthenticated): ?>

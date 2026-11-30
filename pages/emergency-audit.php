@@ -123,6 +123,7 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CHN | <?= emergencyEscape($chnPageTitle) ?></title>
+    <link rel="icon" type="image/x-icon" href="../assets/icon.ico">
     <link rel="stylesheet" href="../css/style.css?v=<?= filemtime($chnProjectRoot . '/css/style.css') ?>">
     <link rel="stylesheet" href="../css/emergency-demo.css?v=<?= filemtime($chnProjectRoot . '/css/emergency-demo.css') ?>">
     <script src="../js/sidebar.js?v=<?= filemtime($chnProjectRoot . '/js/sidebar.js') ?>" defer></script>
