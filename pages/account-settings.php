@@ -119,6 +119,9 @@ $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
               'passwordMismatch' => 'account.password_mismatch',
               'passwordPassed' => 'account.password_passed',
               'passwordError' => 'account.password_error',
+              'passwordCurrentRequired' => 'account.password_current_required',
+              'passwordCurrentInvalid' => 'account.password_current_invalid',
+              'passwordSame' => 'account.password_same',
           ]) ?>">
         <section class="card account-settings__section" aria-labelledby="personal-title">
             <header class="card__header">
@@ -232,6 +235,9 @@ $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
             <form id="password-form" method="post" action="<?= accountEscape($passwordEndpoint) ?>"
                   data-password-url="<?= accountEscape($passwordEndpoint) ?>"
                   onsubmit="return false" novalidate>
+                <label class="form-label" for="password-current"><?= te('account.password_current') ?></label>
+                <input class="form-control" id="password-current" name="current_password" type="password" autocomplete="current-password" maxlength="255" required aria-describedby="password-current-error">
+                <p class="form-error" id="password-current-error"></p>
                 <label class="form-label" for="password-new"><?= te('account.password_new') ?></label>
                 <input class="form-control" id="password-new" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="255" required aria-describedby="password-new-error">
                 <p class="form-error" id="password-new-error"></p>

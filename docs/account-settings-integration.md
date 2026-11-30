@@ -42,8 +42,8 @@ Field editability is enforced in the UI **and** independently on the server in `
    - Sends `POST` JSON to `backend/update_account_settings.php` with `credentials: 'same-origin'`.
    - On success (`ok: true`), updates the normalized phone value, resets the dirty-state snapshot, displays the localized success message, and reloads the page if `language_changed` is `true` so the new UI language takes effect immediately.
 4. **Password Modal (`#password-dialog`):**
-   - Available to **all authenticated roles** without requiring current-password verification.
-   - Validates `new_password` (minimum 12 characters, containing at least one letter and one digit) and `password_confirm` match.
+   - Available to **all authenticated roles** and requires verifying the user's `current_password`.
+   - Validates `current_password` (non-empty), `new_password` (minimum 12 characters, containing at least one letter and one digit), and `password_confirm` match.
    - Sends `POST` JSON to `backend/change_password.php` with `credentials: 'same-origin'` and clears sensitive inputs on close, success, `Escape`, and `pagehide`.
 
 ---
@@ -69,8 +69,9 @@ Field editability is enforced in the UI **and** independently on the server in `
 ### B. `backend/change_password.php`
 - **Auth:** `requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], true)`
 - **Method:** `POST` JSON (`chnRequireJsonPost()`)
-- **Payload:** `{"new_password": "...", "password_confirm": "..."}`
+- **Payload:** `{"current_password": "...", "new_password": "...", "password_confirm": "..."}`
 - **Validation:**
+  - `current_password` must be non-empty and match the stored `user.password` hash via `password_verify()`.
   - `new_password` must be at least 12 characters and pass `chnIsValidPassword()` (letter + digit, max 255 chars, no control characters).
   - `password_confirm` must exactly match `new_password`.
 - **Persistence & Security:**
@@ -78,7 +79,7 @@ Field editability is enforced in the UI **and** independently on the server in `
   - Calls `session_regenerate_id(true)`.
 - **Responses:**
   - `200 OK`: `{"ok": true, "data": {}, "message": "Password updated."}`
-  - `422 INVALID_PASSWORD` / `422 PASSWORD_MISMATCH`
+  - `403 INVALID_CURRENT_PASSWORD` / `422 CURRENT_PASSWORD_REQUIRED` / `422 INVALID_PASSWORD` / `422 PASSWORD_MISMATCH`
   - `401 UNAUTHORIZED` / `405 METHOD_NOT_ALLOWED` / `500 SERVER_ERROR`.
 
 ---

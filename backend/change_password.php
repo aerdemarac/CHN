@@ -9,8 +9,17 @@ require_once __DIR__ . '/mailer.php';
 $sessionUser = requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], true);
 $input = chnRequireJsonPost();
 
+$currentPassword = is_string($input['current_password'] ?? null) ? $input['current_password'] : '';
 $newPassword = is_string($input['new_password'] ?? null) ? $input['new_password'] : '';
 $passwordConfirm = is_string($input['password_confirm'] ?? null) ? $input['password_confirm'] : '';
+
+if ($currentPassword === '') {
+    chnJsonError(
+        'CURRENT_PASSWORD_REQUIRED',
+        'Please enter your current password.',
+        422
+    );
+}
 
 if (mb_strlen($newPassword, 'UTF-8') < 12 || !chnIsValidPassword($newPassword)) {
     chnJsonError(
@@ -30,12 +39,22 @@ try {
     $pdo = chnGetPdo();
     $pdo->beginTransaction();
 
-    $accountStmt = $pdo->prepare('SELECT email, name, surname FROM `user` WHERE user_id = :user_id FOR UPDATE');
+    $accountStmt = $pdo->prepare('SELECT email, name, surname, password FROM `user` WHERE user_id = :user_id FOR UPDATE');
     $accountStmt->execute([':user_id' => $sessionUser['user_id']]);
     $account = $accountStmt->fetch();
     if ($account === false) {
         $pdo->rollBack();
         chnJsonError('UNAUTHORIZED', 'Authentication is required.', 401);
+    }
+
+    if (!password_verify($currentPassword, (string) $account['password'])) {
+        $pdo->rollBack();
+        chnJsonError('INVALID_CURRENT_PASSWORD', 'Current password is incorrect.', 403);
+    }
+
+    if (password_verify($newPassword, (string) $account['password'])) {
+        $pdo->rollBack();
+        chnJsonError('PASSWORD_UNCHANGED', 'New password must be different from your current password.', 422);
     }
 
     $stmt = $pdo->prepare('UPDATE `user` SET password = :password WHERE user_id = :user_id');
