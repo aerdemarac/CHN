@@ -12,8 +12,9 @@ $token = trim((string) ($input['token'] ?? ''));
 $newPassword = is_string($input['new_password'] ?? null) ? $input['new_password'] : '';
 $passwordConfirm = is_string($input['password_confirm'] ?? null) ? $input['password_confirm'] : '';
 
-if (preg_match('/^[a-f0-9]{64}$/', $token) !== 1) {
-    chnJsonError('INVALID_TOKEN', 'This password reset link is invalid or has already been used.', 400);
+$tokenHash = chnParsePasswordResetToken($token);
+if ($tokenHash === null) {
+    chnJsonError('INVALID_TOKEN', 'This password reset link is invalid, expired, or has already been used.', 400);
 }
 
 if (!chnIsValidPassword($newPassword)) {
@@ -24,7 +25,6 @@ if ($newPassword !== $passwordConfirm) {
     chnJsonError('PASSWORD_MISMATCH', 'Passwords must match.', 422);
 }
 
-$tokenHash = hash('sha256', $token);
 $passwordHash = password_hash($newPassword, PASSWORD_DEFAULT);
 
 try {

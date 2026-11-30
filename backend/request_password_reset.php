@@ -46,8 +46,8 @@ try {
     $user = $stmt->fetch();
 
     if ($user !== false && (int) $user['verify'] === 1 && (int) $user['is_banned'] === 0) {
-        $rawToken = bin2hex(random_bytes(32));
-        $tokenHash = hash('sha256', $rawToken);
+        $tokenPair = chnCreatePasswordResetToken(1800);
+        $rawToken = $tokenPair['url_token'];
 
         $upd = $pdo->prepare(
             'UPDATE `user`
@@ -55,7 +55,7 @@ try {
              WHERE user_id = :user_id AND verify = 1'
         );
         $upd->execute([
-            ':reset_token' => $tokenHash,
+            ':reset_token' => $tokenPair['db_hash'],
             ':user_id' => (int) $user['user_id'],
         ]);
         $recipient = $user;
@@ -74,7 +74,7 @@ if ($recipient !== null && $rawToken !== null) {
     chnSendNotificationEmail(
         $recipient,
         'Reset your CHN password',
-        'We received a request to reset your CHN password. Click the button below to set a new password. This link can be used once.',
+        'We received a request to reset your CHN password. Click the button below to set a new password. This link can be used once and expires in 30 minutes.',
         'reset-password.php?' . http_build_query(['token' => $rawToken]),
         'Reset my password',
         "If you didn't request a password reset, you can safely ignore this email. Your password will remain unchanged."

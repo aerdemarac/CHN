@@ -169,10 +169,10 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
 1. Kullanıcı `login.php` üzerindeki **Forgot password?** bağlantısına tıkladığında `forgot-password.php` sayfasına yönlendirilir.
 2. E-posta adresi girilip gönderildiğinde `js/auth.js` (`initForgotPasswordForm()`) `POST backend/request_password_reset.php` isteği atar:
    - Geçerli e-posta formatı doğrulanır; aynı e-posta için oturum bazlı 60 saniyelik cooldown uygulanır.
-   - Veritabanı şeması değiştirilmeden mevcut `user.verify_token` kolonu (`verify = 1` ve `is_banned = 0` olan doğrulanmış hesaplar için) kullanılır; 64 karakterlik rastgele token üretilip `hash('sha256', $rawToken)` değeri kaydedilir (kayıt doğrulama ham token tuttuğu için çakışmaz).
-   - Transaction commit edildikten sonra `chnSendNotificationEmail()` ile `reset-password.php?token=<ham_token>` bağlantısını içeren e-posta gönderilir.
+   - Veritabanı şeması değiştirilmeden mevcut `user.verify_token` kolonu (`verify = 1` ve `is_banned = 0` olan doğrulanmış hesaplar için) kullanılır; 64 karakterlik rastgele kimlik + 30 dakikalık son kullanma zamanı + sunucu `HMAC-SHA256` imzasından oluşan imzalı token üretilir ve DB'de yalnızca ham kimliğin `hash('sha256', $rawId)` özeti saklanır (kayıt doğrulama ham token tuttuğu için çakışmaz).
+   - Transaction commit edildikten sonra `chnSendNotificationEmail()` ile `reset-password.php?token=<imzali_token>` bağlantısını içeren e-posta gönderilir.
    - Hesap enumeration'ı önlemek için e-posta kayıtlı/uygun olsa da olmasa da aynı `200 OK` yanıtı döndürülür.
-3. Kullanıcı e-postadaki bağlantıya tıkladığında `reset-password.php` token'ın SHA-256 özetini (`verify_token = :hash AND verify = 1 AND is_banned = 0`) kontrol eder; geçerliyse yeni şifre formunu gösterir.
+3. Kullanıcı e-postadaki bağlantıya tıkladığında `reset-password.php` önce HMAC imzasını ve 30 dakikalık süreyi (`chnParsePasswordResetToken()`), ardından DB'deki `verify_token = :hash AND verify = 1 AND is_banned = 0` kaydını kontrol eder; geçerliyse yeni şifre formunu gösterir.
 4. Form gönderildiğinde `js/auth.js` (`initResetPasswordForm()`) `POST backend/reset_password.php` isteği atar:
    - Şifre gücü (`chnIsValidPassword()`) ve eşleşme doğrulanır.
    - `FOR UPDATE` transaction içinde token tekrar doğrulanır; yeni `password_hash` kaydedilir, `verify_token = NULL` yapılarak link **tek kullanımlık** olarak tüketilir ve `failed_attempts = 0`, `locked_until = NULL` sıfırlanır.

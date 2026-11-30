@@ -6,10 +6,11 @@ require_once __DIR__ . '/backend/db.php';
 require_once __DIR__ . '/backend/auth.php';
 
 $token = trim((string) ($_GET['token'] ?? ''));
+$tokenHash = chnParsePasswordResetToken($token);
 $tokenValid = false;
 $tokenError = t('reset.invalid_token');
 
-if (preg_match('/^[a-f0-9]{64}$/', $token) === 1) {
+if ($tokenHash !== null) {
     try {
         $pdo = chnGetPdo();
         $stmt = $pdo->prepare(
@@ -20,7 +21,7 @@ if (preg_match('/^[a-f0-9]{64}$/', $token) === 1) {
                AND is_banned = 0
              LIMIT 1'
         );
-        $stmt->execute([':token_hash' => hash('sha256', $token)]);
+        $stmt->execute([':token_hash' => $tokenHash]);
         $tokenValid = $stmt->fetch() !== false;
     } catch (Throwable $e) {
         chnLogError('Reset password page error: ' . $e->getMessage());

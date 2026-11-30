@@ -150,7 +150,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 
 **Login** — heading **Welcome back** (TR "Tekrar hoş geldiniz", RU "С возвращением")
 - **Email address**, **Password** (eye button shows / hides it), **Log in** (TR "Giriş yap", RU "Войти"), link **Register** (TR "Kayıt olun", RU "Зарегистрироваться").
-- **Forgot password?** (TR "Şifrenizi mi unuttunuz?", RU "Забыли пароль?") opens the Forgot Password page: enter the verified account email to receive a one-time password reset link by email that opens the Reset Password page. No "Remember me".
+- **Forgot password?** (TR "Şifrenizi mi unuttunuz?", RU "Забыли пароль?") opens the Forgot Password page: enter the verified account email to receive a one-time password reset link by email (valid 30 minutes) that opens the Reset Password page. No "Remember me".
 - One login page for every role; success opens the **Dashboard** for that role.
 - Messages users may quote: "This account is not verified. Please check your inbox for the verification email." · "Incorrect email or password." · "Too many failed login attempts. Please try again in 15 minutes." · "This account has been suspended by an administrator." · "Something went wrong. Please try again later." (server) · "Could not reach the server. Check your connection and try again."
 
@@ -184,7 +184,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 - **"The verification link says invalid or already used"** → it works once → if you clicked it before, you are already verified: just log in.
 - **"Incorrect email or password"** → check spelling, use the eye button, check Caps Lock → after 5 wrong tries the account locks for 15 minutes.
 - **"Too many failed attempts"** → wait 15 minutes, then type the correct password carefully; one more mistake locks it again.
-- **"I forgot my password"** → click **Forgot password?** on the Login page, enter your email, and open the one-time reset link sent to your inbox (check spam/junk too) → if your account is not verified or you still have trouble, contact an administrator.
+- **"I forgot my password"** → click **Forgot password?** on the Login page, enter your email, and open the one-time reset link sent to your inbox (valid 30 minutes; check spam/junk too) → if your account is not verified or you still have trouble, contact an administrator.
 - **"Registration only says Something went wrong"** → usually the email is already registered, or a name has letters like é or Cyrillic → try logging in with that email, or write the name in English / Turkish letters.
 - **"My T.C. Kimlik No is rejected"** → 11 digits, not starting with 0, real check digits → re-type it; non-Turkish citizens choose their real nationality and enter a passport / ID number.
 - **"How do I register as a doctor?"** → you cannot; only an administrator creates doctor, staff and admin accounts.

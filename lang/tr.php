@@ -167,7 +167,7 @@ return [
     'reset.new_password' => 'Yeni şifre',
     'reset.submit' => 'Şifreyi güncelle',
     'reset.request_new' => 'Yeni sıfırlama bağlantısı iste',
-    'reset.invalid_token' => 'Bu şifre sıfırlama bağlantısı geçersiz veya daha önce kullanılmış.',
+    'reset.invalid_token' => 'Bu şifre sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış.',
     'reset.success_title' => 'Şifre güncellendi',
     'reset.success_text' => 'Şifreniz değiştirildi. Artık yeni şifrenizle giriş yapabilirsiniz.',
 ];

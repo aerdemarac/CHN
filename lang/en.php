@@ -168,7 +168,7 @@ return [
     'reset.new_password' => 'New password',
     'reset.submit' => 'Update password',
     'reset.request_new' => 'Request a new reset link',
-    'reset.invalid_token' => 'This password reset link is invalid or has already been used.',
+    'reset.invalid_token' => 'This password reset link is invalid, expired, or has already been used.',
     'reset.success_title' => 'Password updated',
     'reset.success_text' => 'Your password has been changed. You can now log in with your new password.',
 ];
