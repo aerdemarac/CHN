@@ -394,7 +394,7 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 **Controls**
 - **Preferred language**: English / Türkçe / Русский — same setting as the top bar EN / TR / RU, stored **per browser**.
 - **Save Changes** (TR "Değişiklikleri kaydet", RU "Сохранить изменения") saves phone, address and language together ("Changes saved successfully."). **Cancel changes** restores the values from when the page was opened. Leaving with unsaved changes triggers a browser warning.
-- **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **Current password** + **New password** + **Confirm new password** → **Save password**. **At least 12 characters with a letter and a number**; new password boxes must match and the current password is verified; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
+- **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **Current password** + **New password** + **Confirm new password** → **Save password**. **At least 12 characters with a letter and a number**; new password must be different from the current password, new password boxes must match, and the current password is verified; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
 
 **Rules**
 - Phone: optional; digits with optional +; spaces / brackets / hyphens removed on save; at least 7 digits; max 16 characters incl. +. Empty + save removes it.
