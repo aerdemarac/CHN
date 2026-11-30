@@ -108,6 +108,8 @@ return [
     'login.register' => 'Register',
     'login.password_required' => 'Please enter your password.',
     'login.not_verified' => 'This account is not verified. Please check your inbox for the verification email.',
+    'login.resend_verification' => 'Resend verification email',
+    'login.resend_sent' => 'If an unverified account exists for this email, a new verification link has been sent.',
     'login.invalid_credentials' => 'Incorrect email or password.',
     'login.account_locked' => 'Too many failed login attempts. Please try again in 15 minutes.',
     'login.account_banned' => 'This account has been suspended by an administrator.',

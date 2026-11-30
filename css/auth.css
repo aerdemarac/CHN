@@ -371,6 +371,25 @@ select.auth-form__input option {
     transition: var(--transition);
 }
 
+button.auth-form__link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button.auth-form__link:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-notice__actions {
+    margin-block-start: -8px;
+    margin-block-end: 16px;
+}
+
 .auth-form__link:hover {
     color: var(--color-secondary-hover);
     text-decoration: underline;
