@@ -485,6 +485,44 @@
         });
     }
 
+    function initUnban() {
+        var forms = Array.prototype.slice.call(document.querySelectorAll('[data-users-unban]'));
+
+        forms.forEach(function (unbanForm) {
+            unbanForm.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                var row = unbanForm.closest('[data-users-row]');
+                var name = unbanForm.dataset.usersName;
+                var unbanBtn = unbanForm.querySelector('button[type="submit"]');
+                var unbanUrl = unbanForm.dataset.unbanUrl;
+                var userId = Number(unbanForm.elements.user_id.value);
+
+                if (!window.confirm(msg('unban_confirm', { name: name }))) {
+                    return;
+                }
+
+                if (unbanBtn) unbanBtn.disabled = true;
+
+                try {
+                    var result = await postJson(unbanUrl, { user_id: userId });
+                    if (result.ok) {
+                        var badge = row ? row.querySelector('[data-users-banned-badge]') : null;
+                        if (badge) badge.parentNode.removeChild(badge);
+                        unbanForm.parentNode.removeChild(unbanForm);
+                        showNotice(msg('unban_notice', { name: name }), false);
+                        return;
+                    }
+                    showNotice((result.body && result.body.message) || msg('request_failed'), true);
+                } catch (e) {
+                    showNotice(msg('request_failed'), true);
+                } finally {
+                    if (unbanBtn) unbanBtn.disabled = false;
+                }
+            });
+        });
+    }
+
     initForm();
+    initUnban();
     initDelete();
 })();

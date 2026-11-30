@@ -18,6 +18,7 @@
     const confirmBtn = document.getElementById('emergency-action-confirm');
 
     const manageUrl = table.dataset.manageUrl || '../backend/manage_emergency.php';
+    const unbanUrl = table.dataset.unbanUrl || '../backend/unban_user.php';
     const isAdmin = table.dataset.isAdmin === 'true';
     const statusLabels = JSON.parse(table.dataset.statusLabels || '{}');
     const messages = JSON.parse(table.dataset.messages || '{}');
@@ -69,13 +70,31 @@
     };
 
     const updateRowAfterAction = (action, payloadData) => {
-        if (action === 'ban_user') {
-            const bannedUserId = String(payloadData.user_id || '');
-            table.querySelectorAll(`tr[data-user-id="${bannedUserId}"]`).forEach((row) => {
-                const banBtn = document.getElementById(`emergency-detail-${row.dataset.emergencyId}`)?.querySelector('.emergency-demo__ban');
+        if (action === 'ban_user' || action === 'unban_user') {
+            const targetUserId = String(payloadData.user_id || '');
+            const isBanned = action === 'ban_user';
+            table.querySelectorAll(`tr[data-user-id="${targetUserId}"]`).forEach((row) => {
+                const detail = document.getElementById(`emergency-detail-${row.dataset.emergencyId}`);
+                const banBtn = detail?.querySelector('.emergency-demo__ban, .emergency-demo__unban');
                 if (banBtn) {
-                    banBtn.disabled = true;
-                    banBtn.textContent = msg('bannedBadge');
+                    banBtn.disabled = false;
+                    banBtn.className = isBanned
+                        ? 'btn btn--outline emergency-demo__unban'
+                        : 'btn btn--danger emergency-demo__ban';
+                    banBtn.textContent = isBanned ? msg('unban') : msg('ban');
+                }
+                const badge = row.querySelector('.emergency-demo__tag--danger');
+                if (!isBanned && badge) {
+                    badge.remove();
+                } else if (isBanned && !badge) {
+                    const callerCell = row.cells[1];
+                    if (callerCell) {
+                        const tag = document.createElement('span');
+                        tag.className = 'emergency-demo__tag emergency-demo__tag--danger';
+                        tag.textContent = msg('bannedBadge');
+                        callerCell.appendChild(document.createTextNode(' '));
+                        callerCell.appendChild(tag);
+                    }
                 }
             });
             return;
@@ -150,7 +169,7 @@
     };
 
     const openAction = (trigger, action) => {
-        const id = action === 'ban_user' ? trigger.dataset.userId : trigger.dataset.emergencyId;
+        const id = (action === 'ban_user' || action === 'unban_user') ? trigger.dataset.userId : trigger.dataset.emergencyId;
         const validId = /^[1-9]\d*$/.test(id || '');
 
         actionTrigger = trigger;
@@ -167,6 +186,11 @@
             title.textContent = msg('confirmBan');
             description.textContent = validId ? msg('banQuestion', { id }) : msg('banNoUser');
             confirmBtn.textContent = msg('confirmBan');
+        } else if (action === 'unban_user') {
+            confirmBtn.className = 'btn btn--primary';
+            title.textContent = msg('confirmUnban');
+            description.textContent = validId ? msg('unbanQuestion', { id }) : msg('banNoUser');
+            confirmBtn.textContent = msg('confirmUnban');
         } else if (action === 'flag_fraud') {
             confirmBtn.className = 'btn btn--primary';
             title.textContent = msg('flagTitle');
@@ -194,11 +218,13 @@
             const resolveBtn = event.target.closest('.emergency-demo__resolve');
             const flagBtn = event.target.closest('.emergency-demo__flag');
             const banBtn = event.target.closest('.emergency-demo__ban');
+            const unbanBtn = event.target.closest('.emergency-demo__unban');
 
             if (startBtn && !startBtn.disabled) openAction(startBtn, 'start_handling');
             else if (resolveBtn && !resolveBtn.disabled) openAction(resolveBtn, 'mark_resolved');
             else if (flagBtn && !flagBtn.disabled) openAction(flagBtn, 'flag_fraud');
             else if (banBtn && !banBtn.disabled) openAction(banBtn, 'ban_user');
+            else if (unbanBtn && !unbanBtn.disabled) openAction(unbanBtn, 'unban_user');
         });
 
         cancel.addEventListener('click', () => {
@@ -211,12 +237,15 @@
             confirmBtn.disabled = true;
             result.hidden = true;
 
-            const body = pendingAction.action === 'ban_user'
-                ? { action: 'ban_user', user_id: pendingAction.id }
-                : { action: pendingAction.action, emergency_id: pendingAction.id };
+            const targetUrl = pendingAction.action === 'unban_user' ? unbanUrl : manageUrl;
+            const body = pendingAction.action === 'unban_user'
+                ? { user_id: pendingAction.id }
+                : (pendingAction.action === 'ban_user'
+                    ? { action: 'ban_user', user_id: pendingAction.id }
+                    : { action: pendingAction.action, emergency_id: pendingAction.id });
 
             try {
-                const response = await fetch(manageUrl, {
+                const response = await fetch(targetUrl, {
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
