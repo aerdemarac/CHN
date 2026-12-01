@@ -30,8 +30,9 @@ This document describes the live Admin User Management implementation in CHN (`p
    - Password fields are optional: leaving both blank preserves the existing password.
 3. **Character & Input Validation:**
    - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) on names (`input` and `paste` events without stripping characters), email format, international phone (`+` and 7–15 digits), birth date (`1900-01-01` to today), `gender` (`female`/`male`), nationality (`2-letter code`), and `national_id` (11-digit TC Kimlik No algorithm for `TR`, passport/document format otherwise).
-4. **Delete Action:**
+4. **Delete & Unban Actions:**
    - Clicking **Delete** prompts for confirmation and sends `POST` JSON to `backend/delete_user.php`. Self-deletion is disabled in the UI and rejected on the backend.
+   - Banned accounts (`is_banned = 1`) display a **Banned** badge and an **Unban** action button that prompts for confirmation and sends `POST` JSON to `backend/unban_user.php`.
 
 ---
 
@@ -71,6 +72,13 @@ All endpoints enforce `requireRole(['admin'], true)` and `chnRequireJsonPost()`,
   - Executes `DELETE FROM user WHERE user_id = :user_id` (`ON DELETE CASCADE` removes `patient`/`doctor`/`staff`/`admin` rows when unreferenced).
   - Catches `SQLSTATE 23000` (`ON DELETE RESTRICT` from `case`, `appointment`, `feedback`, `emergency_log`, `diagnosis`, `treatment`, `api_auth`) and returns `409 USER_IN_USE`.
 - **Responses:** `200 OK`, `400 CANNOT_DELETE_SELF`, `404 USER_NOT_FOUND`, `409 USER_IN_USE`, `422 INVALID_INPUT`, `500 SERVER_ERROR`.
+
+### D. `backend/unban_user.php`
+- **Method:** `POST` JSON (`{"user_id": ...}`)
+- **Rules & Behavior:**
+  - Rejects self-targeting with `400 CANNOT_UNBAN_SELF`.
+  - Locks `user` (`FOR UPDATE`), sets `is_banned = 0` when banned, creates a top-bar notification (`chnCreateNotification()`), commits, and sends a confirmation email (`chnSendNotificationEmail()`).
+- **Responses:** `200 OK`, `400 CANNOT_UNBAN_SELF`, `404 USER_NOT_FOUND`, `422 INVALID_INPUT`, `500 SERVER_ERROR`.
 
 ---
 
