@@ -51,4 +51,4 @@ All new requests insert with `hospital_id = NULL`, `handled_by_staff_id = NULL`,
   - **`mark_resolved`:** Any staff member at the assigned hospital can mark an `in_progress` emergency `resolved`.
   - **`flag_fraud`:** Staff can flag `pending` (claiming for their hospital) or their hospital's `in_progress` emergencies as `fraud`.
 - **`admin` view (Emergency Logs):**
-  - Displays all emergency logs island-wide, IP addresses, fraud status, and supports `flag_fraud` and `ban_user` (`user.is_banned = 1`).
+  - Displays all emergency logs island-wide, IP addresses, fraud status, and supports `flag_fraud`, `ban_user` (`user.is_banned = 1`), and unbanning via `backend/unban_user.php` (`user.is_banned = 0`).

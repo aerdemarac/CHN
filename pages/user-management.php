@@ -234,8 +234,14 @@ require $chnProjectRoot . '/include/top-bar.php';
                'delete_confirm'            => 'users.delete_confirm',
                'delete_notice'             => 'users.delete_notice',
                'banned'                    => 'users.banned',
+               'ban'                       => 'users.ban',
+               'ban_label'                 => 'users.ban_label',
                'ban_confirm'               => 'users.ban_confirm',
                'ban_notice'                => 'users.ban_notice',
+               'unban'                     => 'users.unban',
+               'unban_label'               => 'users.unban_label',
+               'unban_confirm'             => 'users.unban_confirm',
+               'unban_notice'              => 'users.unban_notice',
                'request_failed'            => 'users.request_failed',
            ]) ?>"></p>
 
@@ -504,13 +510,19 @@ require $chnProjectRoot . '/include/top-bar.php';
                                                 data-users-edit
                                                 data-user="<?= usersEscape((string) $usersEditPayload) ?>"
                                                 aria-label="<?= te('users.edit_label', ['name' => $usersFullName]) ?>"><?= te('users.edit') ?></button>
-                                        <?php if ($usersItem['role'] !== 'admin' && $usersId !== $usersCurrentUserId): ?>
-                                            <form method="post" data-users-ban data-users-name="<?= usersEscape($usersFullName) ?>"
-                                                  data-ban-url="../backend/manage_emergency.php">
+                                        <?php if (!empty($usersItem['is_banned']) && $usersId !== $usersCurrentUserId): ?>
+                                            <form method="post" data-users-ban-toggle="unban" data-users-name="<?= usersEscape($usersFullName) ?>"
+                                                  data-unban-url="../backend/unban_user.php" data-ban-url="../backend/manage_emergency.php">
+                                                <input type="hidden" name="user_id" value="<?= (int) $usersId ?>">
+                                                <button type="submit" class="btn btn--outline btn--sm"
+                                                        aria-label="<?= te('users.unban_label', ['name' => $usersFullName]) ?>"><?= te('users.unban') ?></button>
+                                            </form>
+                                        <?php elseif ($usersItem['role'] !== 'admin' && $usersId !== $usersCurrentUserId): ?>
+                                            <form method="post" data-users-ban-toggle="ban" data-users-name="<?= usersEscape($usersFullName) ?>"
+                                                  data-unban-url="../backend/unban_user.php" data-ban-url="../backend/manage_emergency.php">
                                                 <input type="hidden" name="user_id" value="<?= (int) $usersId ?>">
                                                 <button type="submit" class="btn btn--outline btn--sm users-table__delete"
-                                                        aria-label="<?= te('users.ban_label', ['name' => $usersFullName]) ?>"
-                                                        <?= !empty($usersItem['is_banned']) ? 'disabled' : '' ?>><?= !empty($usersItem['is_banned']) ? te('users.banned') : te('users.ban') ?></button>
+                                                        aria-label="<?= te('users.ban_label', ['name' => $usersFullName]) ?>"><?= te('users.ban') ?></button>
                                             </form>
                                         <?php endif; ?>
                                         <form method="post" data-users-delete data-users-name="<?= usersEscape($usersFullName) ?>"

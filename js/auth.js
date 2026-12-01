@@ -29,10 +29,43 @@ function initLoginForm() {
 
     const msg = getMessages(form);
     const notice = document.getElementById('login-notice');
+    const resendWrap = document.getElementById('login-resend-wrap');
+    const resendBtn = document.getElementById('login-resend-btn');
+
+    if (resendBtn) {
+        resendBtn.addEventListener('click', async () => {
+            const emailOk = validateField(form.email, 'email-error', (value) => {
+                if (!value) return msg('email_required');
+                if (!form.email.validity.valid) return msg('email_invalid');
+                return '';
+            });
+            if (!emailOk) {
+                form.email.focus();
+                return;
+            }
+
+            resendBtn.disabled = true;
+            resendBtn.setAttribute('aria-busy', 'true');
+            const result = await postJson(resendBtn.dataset.endpoint, {
+                email: form.email.value.trim(),
+            });
+            resendBtn.disabled = false;
+            resendBtn.removeAttribute('aria-busy');
+
+            if (result.ok) {
+                if (resendWrap) resendWrap.hidden = true;
+                showNotice(notice, 'success', msg('resend_sent'));
+                return;
+            }
+
+            showNotice(notice, 'danger', msg(knownCode(result.error, ['INVALID_INPUT', 'network_error'])));
+        });
+    }
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         hideNotice(notice);
+        if (resendWrap) resendWrap.hidden = true;
 
         const emailOk = validateField(form.email, 'email-error', (value) => {
             if (!value) return msg('email_required');
@@ -65,6 +98,9 @@ function initLoginForm() {
 
         const type = result.error === 'ACCOUNT_NOT_VERIFIED' ? 'warning' : 'danger';
         showNotice(notice, type, msg(knownCode(result.error, ['ACCOUNT_NOT_VERIFIED', 'ACCOUNT_LOCKED', 'ACCOUNT_BANNED', 'INVALID_CREDENTIALS', 'network_error'])));
+        if (resendWrap) {
+            resendWrap.hidden = result.error !== 'ACCOUNT_NOT_VERIFIED';
+        }
         if (result.error === 'INVALID_CREDENTIALS' || result.error === 'ACCOUNT_LOCKED' || result.error === 'ACCOUNT_BANNED') {
             form.password.value = '';
             form.password.focus();
@@ -221,13 +257,7 @@ function showRegisterSuccess(form) {
     document.getElementById('register-success-title')?.focus();
 }
 
-async function sendForm(form, payload) {
-    const button = form.querySelector('button[type="submit"]');
-    const endpoint = form.dataset.endpoint || form.getAttribute('action');
-
-    form.setAttribute('aria-busy', 'true');
-    if (button) button.disabled = true;
-
+async function postJson(endpoint, payload) {
     try {
         const response = await fetch(endpoint, {
             method: 'POST',
@@ -255,6 +285,18 @@ async function sendForm(form, payload) {
         return { ok: false, error: typeof body.error === 'string' ? body.error : 'server_error' };
     } catch {
         return { ok: false, error: 'network_error' };
+    }
+}
+
+async function sendForm(form, payload) {
+    const button = form.querySelector('button[type="submit"]');
+    const endpoint = form.dataset.endpoint || form.getAttribute('action');
+
+    form.setAttribute('aria-busy', 'true');
+    if (button) button.disabled = true;
+
+    try {
+        return await postJson(endpoint, payload);
     } finally {
         form.removeAttribute('aria-busy');
         if (button) button.disabled = false;

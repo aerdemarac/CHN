@@ -218,12 +218,17 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
         <div class="table-responsive" tabindex="0" role="region" aria-label="<?= te('emergency.table_label') ?>">
             <table class="table emergency-demo__table" id="emergency-table"
                    data-manage-url="../backend/manage_emergency.php"
+                   data-unban-url="../backend/unban_user.php"
                    data-is-admin="<?= $isLogs ? 'true' : 'false' ?>"
                    data-status-labels="<?= emergencyEscape((string) json_encode($labels, JSON_UNESCAPED_UNICODE)) ?>"
                    data-messages="<?= chnJsMessages([
                        'cancel' => 'emergency.cancel',
                        'close' => 'emergency.close',
+                       'ban' => 'emergency.ban',
                        'confirmBan' => 'emergency.confirm_ban',
+                       'unban' => 'emergency.unban',
+                       'confirmUnban' => 'emergency.confirm_unban',
+                       'unbanQuestion' => 'emergency.unban_question',
                        'flagTitle' => 'emergency.flag_fraud',
                        'confirmFlag' => 'emergency.confirm_flag',
                        'startTitle' => 'emergency.start_handling',
@@ -342,7 +347,12 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                                         <button class="btn btn--outline emergency-demo__flag" type="button" data-emergency-id="<?= $emId ?>"><?= te('emergency.flag_fraud') ?></button>
                                     <?php endif; ?>
                                     <?php if ($isLogs): ?>
-                                        <button class="btn btn--danger emergency-demo__ban" type="button" data-user-id="<?= emergencyEscape($record['user_id'] ?? '') ?>"<?= $canBan ? '' : ' disabled' ?>><?= $userIsBanned ? te('emergency.user_banned_badge') : te('emergency.ban') ?></button>
+                                        <?php $canUnban = !$isGuest && (string) ($record['user_role'] ?? '') !== 'admin' && $userIsBanned && (int) $record['user_id'] !== $sessionUser['user_id']; ?>
+                                        <?php if ($canUnban): ?>
+                                            <button class="btn btn--outline emergency-demo__unban" type="button" data-user-id="<?= emergencyEscape($record['user_id'] ?? '') ?>"><?= te('emergency.unban') ?></button>
+                                        <?php else: ?>
+                                            <button class="btn btn--danger emergency-demo__ban" type="button" data-user-id="<?= emergencyEscape($record['user_id'] ?? '') ?>"<?= $canBan ? '' : ' disabled' ?>><?= $userIsBanned ? te('emergency.user_banned_badge') : te('emergency.ban') ?></button>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
                             </div>

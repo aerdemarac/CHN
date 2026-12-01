@@ -180,14 +180,16 @@
     if (!dialog) return;
 
     const passwordForm = document.getElementById('password-form');
+    const currentPassword = document.getElementById('password-current');
     const password = document.getElementById('password-new');
     const confirmation = document.getElementById('password-confirm');
     const passwordResult = document.getElementById('password-result');
     const passwordSaveBtn = document.getElementById('password-check');
+    const passwordFields = [currentPassword, password, confirmation];
 
     const clearPasswords = () => {
         passwordForm.reset();
-        [password, confirmation].forEach(field => {
+        passwordFields.forEach(field => {
             field.value = '';
             field.removeAttribute('aria-invalid');
             document.getElementById(`${field.id}-error`).textContent = '';
@@ -199,7 +201,7 @@
     document.getElementById('password-open').addEventListener('click', () => {
         clearPasswords();
         dialog.showModal();
-        password.focus();
+        currentPassword.focus();
     });
 
     const closePassword = () => {
@@ -223,19 +225,24 @@
         event.preventDefault();
         if (passwordSaveBtn.disabled) return;
 
+        const currentVal = currentPassword.value;
         const val = password.value;
         const validPw = val.length >= 12 && val.length <= 255 && passwordHasLetter.test(val) && passwordHasDigit.test(val);
+        const newPwError = !validPw
+            ? msg('passwordShort')
+            : (currentVal !== '' && val === currentVal ? msg('passwordSame') : '');
         const errors = [
-            validPw ? '' : msg('passwordShort'),
+            currentVal !== '' ? '' : msg('passwordCurrentRequired'),
+            newPwError,
             !confirmation.value || confirmation.value !== val ? msg('passwordMismatch') : '',
         ];
 
-        [password, confirmation].forEach((field, index) => {
+        passwordFields.forEach((field, index) => {
             field.setAttribute('aria-invalid', String(Boolean(errors[index])));
             document.getElementById(`${field.id}-error`).textContent = errors[index];
         });
 
-        const invalid = [password, confirmation].find((field, index) => errors[index]);
+        const invalid = passwordFields.find((field, index) => errors[index]);
         passwordResult.textContent = '';
         if (invalid) {
             invalid.focus();
@@ -257,6 +264,7 @@
                     'Accept': 'application/json',
                 },
                 body: JSON.stringify({
+                    current_password: currentVal,
                     new_password: val,
                     password_confirm: confirmation.value,
                 }),
@@ -273,6 +281,19 @@
                 clearPasswords();
                 passwordResult.dataset.error = 'false';
                 passwordResult.textContent = msg('passwordPassed');
+                return;
+            }
+
+            if (body?.error === 'INVALID_CURRENT_PASSWORD' || body?.error === 'PASSWORD_UNCHANGED') {
+                const isSame = body.error === 'PASSWORD_UNCHANGED';
+                const targetField = isSame ? password : currentPassword;
+                const errText = msg(isSame ? 'passwordSame' : 'passwordCurrentInvalid');
+                if (!isSame) currentPassword.value = '';
+                targetField.setAttribute('aria-invalid', 'true');
+                document.getElementById(`${targetField.id}-error`).textContent = errText;
+                passwordResult.dataset.error = 'true';
+                passwordResult.textContent = errText;
+                targetField.focus();
                 return;
             }
 
