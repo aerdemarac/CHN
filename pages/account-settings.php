@@ -56,6 +56,9 @@ $accountReadOnlyFields = $accountCanManageSettings ? [] : ['name', 'surname', 'e
 $accountGenderOptions = ['female' => t('account.gender_female'), 'male' => t('account.gender_male')];
 $accountGenderSupported = isset($accountGenderOptions[$account['gender']]);
 $accountGenderValueLabels = $accountGenderOptions + ['not_specified' => t('account.gender_not_specified')];
+$accountCountries = require $chnProjectRoot . '/lib/countries.php';
+$accountPinnedCountries = ['XN', 'TR'];
+$accountNationalityName = $accountCountries[$account['nationality']] ?? $account['nationality'];
 
 function accountEscape($value): string
 {
@@ -151,13 +154,32 @@ $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
                 ?>
                 <div class="account-settings__field">
                     <label class="form-label" for="account-<?= $field ?>"><?= accountEscape($config[0]) ?><?= $isRequired ? ' *' : '' ?></label>
+                    <?php if ($field === 'nationality' && !$accountReadOnly): ?>
+                    <select class="form-control" id="account-nationality" name="nationality" autocomplete="country"
+                            aria-describedby="account-nationality-help account-nationality-error">
+                        <option value=""><?= te('register.nationality_placeholder') ?></option>
+                        <?php if ($account['nationality'] !== '' && !isset($accountCountries[$account['nationality']])): ?>
+                            <option value="<?= accountEscape($account['nationality']) ?>" selected><?= accountEscape($account['nationality']) ?></option>
+                        <?php endif; ?>
+                        <?php foreach ($accountPinnedCountries as $accountCode): ?>
+                            <?php if (isset($accountCountries[$accountCode])): ?>
+                                <option value="<?= accountEscape($accountCode) ?>" <?= $account['nationality'] === $accountCode ? 'selected' : '' ?>><?= accountEscape($accountCountries[$accountCode]) ?></option>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                        <?php foreach ($accountCountries as $accountCode => $accountCountry): ?>
+                            <?php if (in_array($accountCode, $accountPinnedCountries, true)) continue; ?>
+                            <option value="<?= accountEscape($accountCode) ?>" <?= $account['nationality'] === $accountCode ? 'selected' : '' ?>><?= accountEscape($accountCountry) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?php else: ?>
                     <input class="form-control" id="account-<?= $field ?>" name="<?= $field ?>" type="<?= $config[1] ?>"
                            autocomplete="<?= $config[2] ?>"
                            <?= $accountReadOnly ? 'readonly aria-readonly="true"' : '' ?>
-                           value="<?= accountEscape($account[$field]) ?>"
+                           value="<?= accountEscape($field === 'nationality' ? $accountNationalityName : $account[$field]) ?>"
                            <?= $isRequired ? 'required' : '' ?>
-                           <?= $field === 'phone' ? 'maxlength="16" inputmode="tel"' : ($field === 'nationality' ? 'maxlength="2" pattern="[A-Za-z]{2}"' : (in_array($field, ['name', 'surname', 'email'], true) ? 'maxlength="255"' : '')) ?>
+                           <?= $field === 'phone' ? 'maxlength="16" inputmode="tel"' : (in_array($field, ['name', 'surname', 'email'], true) ? 'maxlength="255"' : '') ?>
                            aria-describedby="account-<?= $field ?>-help account-<?= $field ?>-error">
+                    <?php endif; ?>
                     <p class="form-hint" id="account-<?= $field ?>-help" <?= $accountReadOnly ? 'hidden' : '' ?>><?php if ($accountReadOnly): ?><?php elseif ($field === 'phone'): ?><?= te('account.phone_hint') ?><?php elseif ($field === 'nationality'): ?><?= te('account.nationality_hint') ?><?php elseif ($field === 'birth_date'): ?><?= te('account.birth_date_hint') ?><?php elseif ($field === 'email'): ?><?= te('account.email_hint') ?><?php else: ?><?= te('account.name_hint') ?><?php endif; ?></p>
                     <p class="form-error" id="account-<?= $field ?>-error"></p>
                 </div>

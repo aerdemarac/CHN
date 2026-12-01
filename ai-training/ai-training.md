@@ -389,6 +389,7 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 - **Patient:** **Phone number**, **Full address**, language, password. Name, email, date of birth, nationality, gender are read-only.
 - **Doctor / healthcare staff:** **Phone number**, language, password (no address field).
 - **Admin:** first and last name, email, phone, date of birth, nationality, gender, language, password (no address). "This email address is already in use." if taken.
+- **Nationality** shows the country name in English (e.g. "Northern Cyprus", "Türkiye"), never a code. The admin picks it from a list (Northern Cyprus and Türkiye first).
 - Read-only details can only be corrected by an administrator (User Management); ask via **Feedback & Support**. Nobody can change their role or delete their account here.
 
 **Controls**

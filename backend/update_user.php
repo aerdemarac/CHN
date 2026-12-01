@@ -60,8 +60,8 @@ if ($genderRaw !== '') {
 
 $nationality = null;
 if ($nationalityRaw !== '') {
-    if (preg_match('/^[A-Z]{2}$/', $nationalityRaw) !== 1) {
-        chnJsonError('INVALID_INPUT', 'Select a valid 2-letter nationality code.', 422);
+    if (!chnIsValidNationality($nationalityRaw)) {
+        chnJsonError('INVALID_INPUT', 'Select a valid nationality.', 422);
     }
     $nationality = $nationalityRaw;
 }

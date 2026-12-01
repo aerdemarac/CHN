@@ -11,8 +11,11 @@ This document describes the live Account Settings implementation in CHN (`pages/
 2. User details are loaded directly from MySQL using `$_SESSION['user_id']`:
    - Queries `user` (`user_id`, `email`, `role`, `name`, `surname`, `gender`, `birth_date`, `nationality`, `phone`) with a `LEFT JOIN patient` for `patient.full_address`.
    - If the user record no longer exists, `chnDestroySession()` is called and the browser is redirected to `../login.php`.
-3. The top bar and sidebar receive the verified `$chnUserName` (`name + surname`) and `$chnUserRole` from the database record.
-4. Assets (`account-settings.css`, `account-settings.js`, `topbar.js`, `sidebar.js`, `style.css`) are loaded with `?v=filemtime(...)` cache-busting.
+3. `nationality` is stored as a country code (`lib/countries.php`; `XN` = Northern Cyprus, a custom code outside ISO 3166) but never shown as a code:
+   - Read-only view (`patient`, `doctor`, `healthcare_staff`): the input shows the country name from `lib/countries.php` (English names in every interface language).
+   - `admin`: a country `<select>` (option values = codes, labels = names) with Northern Cyprus and Türkiye pinned on top, like `register.php` and User Management. A stored code that is not in the list is kept as an extra option so the page does not clear it silently; saving it is rejected by the backend.
+4. The top bar and sidebar receive the verified `$chnUserName` (`name + surname`) and `$chnUserRole` from the database record.
+5. Assets (`account-settings.css`, `account-settings.js`, `topbar.js`, `sidebar.js`, `style.css`) are loaded with `?v=filemtime(...)` cache-busting.
 
 ---
 
@@ -35,7 +38,7 @@ Field editability is enforced in the UI **and** independently on the server in `
 
 1. **Character Set & Input Validation:**
    - Validates editable fields on `input`, `paste`, and `blur` without silently stripping unsupported characters.
-   - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) for `name` / `surname`, allowed address characters for `full_address`, international phone format (`+` followed by 7–15 digits), 2-letter `nationality`, and non-future `birth_date`.
+   - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) for `name` / `surname`, allowed address characters for `full_address`, international phone format (`+` followed by 7–15 digits), a selected `nationality` code, and non-future `birth_date`.
 2. **Dirty State & Unsaved Changes:**
    - Tracks changes against the initial field snapshot and warns via `beforeunload` if the user attempts to leave with unsaved changes.
 3. **Profile Save (`fetch` + JSON):**
@@ -57,7 +60,7 @@ Field editability is enforced in the UI **and** independently on the server in `
   - `phone`: optional; if non-empty, validated with `chnIsValidPhone()` and normalized via `chnNormalizePhone()`.
   - `preferred_language`: optional; must be one of `en`, `tr`, `ru`.
   - `full_address` (`patient` only): optional; max 255 characters, restricted to `CHN_ALLOWED_LETTERS`, digits, spaces, and `, . - / : # ' ()`.
-  - `admin`-only fields: `name`/`surname` (`chnIsValidName()`), `email` (`chnIsValidEmail()` + uniqueness check excluding current `user_id`), `birth_date` (`chnIsValidBirthDate()`), `nationality` (`/^[A-Z]{2}$/`), `gender` (`CHN_GENDERS`).
+  - `admin`-only fields: `name`/`surname` (`chnIsValidName()`), `email` (`chnIsValidEmail()` + uniqueness check excluding current `user_id`), `birth_date` (`chnIsValidBirthDate()`), `nationality` (`chnIsValidNationality()`, must be a code from `lib/countries.php`), `gender` (`CHN_GENDERS`).
 - **Database Transaction:** Updates `user` (and `patient.full_address` for `patient`, inserting the `patient` row if missing) inside `$pdo->beginTransaction()` / `commit()`.
 - **Session & Cookie Sync:** Updates `$_SESSION['name']` / `$_SESSION['surname']` (for `admin`) and updates `chn_lang` cookie + `$_SESSION['lang']` when `preferred_language` is provided.
 - **Responses:**
