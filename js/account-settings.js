@@ -227,7 +227,7 @@
 
         const currentVal = currentPassword.value;
         const val = password.value;
-        const validPw = val.length >= 12 && val.length <= 255 && passwordHasLetter.test(val) && passwordHasDigit.test(val);
+        const validPw = val.length >= 8 && val.length <= 255 && passwordHasLetter.test(val) && passwordHasDigit.test(val);
         const newPwError = !validPw
             ? msg('passwordShort')
             : (currentVal !== '' && val === currentVal ? msg('passwordSame') : '');

@@ -21,10 +21,10 @@ if ($currentPassword === '') {
     );
 }
 
-if (mb_strlen($newPassword, 'UTF-8') < 12 || !chnIsValidPassword($newPassword)) {
+if (!chnIsValidPassword($newPassword)) {
     chnJsonError(
         'INVALID_PASSWORD',
-        'Password must be at least 12 characters and include both a letter and a number.',
+        'Password must be at least 8 characters and include both a letter and a number.',
         422
     );
 }
