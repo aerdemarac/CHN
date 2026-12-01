@@ -250,6 +250,7 @@ $chnUserRole = $role;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= mcEscape($view['title']) ?> | CHN</title>
+    <link rel="icon" type="image/x-icon" href="../assets/icon.ico">
 
     <link rel="stylesheet" href="../css/style.css?v=<?= filemtime($chnProjectRoot . '/css/style.css') ?>">
     <link rel="stylesheet" href="../css/medical-cases.css?v=<?= filemtime($chnProjectRoot . '/css/medical-cases.css') ?>">

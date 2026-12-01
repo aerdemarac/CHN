@@ -79,6 +79,7 @@ $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= te('account.page_title') ?> | CHN</title>
+    <link rel="icon" type="image/x-icon" href="../assets/icon.ico">
     <link rel="stylesheet" href="<?= accountEscape($chnBaseUrl . 'css/style.css?v=' . filemtime($chnProjectRoot . '/css/style.css')) ?>">
     <link rel="stylesheet" href="<?= accountEscape($chnBaseUrl . 'css/account-settings.css?v=' . filemtime($chnProjectRoot . '/css/account-settings.css')) ?>">
     <script src="<?= accountEscape($chnBaseUrl . 'js/sidebar.js?v=' . filemtime($chnProjectRoot . '/js/sidebar.js')) ?>" defer></script>
