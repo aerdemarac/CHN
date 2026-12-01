@@ -174,13 +174,13 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 **Email verification**
 - Email subject "Verify your CHN account" with a **Verify my email** button (and the link as text).
 - The page that opens (always English): **Account Verified** + **Log in**, or **Verification Failed** — "This verification link is invalid or has already been used."
-- The link works **only once** and does not expire. **There is no resend button.**
+- The link works **only once** and does not expire. If lost, try logging in on the Login page and click **Resend verification email** (TR "Doğrulama e-postasını yeniden gönder", RU "Отправить письмо подтверждения снова").
 
 **Remembered last account:** after login the device remembers the last account for 30 days, only for pre-filling the Emergency page. Logging out does not erase it; **Clear saved account info** on the Emergency page does.
 
 **Common problems**
-- **"I registered but it says not verified"** → link not clicked → open your inbox (also spam / junk), find "Verify your CHN account", click **Verify my email**, then **Log in**.
-- **"I never got the verification email"** → check spam / junk and the address you typed → no resend button; if the address was wrong, register again with the correct one; otherwise ask an administrator.
+- **"I registered but it says not verified"** → link not clicked → open your inbox (also spam / junk), find "Verify your CHN account", click **Verify my email**, then **Log in**; or click **Resend verification email** below the message.
+- **"I never got the verification email"** → check spam / junk and the address you typed → if the address is right, try logging in and click **Resend verification email**; if the address was wrong, register again with the correct one; otherwise ask an administrator.
 - **"The verification link says invalid or already used"** → it works once → if you clicked it before, you are already verified: just log in.
 - **"Incorrect email or password"** → check spelling, use the eye button, check Caps Lock → after 5 wrong tries the account locks for 15 minutes.
 - **"Too many failed attempts"** → wait 15 minutes, then type the correct password carefully; one more mistake locks it again.
@@ -394,7 +394,7 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 **Controls**
 - **Preferred language**: English / Türkçe / Русский — same setting as the top bar EN / TR / RU, stored **per browser**.
 - **Save Changes** (TR "Değişiklikleri kaydet", RU "Сохранить изменения") saves phone, address and language together ("Changes saved successfully."). **Cancel changes** restores the values from when the page was opened. Leaving with unsaved changes triggers a browser warning.
-- **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **New password** + **Confirm new password** → **Save password**. **At least 12 characters with a letter and a number**; boxes must match. The current password is **not** asked; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
+- **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **Current password** + **New password** + **Confirm new password** → **Save password**. **At least 12 characters with a letter and a number**; new password must be different from the current password, new password boxes must match, and the current password is verified; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
 
 **Rules**
 - Phone: optional; digits with optional +; spaces / brackets / hyphens removed on save; at least 7 digits; max 16 characters incl. +. Empty + save removes it.
