@@ -71,6 +71,13 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
    - Ekranda doğrulama başarılı mesajı ve `login.php` butonu gösterilir.
 5. Token geçersizse veya daha önce kullanılmışsa (`verify_token` artık `NULL` olduğu için) hata mesajı gösterilir.
 
+### Yeniden Doğrulama E-postası (`backend/resend_verification.php`)
+- Kullanıcı doğrulanmamış hesabıyla `login.php` üzerinden giriş yapmaya çalıştığında (`403 ACCOUNT_NOT_VERIFIED`), uyarı mesajının altında **Resend verification email** butonu görünür.
+- Tıklandığında `js/auth.js`, e-posta adresini `POST backend/resend_verification.php` endpoint'ine gönderir:
+  - Geçerli e-posta formatı ve aynı e-posta için 60 saniyelik oturum cooldown'ı kontrol edilir.
+  - Hesap mevcut, doğrulanmamış (`verify = 0`) ve banlı değilse (`is_banned = 0`) `FOR UPDATE` transaction içinde yeni 64 karakterlik `verify_token` üretilir, commit sonrası `chnSendNotificationEmail()` ile yeni doğrulama e-postası gönderilir.
+  - Hesap enumeration'ı önlemek için her geçerli e-postada aynı `200 OK` yanıtı döndürülür.
+
 ---
 
 ## 4. Giriş Akışı (Login Cycle)
