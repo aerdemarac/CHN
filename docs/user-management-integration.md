@@ -31,7 +31,7 @@ This document describes the live Admin User Management implementation in CHN (`p
 3. **Character & Input Validation:**
    - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) on names (`input` and `paste` events without stripping characters), email format, international phone (`+` and 7–15 digits), birth date (`1900-01-01` to today), `gender` (`female`/`male`), nationality (`2-letter code`), and `national_id` (11-digit TC Kimlik No algorithm for `TR`, passport/document format otherwise).
 4. **Ban, Unban & Delete Actions:**
-   - Clicking **Ban** on a non-admin user prompts for confirmation and sends `POST` JSON (`{"action": "ban_user", "user_id": ...}`) to `backend/manage_emergency.php`. Banned accounts display a **Banned** badge and switch to **Unban**.
+   - Clicking **Ban** on a non-admin user opens the `#users-ban-dialog` modal, where the admin must enter a **reason for the ban** (required, up to 255 characters, English/Turkish Latin letters, digits and standard punctuation; checked live on `input` with a character counter). **Ban account** sends `POST` JSON (`{"action": "ban_user", "user_id": ..., "reason": "..."}`) to `backend/manage_emergency.php`. Banned accounts display a **Banned** badge and switch to **Unban**. Backend errors are shown inside the modal (`BAN_REASON_REQUIRED` / `INVALID_BAN_REASON` under the reason field).
    - Banned accounts (`is_banned = 1`) display a **Banned** badge and an **Unban** action button that prompts for confirmation and sends `POST` JSON to `backend/unban_user.php`.
    - Clicking **Delete** prompts for confirmation and sends `POST` JSON to `backend/delete_user.php`. Self-deletion is disabled in the UI and rejected on the backend.
 
@@ -74,7 +74,16 @@ All endpoints enforce `requireRole(['admin'], true)` and `chnRequireJsonPost()`,
   - Catches `SQLSTATE 23000` (`ON DELETE RESTRICT` from `case`, `appointment`, `feedback`, `emergency_log`, `diagnosis`, `treatment`, `api_auth`) and returns `409 USER_IN_USE`.
 - **Responses:** `200 OK`, `400 CANNOT_DELETE_SELF`, `404 USER_NOT_FOUND`, `409 USER_IN_USE`, `422 INVALID_INPUT`, `500 SERVER_ERROR`.
 
-### D. `backend/unban_user.php`
+### D. `backend/manage_emergency.php` (`action: "ban_user"`)
+- **Method:** `POST` JSON (`{"action": "ban_user", "user_id": ..., "reason": "..."}`), admin only.
+- **Rules & Behavior:**
+  - Rejects self-targeting with `400 CANNOT_BAN_SELF` and admin targets with `403 CANNOT_BAN_ADMIN`.
+  - `reason` is required (`422 BAN_REASON_REQUIRED`) and validated with `chnIsValidFeedbackText()` (max 255 characters, permitted Latin character set; `422 INVALID_BAN_REASON`). The reason is **not stored in the database** (no schema change); it is only used in the notification and the email.
+  - Locks `user` (`FOR UPDATE`), sets `is_banned = 1`, creates a top-bar notification with the reason (`chnCreateNotification()`), commits, and then sends the informative email **"Your CHN account was suspended"** with the admin's reason in the shared CHN mail layout (`chnSendNotificationEmail()`, no button, a note to reply to the email if the user thinks it is a mistake). A failed email is logged and does not undo the ban.
+  - An account that is already banned returns `200` without a new notification or email.
+- **Responses:** `200 OK`, `400 CANNOT_BAN_SELF`, `403 CANNOT_BAN_ADMIN`, `403 FORBIDDEN`, `404 USER_NOT_FOUND`, `422 INVALID_INPUT`, `422 BAN_REASON_REQUIRED`, `422 INVALID_BAN_REASON`, `500 SERVER_ERROR`.
+
+### E. `backend/unban_user.php`
 - **Method:** `POST` JSON (`{"user_id": ...}`)
 - **Rules & Behavior:**
   - Rejects self-targeting with `400 CANNOT_UNBAN_SELF`.

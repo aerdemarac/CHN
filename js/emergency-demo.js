@@ -16,6 +16,12 @@
     const result = document.getElementById('emergency-action-result');
     const cancel = document.getElementById('emergency-action-cancel');
     const confirmBtn = document.getElementById('emergency-action-confirm');
+    const reasonGroup = document.getElementById('emergency-ban-reason-group');
+    const reasonInput = document.getElementById('emergency-ban-reason');
+    const reasonCounter = document.getElementById('emergency-ban-reason-counter');
+    const reasonError = document.getElementById('emergency-ban-reason-error');
+    const hasReason = Boolean(reasonGroup && reasonInput && reasonCounter && reasonError);
+    const reasonPattern = /^[A-Za-zçÇğĞıİöÖşŞüÜ0-9\s.,!?@#$%&*()\-_+=\/:;'"\[\]]+$/;
 
     const manageUrl = table.dataset.manageUrl || '../backend/manage_emergency.php';
     const unbanUrl = table.dataset.unbanUrl || '../backend/unban_user.php';
@@ -26,6 +32,37 @@
 
     let pendingAction = null;
     let actionTrigger = null;
+
+    const reasonProblem = (value, required) => {
+        const trimmed = value.trim();
+        if (trimmed === '') return required ? msg('banReasonRequired') : '';
+        if (trimmed.length > 255) return msg('banReasonLong');
+        if (!reasonPattern.test(trimmed)) return msg('banReasonInvalid');
+        return '';
+    };
+
+    const showReasonError = (text) => {
+        if (!hasReason) return;
+        reasonError.textContent = text;
+        reasonError.hidden = !text;
+        if (text) reasonInput.setAttribute('aria-invalid', 'true');
+        else reasonInput.removeAttribute('aria-invalid');
+    };
+
+    const updateReasonCounter = () => {
+        if (!hasReason) return;
+        const length = reasonInput.value.length;
+        reasonCounter.textContent = msg('banReasonCounter', { count: length });
+        reasonCounter.classList.toggle('is-invalid', length > 255);
+    };
+
+    const resetReason = (visible) => {
+        if (!hasReason) return;
+        reasonInput.value = '';
+        updateReasonCounter();
+        showReasonError('');
+        reasonGroup.hidden = !visible;
+    };
 
     const showFeedback = (text, isError = false) => {
         if (!feedback) return;
@@ -180,6 +217,7 @@
         cancel.textContent = msg('cancel');
         confirmBtn.hidden = !validId;
         confirmBtn.disabled = false;
+        resetReason(action === 'ban_user' && validId);
 
         if (action === 'ban_user') {
             confirmBtn.className = 'btn btn--danger';
@@ -209,7 +247,8 @@
         }
 
         dialog.showModal();
-        cancel.focus();
+        if (action === 'ban_user' && validId && hasReason) reasonInput.focus();
+        else cancel.focus();
     };
 
     if (dialog && title && description && result && cancel && confirmBtn) {
@@ -232,8 +271,28 @@
             dialog.close();
         });
 
+        if (hasReason) {
+            reasonInput.addEventListener('input', () => {
+                updateReasonCounter();
+                showReasonError(reasonProblem(reasonInput.value, false));
+                result.hidden = true;
+            });
+        }
+
         confirmBtn.addEventListener('click', async () => {
             if (!pendingAction || confirmBtn.disabled) return;
+
+            const isBan = pendingAction.action === 'ban_user';
+            const banReason = isBan && hasReason ? reasonInput.value.trim() : '';
+            if (isBan) {
+                const problem = hasReason ? reasonProblem(reasonInput.value, true) : msg('banReasonRequired');
+                showReasonError(problem);
+                if (problem) {
+                    if (hasReason) reasonInput.focus();
+                    return;
+                }
+            }
+
             confirmBtn.disabled = true;
             result.hidden = true;
 
@@ -241,7 +300,7 @@
             const body = pendingAction.action === 'unban_user'
                 ? { user_id: pendingAction.id }
                 : (pendingAction.action === 'ban_user'
-                    ? { action: 'ban_user', user_id: pendingAction.id }
+                    ? { action: 'ban_user', user_id: pendingAction.id, reason: banReason }
                     : { action: pendingAction.action, emergency_id: pendingAction.id });
 
             try {
@@ -254,6 +313,12 @@
                 const payload = await response.json().catch(() => null);
 
                 if (!response.ok || !payload || !payload.ok) {
+                    if (payload && (payload.error === 'BAN_REASON_REQUIRED' || payload.error === 'INVALID_BAN_REASON')) {
+                        showReasonError(msg(payload.error === 'BAN_REASON_REQUIRED' ? 'banReasonRequired' : 'banReasonInvalid'));
+                        confirmBtn.disabled = false;
+                        if (hasReason) reasonInput.focus();
+                        return;
+                    }
                     result.textContent = (payload && payload.message) ? payload.message : msg('requestFailed');
                     result.hidden = false;
                     confirmBtn.disabled = false;
@@ -273,6 +338,7 @@
         });
 
         dialog.addEventListener('close', () => {
+            resetReason(false);
             if (actionTrigger) actionTrigger.focus();
         });
     }

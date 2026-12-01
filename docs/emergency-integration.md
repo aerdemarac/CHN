@@ -52,3 +52,4 @@ All new requests insert with `hospital_id = NULL`, `handled_by_staff_id = NULL`,
   - **`flag_fraud`:** Staff can flag `pending` (claiming for their hospital) or their hospital's `in_progress` emergencies as `fraud`.
 - **`admin` view (Emergency Logs):**
   - Displays all emergency logs island-wide, IP addresses, fraud status, and supports `flag_fraud`, `ban_user` (`user.is_banned = 1`), and unbanning via `backend/unban_user.php` (`user.is_banned = 0`).
+  - **`ban_user`** requires a `reason` (entered in the confirmation dialog, `#emergency-ban-reason`; required, up to 255 characters, permitted Latin character set, validated live in `js/emergency-demo.js` and again with `chnIsValidFeedbackText()` on the backend). The banned user gets a top-bar notification and the informative email "Your CHN account was suspended" with the reason (shared CHN mail layout). The reason is not stored in the database. Details: `docs/user-management-integration.md` (section D).

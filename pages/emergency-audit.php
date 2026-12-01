@@ -239,6 +239,10 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                        'banNoUser' => 'emergency.ban_no_user',
                        'flagNoId' => 'emergency.flag_no_id',
                        'banQuestion' => 'emergency.ban_question',
+                       'banReasonCounter' => 'emergency.ban_reason_counter',
+                       'banReasonRequired' => 'emergency.ban_reason_required',
+                       'banReasonInvalid' => 'emergency.ban_reason_invalid',
+                       'banReasonLong' => 'emergency.ban_reason_long',
                        'flagQuestion' => 'emergency.flag_question',
                        'startQuestion' => 'emergency.start_question',
                        'resolveQuestion' => 'emergency.resolve_question',
@@ -375,6 +379,16 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
 <dialog class="emergency-demo__dialog" id="emergency-action-dialog" aria-labelledby="emergency-action-title" aria-describedby="emergency-action-description">
     <h2 id="emergency-action-title"></h2>
     <p id="emergency-action-description"></p>
+    <div class="form-group emergency-demo__reason" id="emergency-ban-reason-group" hidden>
+        <label class="form-label" for="emergency-ban-reason"><?= te('emergency.ban_reason') ?></label>
+        <textarea class="form-control" id="emergency-ban-reason" name="reason" rows="4" maxlength="255"
+                  aria-describedby="emergency-ban-reason-hint emergency-ban-reason-counter emergency-ban-reason-error"></textarea>
+        <div class="emergency-demo__reason-meta">
+            <p class="form-hint" id="emergency-ban-reason-hint"><?= te('emergency.ban_reason_hint') ?></p>
+            <span class="emergency-demo__reason-counter" id="emergency-ban-reason-counter"><?= te('emergency.ban_reason_counter', ['count' => 0]) ?></span>
+        </div>
+        <p class="form-error" id="emergency-ban-reason-error" hidden></p>
+    </div>
     <p id="emergency-action-result" role="status" aria-live="polite" hidden></p>
     <div class="emergency-demo__actions">
         <button type="button" class="btn btn--outline" id="emergency-action-cancel"><?= te('emergency.cancel') ?></button>

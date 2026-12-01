@@ -487,67 +487,189 @@
 
     function initBanToggle() {
         var forms = Array.prototype.slice.call(document.querySelectorAll('[data-users-ban-toggle]'));
+        var dialog = document.getElementById('users-ban-dialog');
+        var banForm = document.getElementById('users-ban-form');
+        var banTitle = document.getElementById('users-ban-title');
+        var banText = document.getElementById('users-ban-text');
+        var reasonInput = document.getElementById('users-ban-reason');
+        var reasonCounter = document.getElementById('users-ban-reason-counter');
+        var reasonError = document.getElementById('users-ban-reason-error');
+        var banResult = document.getElementById('users-ban-result');
+        var banCancel = document.getElementById('users-ban-cancel');
+        var banSubmit = document.getElementById('users-ban-submit');
+        var hasDialog = Boolean(dialog && banForm && banTitle && banText && reasonInput && reasonCounter
+            && reasonError && banResult && banCancel && banSubmit && typeof dialog.showModal === 'function');
+        var reasonPattern = /^[A-Za-zçÇğĞıİöÖşŞüÜ0-9\s.,!?@#$%&*()\-_+=\/:;'"\[\]]+$/;
+        var pendingBan = null;
+
+        function reasonProblem(value, required) {
+            var trimmed = value.trim();
+            if (trimmed === '') return required ? msg('ban_reason_required') : '';
+            if (trimmed.length > 255) return msg('ban_reason_long');
+            if (!reasonPattern.test(trimmed)) return msg('ban_reason_invalid');
+            return '';
+        }
+
+        function showReasonError(text) {
+            reasonError.textContent = text;
+            reasonError.hidden = !text;
+            if (text) {
+                reasonInput.setAttribute('aria-invalid', 'true');
+            } else {
+                reasonInput.removeAttribute('aria-invalid');
+            }
+        }
+
+        function updateCounter() {
+            var length = reasonInput.value.length;
+            reasonCounter.textContent = msg('ban_reason_counter', { count: length });
+            reasonCounter.classList.toggle('is-invalid', length > 255);
+        }
+
+        function showBanResult(text) {
+            banResult.textContent = text;
+            banResult.hidden = !text;
+        }
+
+        async function sendToggle(toggleForm, isBan, reason) {
+            var row = toggleForm.closest('[data-users-row]');
+            var name = toggleForm.dataset.usersName;
+            var btn = toggleForm.querySelector('button[type="submit"]');
+            var url = isBan ? toggleForm.dataset.banUrl : toggleForm.dataset.unbanUrl;
+            var userId = Number(toggleForm.elements.user_id.value);
+
+            if (btn) btn.disabled = true;
+
+            try {
+                var payload = isBan ? { action: 'ban_user', user_id: userId, reason: reason } : { user_id: userId };
+                var result = await postJson(url, payload);
+                if (result.ok) {
+                    var nameWrap = row ? row.querySelector('.users-table__name') : null;
+                    var badge = row ? row.querySelector('[data-users-banned-badge]') : null;
+                    if (isBan) {
+                        if (nameWrap && !badge) {
+                            var span = document.createElement('span');
+                            span.className = 'badge badge--danger';
+                            span.setAttribute('data-users-banned-badge', '');
+                            span.textContent = msg('banned');
+                            nameWrap.appendChild(document.createTextNode(' '));
+                            nameWrap.appendChild(span);
+                        }
+                        toggleForm.dataset.usersBanToggle = 'unban';
+                        if (btn) {
+                            btn.className = 'btn btn--outline btn--sm';
+                            btn.textContent = msg('unban');
+                            btn.setAttribute('aria-label', msg('unban_label', { name: name }));
+                        }
+                        showNotice(msg('ban_notice', { name: name }), false);
+                    } else {
+                        if (badge) badge.parentNode.removeChild(badge);
+                        if (row && row.dataset.usersRole !== 'admin') {
+                            toggleForm.dataset.usersBanToggle = 'ban';
+                            if (btn) {
+                                btn.className = 'btn btn--outline btn--sm users-table__delete';
+                                btn.textContent = msg('ban');
+                                btn.setAttribute('aria-label', msg('ban_label', { name: name }));
+                            }
+                        } else {
+                            toggleForm.parentNode.removeChild(toggleForm);
+                        }
+                        showNotice(msg('unban_notice', { name: name }), false);
+                    }
+                    return { ok: true };
+                }
+                return {
+                    ok: false,
+                    error: result.body && result.body.error,
+                    message: (result.body && result.body.message) || msg('request_failed')
+                };
+            } catch (e) {
+                return { ok: false, message: msg('request_failed') };
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function openBanDialog(toggleForm) {
+            var name = toggleForm.dataset.usersName;
+            pendingBan = toggleForm;
+            banTitle.textContent = msg('ban_label', { name: name });
+            banText.textContent = msg('ban_confirm', { name: name });
+            reasonInput.value = '';
+            updateCounter();
+            showReasonError('');
+            showBanResult('');
+            banSubmit.disabled = false;
+            dialog.showModal();
+            reasonInput.focus();
+        }
+
+        if (hasDialog) {
+            reasonInput.addEventListener('input', function () {
+                updateCounter();
+                showReasonError(reasonProblem(reasonInput.value, false));
+                showBanResult('');
+            });
+
+            banCancel.addEventListener('click', function () {
+                dialog.close();
+            });
+
+            dialog.addEventListener('close', function () {
+                var trigger = pendingBan ? pendingBan.querySelector('button[type="submit"]') : null;
+                pendingBan = null;
+                reasonInput.value = '';
+                updateCounter();
+                showReasonError('');
+                showBanResult('');
+                if (trigger && trigger.isConnected) trigger.focus();
+            });
+
+            banForm.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                if (!pendingBan || banSubmit.disabled) return;
+
+                var problem = reasonProblem(reasonInput.value, true);
+                showReasonError(problem);
+                if (problem) {
+                    reasonInput.focus();
+                    return;
+                }
+
+                banSubmit.disabled = true;
+                showBanResult('');
+                var outcome = await sendToggle(pendingBan, true, reasonInput.value.trim());
+                banSubmit.disabled = false;
+
+                if (outcome.ok) {
+                    dialog.close();
+                    return;
+                }
+                if (outcome.error === 'BAN_REASON_REQUIRED' || outcome.error === 'INVALID_BAN_REASON') {
+                    showReasonError(msg(outcome.error === 'BAN_REASON_REQUIRED' ? 'ban_reason_required' : 'ban_reason_invalid'));
+                    reasonInput.focus();
+                    return;
+                }
+                showBanResult(outcome.message);
+            });
+        }
 
         forms.forEach(function (toggleForm) {
             toggleForm.addEventListener('submit', async function (event) {
                 event.preventDefault();
                 var isBan = toggleForm.dataset.usersBanToggle === 'ban';
-                var row = toggleForm.closest('[data-users-row]');
-                var name = toggleForm.dataset.usersName;
-                var btn = toggleForm.querySelector('button[type="submit"]');
-                var url = isBan ? toggleForm.dataset.banUrl : toggleForm.dataset.unbanUrl;
-                var userId = Number(toggleForm.elements.user_id.value);
 
-                if (!window.confirm(msg(isBan ? 'ban_confirm' : 'unban_confirm', { name: name }))) {
+                if (isBan) {
+                    if (hasDialog) openBanDialog(toggleForm);
                     return;
                 }
 
-                if (btn) btn.disabled = true;
-
-                try {
-                    var payload = isBan ? { action: 'ban_user', user_id: userId } : { user_id: userId };
-                    var result = await postJson(url, payload);
-                    if (result.ok) {
-                        var nameWrap = row ? row.querySelector('.users-table__name') : null;
-                        var badge = row ? row.querySelector('[data-users-banned-badge]') : null;
-                        if (isBan) {
-                            if (nameWrap && !badge) {
-                                var span = document.createElement('span');
-                                span.className = 'badge badge--danger';
-                                span.setAttribute('data-users-banned-badge', '');
-                                span.textContent = msg('banned');
-                                nameWrap.appendChild(document.createTextNode(' '));
-                                nameWrap.appendChild(span);
-                            }
-                            toggleForm.dataset.usersBanToggle = 'unban';
-                            if (btn) {
-                                btn.className = 'btn btn--outline btn--sm';
-                                btn.textContent = msg('unban');
-                                btn.setAttribute('aria-label', msg('unban_label', { name: name }));
-                            }
-                            showNotice(msg('ban_notice', { name: name }), false);
-                        } else {
-                            if (badge) badge.parentNode.removeChild(badge);
-                            if (row && row.dataset.usersRole !== 'admin') {
-                                toggleForm.dataset.usersBanToggle = 'ban';
-                                if (btn) {
-                                    btn.className = 'btn btn--outline btn--sm users-table__delete';
-                                    btn.textContent = msg('ban');
-                                    btn.setAttribute('aria-label', msg('ban_label', { name: name }));
-                                }
-                            } else {
-                                toggleForm.parentNode.removeChild(toggleForm);
-                            }
-                            showNotice(msg('unban_notice', { name: name }), false);
-                        }
-                        return;
-                    }
-                    showNotice((result.body && result.body.message) || msg('request_failed'), true);
-                } catch (e) {
-                    showNotice(msg('request_failed'), true);
-                } finally {
-                    if (btn) btn.disabled = false;
+                if (!window.confirm(msg('unban_confirm', { name: toggleForm.dataset.usersName }))) {
+                    return;
                 }
+
+                var outcome = await sendToggle(toggleForm, false, '');
+                if (!outcome.ok) showNotice(outcome.message, true);
             });
         });
     }

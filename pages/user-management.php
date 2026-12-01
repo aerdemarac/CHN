@@ -239,6 +239,10 @@ require $chnProjectRoot . '/include/top-bar.php';
                'ban_label'                 => 'users.ban_label',
                'ban_confirm'               => 'users.ban_confirm',
                'ban_notice'                => 'users.ban_notice',
+               'ban_reason_counter'        => 'users.ban_reason_counter',
+               'ban_reason_required'       => 'users.ban_reason_required',
+               'ban_reason_invalid'        => 'users.ban_reason_invalid',
+               'ban_reason_long'           => 'users.ban_reason_long',
                'unban'                     => 'users.unban',
                'unban_label'               => 'users.unban_label',
                'unban_confirm'             => 'users.unban_confirm',
@@ -541,6 +545,28 @@ require $chnProjectRoot . '/include/top-bar.php';
                 </table>
             </div>
         </section>
+
+        <dialog class="users-ban-dialog" id="users-ban-dialog" aria-labelledby="users-ban-title" aria-describedby="users-ban-text">
+            <form id="users-ban-form" novalidate>
+                <h2 class="users-ban-dialog__title" id="users-ban-title"></h2>
+                <p class="users-ban-dialog__text" id="users-ban-text"></p>
+                <div class="form-group">
+                    <label class="form-label" for="users-ban-reason"><?= te('users.ban_reason') ?></label>
+                    <textarea class="form-control" id="users-ban-reason" name="reason" rows="4" maxlength="255" required
+                              aria-describedby="users-ban-reason-hint users-ban-reason-counter users-ban-reason-error"></textarea>
+                    <div class="users-ban-dialog__meta">
+                        <p class="form-hint" id="users-ban-reason-hint"><?= te('users.ban_reason_hint') ?></p>
+                        <span class="users-ban-dialog__counter" id="users-ban-reason-counter"><?= te('users.ban_reason_counter', ['count' => 0]) ?></span>
+                    </div>
+                    <p class="form-error" id="users-ban-reason-error" hidden></p>
+                </div>
+                <p class="alert alert--danger users-ban-dialog__result" id="users-ban-result" role="alert" hidden></p>
+                <div class="users-ban-dialog__actions">
+                    <button type="button" class="btn btn--outline" id="users-ban-cancel"><?= te('users.cancel') ?></button>
+                    <button type="submit" class="btn btn--danger" id="users-ban-submit"><?= te('users.ban_submit') ?></button>
+                </div>
+            </form>
+        </dialog>
     </div>
 </main>
 </body>

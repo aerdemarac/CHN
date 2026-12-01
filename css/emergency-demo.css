@@ -42,5 +42,11 @@
 .emergency-demo__dialog h2 { margin: 0 0 16px; color: #123B5D; font-size: 1.25rem; }
 .emergency-demo__dialog p { margin: 0 0 16px; }
 .emergency-demo__dialog .emergency-demo__actions { justify-content: flex-end; }
+.emergency-demo__dialog .emergency-demo__reason { margin-bottom: 16px; }
+.emergency-demo__dialog .emergency-demo__reason .form-control { width: 100%; }
+.emergency-demo__reason-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.emergency-demo__dialog .emergency-demo__reason .form-hint, .emergency-demo__dialog .emergency-demo__reason .form-error { margin: 4px 0 0; }
+.emergency-demo__reason-counter { flex-shrink: 0; margin-top: 4px; font-size: 0.75rem; color: #64748B; }
+.emergency-demo__reason-counter.is-invalid { color: #D64545; }
 .emergency-demo__dialog button:focus-visible { outline: 2px solid #167D8D; outline-offset: 2px; }
 @media (max-width: 767px) { .emergency-demo__dialog .emergency-demo__actions button { flex: 1 1 100%; } }
