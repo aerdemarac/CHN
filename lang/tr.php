@@ -107,6 +107,8 @@ return [
     'login.register' => 'Kayıt olun',
     'login.password_required' => 'Lütfen şifrenizi girin.',
     'login.not_verified' => 'Bu hesap doğrulanmamış. Lütfen doğrulama e-postası için gelen kutunuzu kontrol edin.',
+    'login.resend_verification' => 'Doğrulama e-postasını yeniden gönder',
+    'login.resend_sent' => 'Bu e-posta adresine kayıtlı doğrulanmamış bir hesap varsa yeni doğrulama bağlantısı gönderildi.',
     'login.invalid_credentials' => 'E-posta adresi veya şifre hatalı.',
     'login.account_locked' => 'Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.',
     'login.account_banned' => 'Bu hesap bir yönetici tarafından askıya alındı.',

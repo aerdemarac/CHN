@@ -371,6 +371,38 @@ select.auth-form__input option {
     transition: var(--transition);
 }
 
+button.auth-form__link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button.auth-form__link:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.auth-notice__actions {
+    margin-block-start: -8px;
+    margin-block-end: 16px;
+    text-align: center;
+}
+
+.auth-notice__actions .auth-form__link {
+    color: #800020;
+}
+
+.auth-notice__actions .auth-form__link:hover {
+    color: #5C0017;
+}
+
+.auth-notice__actions .auth-form__link:focus-visible {
+    outline-color: #800020;
+}
+
 .auth-form__link:hover {
     color: var(--color-secondary-hover);
     text-decoration: underline;

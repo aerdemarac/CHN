@@ -29,6 +29,10 @@ require_once __DIR__ . '/include/i18n.php';
             </header>
 
             <div class="auth-notice" id="login-notice" role="alert" hidden></div>
+            <div class="auth-notice__actions" id="login-resend-wrap" hidden>
+                <button class="auth-form__link" type="button" id="login-resend-btn"
+                        data-endpoint="backend/resend_verification.php"><?= te('login.resend_verification') ?></button>
+            </div>
 
             <form class="auth-form" id="login-form" action="backend/login.php" method="post" novalidate
                   data-messages="<?= chnJsMessages([
@@ -39,6 +43,8 @@ require_once __DIR__ . '/include/i18n.php';
                       'ACCOUNT_LOCKED' => 'login.account_locked',
                       'ACCOUNT_BANNED' => 'login.account_banned',
                       'INVALID_CREDENTIALS' => 'login.invalid_credentials',
+                      'INVALID_INPUT' => 'auth.email_invalid',
+                      'resend_sent' => 'login.resend_sent',
                       'server_error' => 'auth.server_error',
                       'network_error' => 'auth.network_error',
                   ]) ?>">
