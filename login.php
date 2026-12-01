@@ -70,7 +70,7 @@ require_once __DIR__ . '/include/i18n.php';
                 </div>
 
                 <div class="auth-form__row">
-                    <a class="auth-form__link" href="#"><?= te('login.forgot') ?></a>
+                    <a class="auth-form__link" href="forgot-password.php"><?= te('login.forgot') ?></a>
                 </div>
 
                 <button class="btn btn--primary" type="submit"><?= te('login.submit') ?></button>

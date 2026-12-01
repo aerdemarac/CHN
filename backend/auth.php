@@ -393,3 +393,64 @@ function chnGetUserHospitalScope(PDO $pdo, array $sessionUser): array
         'department_name' => null,
     ];
 }
+
+/**
+ * Derive the server-side HMAC key for time-limited password reset tokens.
+ */
+function chnPasswordResetSigningKey(): string
+{
+    loadChnEnv();
+    $explicit = (string) (getenv('PASSWORD_RESET_SECRET') ?: getenv('APP_SECRET') ?: '');
+    if ($explicit !== '') {
+        return $explicit;
+    }
+
+    return hash(
+        'sha256',
+        'chn-reset-v1|'
+        . (string) (getenv('DB_PASS') ?: '') . '|'
+        . (string) (getenv('SMTP_PASSWORD') ?: '') . '|'
+        . (string) (getenv('GEMINI_API_KEY') ?: '') . '|'
+        . dirname(__DIR__)
+    );
+}
+
+/**
+ * Generate a signed, expiring, single-use password reset token pair.
+ *
+ * @return array{url_token: string, db_hash: string}
+ */
+function chnCreatePasswordResetToken(int $ttlSeconds = 1800): array
+{
+    $rawId = bin2hex(random_bytes(32));
+    $expires = time() + max(60, $ttlSeconds);
+    $sig = hash_hmac('sha256', "{$rawId}|{$expires}", chnPasswordResetSigningKey());
+
+    return [
+        'url_token' => "{$rawId}.{$expires}.{$sig}",
+        'db_hash' => hash('sha256', $rawId),
+    ];
+}
+
+/**
+ * Validate a signed password reset token's format, signature, and expiry.
+ * Returns the SHA-256 DB lookup hash when valid, or null otherwise.
+ */
+function chnParsePasswordResetToken(string $token): ?string
+{
+    if (preg_match('/^([a-f0-9]{64})\.(\d{10,12})\.([a-f0-9]{64})$/', trim($token), $matches) !== 1) {
+        return null;
+    }
+
+    [$full, $rawId, $expiresStr, $sig] = $matches;
+    if ((int) $expiresStr < time()) {
+        return null;
+    }
+
+    $expectedSig = hash_hmac('sha256', "{$rawId}|{$expiresStr}", chnPasswordResetSigningKey());
+    if (!hash_equals($expectedSig, $sig)) {
+        return null;
+    }
+
+    return hash('sha256', $rawId);
+}

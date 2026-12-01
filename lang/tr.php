@@ -154,4 +154,22 @@ return [
     'register.password_mismatch' => 'Şifreler eşleşmiyor.',
     'register.success_title' => 'Kayıt başarılı',
     'register.success_text' => 'Giriş yapmadan önce lütfen e-posta gelen kutunuzu kontrol edin.',
+
+    'forgot.page_title' => 'Şifremi unuttum',
+    'forgot.title' => 'Şifrenizi mi unuttunuz?',
+    'forgot.subtitle' => 'Doğrulanmış hesabınıza ait e-posta adresini girin; size tek kullanımlık şifre sıfırlama bağlantısı gönderelim.',
+    'forgot.submit' => 'Sıfırlama bağlantısı gönder',
+    'forgot.back_to_login' => 'Giriş sayfasına dön',
+    'forgot.success_title' => 'E-postanızı kontrol edin',
+    'forgot.success_text' => 'Bu e-posta adresine kayıtlı uygun bir hesap varsa tek kullanımlık şifre sıfırlama bağlantısı gönderildi.',
+
+    'reset.page_title' => 'Şifre sıfırlama',
+    'reset.title' => 'Yeni şifre belirleyin',
+    'reset.subtitle' => 'CHN hesabınız için yeni bir şifre belirleyin.',
+    'reset.new_password' => 'Yeni şifre',
+    'reset.submit' => 'Şifreyi güncelle',
+    'reset.request_new' => 'Yeni sıfırlama bağlantısı iste',
+    'reset.invalid_token' => 'Bu şifre sıfırlama bağlantısı geçersiz, süresi dolmuş veya daha önce kullanılmış.',
+    'reset.success_title' => 'Şifre güncellendi',
+    'reset.success_text' => 'Şifreniz değiştirildi. Artık yeni şifrenizle giriş yapabilirsiniz.',
 ];

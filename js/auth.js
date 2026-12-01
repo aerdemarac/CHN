@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
     initLoginForm();
     initRegisterForm();
+    initForgotPasswordForm();
+    initResetPasswordForm();
 });
 
 function initPasswordToggles() {
@@ -236,7 +238,7 @@ function initRegisterForm() {
         });
 
         if (result.ok) {
-            showRegisterSuccess(form);
+            showAuthSuccess(form, 'register-success', 'register-footer', 'register-success-title');
             return;
         }
 
@@ -244,9 +246,95 @@ function initRegisterForm() {
     });
 }
 
-function showRegisterSuccess(form) {
-    const success = document.getElementById('register-success');
-    const footer = document.getElementById('register-footer');
+function initForgotPasswordForm() {
+    const form = document.getElementById('forgot-form');
+    if (!form) return;
+
+    const msg = getMessages(form);
+    const notice = document.getElementById('forgot-notice');
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        hideNotice(notice);
+
+        const emailOk = validateField(form.email, 'email-error', (value) => {
+            if (!value) return msg('email_required');
+            if (!form.email.validity.valid) return msg('email_invalid');
+            return '';
+        });
+
+        if (!emailOk) {
+            form.email.focus();
+            return;
+        }
+
+        const result = await sendForm(form, {
+            email: form.email.value.trim(),
+        });
+
+        if (result.ok) {
+            showAuthSuccess(form, 'forgot-success', 'forgot-footer', 'forgot-success-title');
+            return;
+        }
+
+        showNotice(notice, 'danger', msg(knownCode(result.error, ['INVALID_INPUT', 'network_error'])));
+    });
+}
+
+function initResetPasswordForm() {
+    const form = document.getElementById('reset-form');
+    if (!form) return;
+
+    const msg = getMessages(form);
+    const notice = document.getElementById('reset-notice');
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        hideNotice(notice);
+        const password = form.new_password.value;
+
+        const checks = [
+            [form.new_password, 'password-error', () => {
+                if (!password) return msg('password_required');
+                if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
+                    return msg('password_weak');
+                }
+                return '';
+            }],
+            [form.password_confirm, 'password-confirm-error', () => {
+                if (!form.password_confirm.value) return msg('password_confirm_required');
+                if (form.password_confirm.value !== password) return msg('password_mismatch');
+                return '';
+            }],
+        ];
+
+        const invalid = checks
+            .filter(([input, errorId, getError]) => !validateField(input, errorId, getError))
+            .map(([input]) => input);
+
+        if (invalid.length > 0) {
+            invalid[0].focus();
+            return;
+        }
+
+        const result = await sendForm(form, {
+            token: form.token.value,
+            new_password: password,
+            password_confirm: form.password_confirm.value,
+        });
+
+        if (result.ok) {
+            showAuthSuccess(form, 'reset-success', 'reset-footer', 'reset-success-title');
+            return;
+        }
+
+        showNotice(notice, 'danger', msg(knownCode(result.error, ['INVALID_TOKEN', 'INVALID_PASSWORD', 'PASSWORD_MISMATCH', 'network_error'])));
+    });
+}
+
+function showAuthSuccess(form, successId, footerId, titleId) {
+    const success = document.getElementById(successId);
+    const footer = document.getElementById(footerId);
 
     form.reset();
     form.hidden = true;
@@ -254,7 +342,7 @@ function showRegisterSuccess(form) {
     if (!success) return;
 
     success.hidden = false;
-    document.getElementById('register-success-title')?.focus();
+    document.getElementById(titleId)?.focus();
 }
 
 async function postJson(endpoint, payload) {

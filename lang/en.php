@@ -155,4 +155,22 @@ return [
     'register.password_mismatch' => 'Passwords do not match.',
     'register.success_title' => 'Registration successful',
     'register.success_text' => 'Please check your email inbox before logging in.',
+
+    'forgot.page_title' => 'Forgot password',
+    'forgot.title' => 'Forgot your password?',
+    'forgot.subtitle' => 'Enter your verified account email address and we will send you a password reset link.',
+    'forgot.submit' => 'Send reset link',
+    'forgot.back_to_login' => 'Back to log in',
+    'forgot.success_title' => 'Check your email',
+    'forgot.success_text' => 'If an eligible account exists for this email, a one-time password reset link has been sent.',
+
+    'reset.page_title' => 'Reset password',
+    'reset.title' => 'Set a new password',
+    'reset.subtitle' => 'Choose a new password for your CHN account.',
+    'reset.new_password' => 'New password',
+    'reset.submit' => 'Update password',
+    'reset.request_new' => 'Request a new reset link',
+    'reset.invalid_token' => 'This password reset link is invalid, expired, or has already been used.',
+    'reset.success_title' => 'Password updated',
+    'reset.success_text' => 'Your password has been changed. You can now log in with your new password.',
 ];
