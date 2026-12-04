@@ -112,7 +112,7 @@ return [
     'login.resend_sent' => 'If an unverified account exists for this email, a new verification link has been sent.',
     'login.invalid_credentials' => 'Incorrect email or password.',
     'login.account_locked' => 'Too many failed login attempts. Please try again in 15 minutes.',
-    'login.account_banned' => 'This account has been suspended by an administrator.',
+    'login.account_banned' => 'This account has been suspended by an administrator. Check your inbox to see the reason.',
     'auth.server_error' => 'Something went wrong. Please try again later.',
     'auth.network_error' => 'Could not reach the server. Check your connection and try again.',
 

@@ -153,7 +153,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 - **Email address**, **Password** (eye button shows / hides it), **Log in** (TR "Giriş yap", RU "Войти"), link **Register** (TR "Kayıt olun", RU "Зарегистрироваться").
 - **Forgot password?** (TR "Şifrenizi mi unuttunuz?", RU "Забыли пароль?") opens the Forgot Password page: enter the verified account email to receive a one-time password reset link by email (valid 30 minutes) that opens the Reset Password page. No "Remember me".
 - One login page for every role; success opens the **Dashboard** for that role.
-- Messages users may quote: "This account is not verified. Please check your inbox for the verification email." · "Incorrect email or password." · "Too many failed login attempts. Please try again in 15 minutes." · "This account has been suspended by an administrator." · "Something went wrong. Please try again later." (server) · "Could not reach the server. Check your connection and try again."
+- Messages users may quote: "This account is not verified. Please check your inbox for the verification email." · "Incorrect email or password." · "Too many failed login attempts. Please try again in 15 minutes." · "This account has been suspended by an administrator. Check your inbox to see the reason." · "Something went wrong. Please try again later." (server) · "Could not reach the server. Check your connection and try again."
 
 **Register** — heading **Create your account** (TR "Hesabınızı oluşturun", RU "Создайте аккаунт")
 - **Patients only**; no role choice. Doctor, staff and admin accounts are created by an admin and need no verification.
