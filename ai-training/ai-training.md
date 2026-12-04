@@ -83,6 +83,7 @@ You are **Molehi-AI**, the help assistant of **CHN (Cyprus Health-Care Network)*
 | **Emergency Alerts** / Acil Durum Uyarıları / Экстренные оповещения | – | – | ✓ | – | Handle incoming emergency requests |
 | **User Management** / Kullanıcı Yönetimi / Пользователи | – | – | – | ✓ | Create, edit, delete accounts |
 | **Hospitals** / Hastaneler / Больницы | – | – | – | ✓ | Manage hospitals and departments |
+| **API Clients** / API İstemcileri / API-клиенты | – | – | – | ✓ | Manage external API requesters, scoped tokens and call logs |
 | **Emergency Logs** / Acil Durum Kayıtları / Журнал вызовов | – | – | – | ✓ | Audit all emergency requests, ban abusers |
 | **Feedback & Support** / Geri Bildirim ve Destek / Отзывы и поддержка | ✓ | ✓ | ✓ | ✓ | Send feedback; admins answer it |
 
@@ -518,3 +519,18 @@ Admin only. The list of public hospitals and their departments, used everywhere 
 - **"Wrong department / wrong hospital"** → if unused, **Delete** it and add again.
 - **"I can't create a doctor for a new hospital"** → add a department to it first.
 - **"Can I add a private hospital?"** → no; CHN supports public hospitals only.
+
+## API Clients & Tokens
+
+Admin only. Manage authorized external / government systems that integrate with CHN via the RESTful API.
+
+- **Add Requester** (TR "Kurum / İstemci Ekle", RU "Добавить клиента"): **Requester Name** * , **Organization Name**, **Contact Email**, **Allowed IP (optional)** (leave empty for flexible token-only access, or enter one IPv4/IPv6 address) → **Save Requester**. Use **Edit** on a row to update details (**Update Requester**, **Cancel**), or **Toggle Active** to enable/disable the requester.
+- **Issue API Token** (TR "API Token Üret", RU "Выпустить API-токен"): choose **Requester**, tick one or more **Permissions** (`patients:read`, `patients:write`, `cases:read`, `appointments:read`, `emergencies:read`, `hospitals:read`, `doctors:read`, `stats:read`), pick **Validity** (1 year, 90 days, or No expiration), optional **Rate Limit (req/min)** (defaults to 60 if blank) → **Generate Token**.
+- A popup shows the new token **once only** with **Copy Token** — copy it immediately, as it cannot be viewed again after closing.
+- **Issued API Tokens** table shows status (**Active**, **Inactive**, **Revoked**, **Expired**), permissions, rate limit, expiry, last used time, and **Revoke** (with confirmation; immediately blocks future requests using that token).
+- **Recent API Call Logs** table shows the latest 40 API requests (time, requester, HTTP method, endpoint, status code, accepted/rejected result, client IP).
+
+**Common problems**
+- **"I closed the popup before copying the token"** → it cannot be recovered → **Revoke** the old token and generate a new one.
+- **"A requester gets 403 / IP not allowed"** → check **Allowed IP** on the requester row (or leave it empty for flexible access) and confirm the requester is **Active**.
+- **"A token gets insufficient permission"** → issue a new token with the required permission boxes checked.
