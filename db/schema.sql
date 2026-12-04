@@ -303,23 +303,35 @@ CREATE TABLE `diagnosis` (
 
 -- 15. REQUESTER: identity of an API client, intentionally distinct from `user`.
 -- A requester can represent an external person/service/organization.
+-- allowed_ip is optional (flexible mode): when non-NULL, only that IP is allowed.
 CREATE TABLE `requester` (
   `requester_id` INT NOT NULL AUTO_INCREMENT,
   `requester_name` VARCHAR(200) NOT NULL,
   `organization_name` VARCHAR(200) NULL,
   `contact_email` VARCHAR(255) NULL,
+  `allowed_ip` VARCHAR(45) NULL,
   `is_active` TINYINT(1) NOT NULL DEFAULT 1,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`requester_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 16. API_AUTH: token is a hash of a secret, not the plaintext API token.
+-- 16. API_AUTH_TOKEN: token is a SHA-256 hash of a secret, not the plaintext API token.
 -- requester_id may be NULL only for unmapped legacy tokens: new tokens are
 -- required to have requester and issuing admin by trigger.
 -- user_id refers to an optional CHN end-user on whose behalf the API is used.
-CREATE TABLE `api_auth` (
+CREATE TABLE `api_auth_token` (
   `api_auth_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `token` VARCHAR(255) NOT NULL,
+  `permissions` SET(
+    'patients:read',
+    'patients:write',
+    'cases:read',
+    'appointments:read',
+    'emergencies:read',
+    'hospitals:read',
+    'doctors:read',
+    'stats:read'
+  ) NOT NULL DEFAULT '',
   `user_id` INT NULL,
   `requester_id` INT NULL,
   `created_by_admin_id` INT NULL,
@@ -352,18 +364,7 @@ CREATE TABLE `api_auth` (
     REFERENCES `admin` (`admin_id`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 17. API_PERMISSION: stand-alone reference catalog ONLY.
--- There is intentionally no api_auth_permission link to individual tokens.
--- Backend must implement any per-token authorization itself.
-CREATE TABLE `api_permission` (
-  `permission_id` INT NOT NULL AUTO_INCREMENT,
-  `permission_code` VARCHAR(100) NOT NULL,
-  `description` VARCHAR(255) NULL,
-  PRIMARY KEY (`permission_id`),
-  UNIQUE KEY `uq_permission_code` (`permission_code`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- 18. API_CALL_LOG: HTTP requests made through the API. Do NOT log raw tokens,
+-- 17. API_CALL_LOG: HTTP requests made through the API. Do NOT log raw tokens,
 -- medical request bodies, authorization headers, or query parameters with PII.
 -- Unknown/unrecognized-token requests can have api_auth_id=NULL.
 CREATE TABLE `api_call_log` (
@@ -379,7 +380,7 @@ CREATE TABLE `api_call_log` (
   KEY `idx_api_call_auth_date` (`api_auth_id`, `requested_at`),
   KEY `idx_api_call_requested_at` (`requested_at`),
   CONSTRAINT `fk_api_call_auth` FOREIGN KEY (`api_auth_id`)
-    REFERENCES `api_auth` (`api_auth_id`) ON UPDATE CASCADE ON DELETE RESTRICT
+    REFERENCES `api_auth_token` (`api_auth_id`) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -483,7 +484,7 @@ BEGIN
   END IF;
 END$$
 
-CREATE TRIGGER `tr_api_auth_bi` BEFORE INSERT ON `api_auth`
+CREATE TRIGGER `tr_api_auth_bi` BEFORE INSERT ON `api_auth_token`
 FOR EACH ROW
 BEGIN
   IF NEW.requester_id IS NULL OR NEW.created_by_admin_id IS NULL THEN
@@ -491,7 +492,7 @@ BEGIN
   END IF;
 END$$
 
-CREATE TRIGGER `tr_api_auth_bu` BEFORE UPDATE ON `api_auth`
+CREATE TRIGGER `tr_api_auth_bu` BEFORE UPDATE ON `api_auth_token`
 FOR EACH ROW
 BEGIN
   IF NEW.is_active = 1 AND (NEW.requester_id IS NULL OR NEW.created_by_admin_id IS NULL) THEN

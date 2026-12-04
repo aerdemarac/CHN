@@ -88,6 +88,7 @@ return [
     'nav.feedback' => 'Feedback & Support',
     'nav.users' => 'User Management',
 'nav.hospitals' => 'Hospitals',
+    'nav.api_clients' => 'API Clients',
     'nav.complaints' => 'Complaint Management',
     'nav.emergency_logs' => 'Emergency Logs',
     'nav.settings' => 'Settings',

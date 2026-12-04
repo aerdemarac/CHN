@@ -87,6 +87,7 @@ return [
     'nav.feedback' => 'Geri Bildirim ve Destek',
     'nav.users' => 'Kullanıcı Yönetimi',
 'nav.hospitals' => 'Hastaneler',
+    'nav.api_clients' => 'API İstemcileri',
     'nav.complaints' => 'Şikâyet Yönetimi',
     'nav.emergency_logs' => 'Acil Durum Kayıtları',
     'nav.settings' => 'Ayarlar',
