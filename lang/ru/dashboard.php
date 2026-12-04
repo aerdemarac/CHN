@@ -19,7 +19,7 @@ return [
 
     'dashboard.book_appointment' => 'Записаться на приём',
     'dashboard.add_diagnosis' => 'Добавить диагноз',
-    'dashboard.create_staff_account' => 'Создать аккаунт сотрудника',
+    'dashboard.create_account' => 'Создать аккаунт',
     'dashboard.view_all' => 'Смотреть все',
     'dashboard.medical_records' => 'Медицинские записи',
     'dashboard.medical_cases' => 'Медицинские случаи',
