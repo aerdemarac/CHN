@@ -17,7 +17,7 @@ return [
 
     'dashboard.book_appointment' => 'Randevu al',
     'dashboard.add_diagnosis' => 'Tanı ekle',
-    'dashboard.create_staff_account' => 'Personel hesabı oluştur',
+    'dashboard.create_account' => 'Hesap oluştur',
     'dashboard.view_all' => 'Tümünü gör',
     'dashboard.medical_records' => 'Tıbbi kayıtlar',
     'dashboard.medical_cases' => 'Tıbbi vakalar',

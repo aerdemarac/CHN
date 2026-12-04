@@ -18,7 +18,7 @@ return [
 
     'dashboard.book_appointment' => 'Book appointment',
     'dashboard.add_diagnosis' => 'Add diagnosis',
-    'dashboard.create_staff_account' => 'Create staff account',
+    'dashboard.create_account' => 'Create account',
     'dashboard.view_all' => 'View all',
     'dashboard.medical_records' => 'Medical records',
     'dashboard.medical_cases' => 'Medical cases',

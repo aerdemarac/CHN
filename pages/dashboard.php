@@ -536,7 +536,7 @@ require $chnProjectRoot . '/include/top-bar.php';
                 </div>
             <?php elseif ($dashboardRole === 'admin'): ?>
                 <div class="page-header__actions">
-                    <?= dashboardButton(t('dashboard.create_staff_account'), 'user-management.php?form=create', 'btn btn--primary') ?>
+                    <?= dashboardButton(t('dashboard.create_account'), 'user-management.php?form=create', 'btn btn--primary') ?>
                 </div>
             <?php endif; ?>
         </div>

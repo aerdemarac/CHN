@@ -215,7 +215,7 @@ Open to all signed-in users; opens after login; first menu item; the CHN logo al
 - **Open cases by tier**; **Today's appointments** table of the hospital (cancelled included).
 
 **Admin**
-- **Create staff account** → User Management with the form open.
+- **Create account** → User Management with the form open.
 - Cards: **Registered users**, **Open complaints** (unanswered feedback), **Establishment staff** (all non-patients). **Users by role** card.
 - **Complaints and feedback**: only **4** messages; **Respond** opens Feedback & Support filtered to **Pending response** (not the exact message); **All feedback** shows all.
 
