@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/mailer.php';
 
 $sessionUser = requireRole(['healthcare_staff', 'admin'], true);
 $input = chnRequireJsonPost();
@@ -34,10 +35,21 @@ try {
         if ($targetUserId === $sessionUser['user_id']) {
             chnJsonError('CANNOT_BAN_SELF', 'You cannot ban your own account.', 400);
         }
+        $banReason = chnInputString($input, 'reason');
+        if ($banReason === '') {
+            chnJsonError('BAN_REASON_REQUIRED', 'Please enter the reason for the ban.', 422);
+        }
+        if (!chnIsValidFeedbackText($banReason)) {
+            chnJsonError(
+                'INVALID_BAN_REASON',
+                'The ban reason must be at most 255 characters and use English or Turkish Latin letters, digits and standard punctuation.',
+                422
+            );
+        }
 
         $pdo->beginTransaction();
         $userStmt = $pdo->prepare(
-            'SELECT user_id, role, is_banned FROM `user` WHERE user_id = :user_id LIMIT 1 FOR UPDATE'
+            'SELECT user_id, email, name, surname, role, is_banned FROM `user` WHERE user_id = :user_id LIMIT 1 FOR UPDATE'
         );
         $userStmt->execute([':user_id' => $targetUserId]);
         $targetUser = $userStmt->fetch();
@@ -57,7 +69,21 @@ try {
 
         $banStmt = $pdo->prepare('UPDATE `user` SET is_banned = 1 WHERE user_id = :user_id');
         $banStmt->execute([':user_id' => $targetUserId]);
+        chnCreateNotification(
+            $pdo,
+            $targetUserId,
+            'Your CHN account was suspended by an administrator. Reason: ' . $banReason
+        );
         $pdo->commit();
+
+        chnSendNotificationEmail(
+            $targetUser,
+            'Your CHN account was suspended',
+            'An administrator suspended your CHN account, so you cannot sign in until the suspension is lifted. Reason given by the administrator: ' . $banReason,
+            null,
+            '',
+            'If you think this is a mistake, reply to this email to contact CHN support. In a medical emergency, call 112.'
+        );
 
         chnJsonSuccess(['user_id' => $targetUserId, 'is_banned' => true], 'User account has been banned.', 200);
     }

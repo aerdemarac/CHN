@@ -70,7 +70,7 @@ try {
 
     if ((int) $user['is_banned'] === 1) {
         $pdo->commit();
-        chnJsonError('ACCOUNT_BANNED', 'This account has been suspended by an administrator.', 403);
+        chnJsonError('ACCOUNT_BANNED', 'This account has been suspended by an administrator. Check your inbox to see the reason.', 403);
     }
 
     if ((int) $user['verify'] !== 1) {
