@@ -44,8 +44,8 @@ if (!chnIsValidBirthDate($birthDate)) {
 if (!in_array($gender, CHN_GENDERS, true)) {
     chnJsonError('INVALID_INPUT', 'Select a valid gender.', 422);
 }
-if (preg_match('/^[A-Z]{2}$/', $nationality) !== 1) {
-    chnJsonError('INVALID_INPUT', 'Select a valid 2-letter nationality code.', 422);
+if (!chnIsValidNationality($nationality)) {
+    chnJsonError('INVALID_INPUT', 'Select a valid nationality.', 422);
 }
 if (!chnIsValidNationalId($nationalId, $nationality)) {
     chnJsonError('INVALID_INPUT', 'Enter a valid national ID or passport number.', 422);

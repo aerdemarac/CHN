@@ -104,6 +104,18 @@ function chnIsValidNationalId(string $value, string $nationality): bool
 }
 
 /**
+ * Validate a nationality code against the shared country list (lib/countries.php).
+ */
+function chnIsValidNationality(string $value): bool
+{
+    static $countries = null;
+    if ($countries === null) {
+        $countries = require dirname(__DIR__) . '/lib/countries.php';
+    }
+    return isset($countries[$value]);
+}
+
+/**
  * Normalize a phone number to optional leading '+' followed by digits.
  */
 function chnNormalizePhone(string $value): string

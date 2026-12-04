@@ -49,7 +49,7 @@
             if (digits.length < 7 || normalizedLen > 16) {
                 message = msg('phone');
             }
-        } else if (field.name === 'nationality' && value && !/^[A-Za-z]{2}$/.test(value)) {
+        } else if (field.name === 'nationality' && value && !/^[A-Z]{2}$/.test(value)) {
             message = msg('nationality');
         } else if (field.name === 'full_address' && value && !addressPattern.test(value)) {
             message = msg('addressInvalid');

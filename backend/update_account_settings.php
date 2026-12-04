@@ -70,8 +70,8 @@ if ($isAdmin) {
 
     $nationality = null;
     if ($nationalityRaw !== '') {
-        if (preg_match('/^[A-Z]{2}$/', $nationalityRaw) !== 1) {
-            chnJsonError('INVALID_INPUT', 'Nationality must be a 2-letter country code.', 422);
+        if (!chnIsValidNationality($nationalityRaw)) {
+            chnJsonError('INVALID_INPUT', 'Select a country from the list.', 422);
         }
         $nationality = $nationalityRaw;
     }

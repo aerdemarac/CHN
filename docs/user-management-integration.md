@@ -29,7 +29,7 @@ This document describes the live Admin User Management implementation in CHN (`p
    - `user_role` is **read-only** (`disabled`) so existing role-table foreign keys remain intact.
    - Password fields are optional: leaving both blank preserves the existing password.
 3. **Character & Input Validation:**
-   - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) on names (`input` and `paste` events without stripping characters), email format, international phone (`+` and 7–15 digits), birth date (`1900-01-01` to today), `gender` (`female`/`male`), nationality (`2-letter code`), and `national_id` (11-digit TC Kimlik No algorithm for `TR`, passport/document format otherwise).
+   - Enforces English/Turkish Latin letters (`A-Za-zçÇğĞıİöÖşŞüÜ`) on names (`input` and `paste` events without stripping characters), email format, international phone (`+` and 7–15 digits), birth date (`1900-01-01` to today), `gender` (`female`/`male`), nationality (a code from the country select), and `national_id` (11-digit TC Kimlik No algorithm for `TR`, passport/document format otherwise).
 4. **Ban, Unban & Delete Actions:**
    - Clicking **Ban** on a non-admin user prompts for confirmation and sends `POST` JSON (`{"action": "ban_user", "user_id": ...}`) to `backend/manage_emergency.php`. Banned accounts display a **Banned** badge and switch to **Unban**.
    - Banned accounts (`is_banned = 1`) display a **Banned** badge and an **Unban** action button that prompts for confirmation and sends `POST` JSON to `backend/unban_user.php`.
@@ -61,7 +61,7 @@ All endpoints enforce `requireRole(['admin'], true)` and `chnRequireJsonPost()`,
 - **Database Transaction:**
   1. Locks and reads `user` (`FOR UPDATE`); returns `404 USER_NOT_FOUND` if missing.
   2. Checks duplicate `email` excluding `user_id` (`409 EMAIL_EXISTS`).
-  3. Updates `user` fields (`email`, `name`, `surname`, `gender`, `phone`, `birth_date`, `nationality`, `national_id`, and `password` only if provided).
+  3. Updates `user` fields (`email`, `name`, `surname`, `gender`, `phone`, `birth_date`, `nationality`, `national_id`, and `password` only if provided). `nationality` must be a code from `lib/countries.php` (`chnIsValidNationality()`), the same check `backend/create_user.php` uses.
   4. For `doctor` / `healthcare_staff`, validates `(department_id, hospital_id)` and updates `doctor.department_id` or `staff.hospital_id, staff.department_id`.
   5. Refreshes `$_SESSION['name']` / `$_SESSION['surname']` if the admin edited their own account.
 - **Responses:** `200 OK`, `400`/`422 INVALID_INPUT`, `422 PASSWORD_MISMATCH`, `404 USER_NOT_FOUND`, `409 EMAIL_EXISTS`, `409 WORKPLACE_LOCKED` (if doctor has linked cases/appointments blocking department change), `500 SERVER_ERROR`.
