@@ -46,7 +46,7 @@ Field editability is enforced in the UI **and** independently on the server in `
    - On success (`ok: true`), updates the normalized phone value, resets the dirty-state snapshot, displays the localized success message, and reloads the page if `language_changed` is `true` so the new UI language takes effect immediately.
 4. **Password Modal (`#password-dialog`):**
    - Available to **all authenticated roles** and requires verifying the user's `current_password`.
-   - Validates `current_password` (non-empty), `new_password` (minimum 12 characters, containing at least one letter and one digit, and different from `current_password`), and `password_confirm` match.
+   - Validates `current_password` (non-empty), `new_password` (minimum 8 characters, containing at least one letter and one digit, and different from `current_password`), and `password_confirm` match.
    - Sends `POST` JSON to `backend/change_password.php` with `credentials: 'same-origin'` and clears sensitive inputs on close, success, `Escape`, and `pagehide`.
 
 ---
@@ -75,7 +75,7 @@ Field editability is enforced in the UI **and** independently on the server in `
 - **Payload:** `{"current_password": "...", "new_password": "...", "password_confirm": "..."}`
 - **Validation:**
   - `current_password` must be non-empty and match the stored `user.password` hash via `password_verify()`.
-  - `new_password` must be at least 12 characters, pass `chnIsValidPassword()` (letter + digit, max 255 chars, no control characters), and differ from the current password.
+  - `new_password` must be at least 8 characters, pass `chnIsValidPassword()` (letter + digit, max 255 chars, no control characters), and differ from the current password.
   - `password_confirm` must exactly match `new_password`.
 - **Persistence & Security:**
   - Hashes password with `password_hash($newPassword, PASSWORD_DEFAULT)` and updates `user.password`.

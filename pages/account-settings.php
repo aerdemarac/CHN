@@ -262,7 +262,7 @@ $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
                 <input class="form-control" id="password-current" name="current_password" type="password" autocomplete="current-password" maxlength="255" required aria-describedby="password-current-error">
                 <p class="form-error" id="password-current-error"></p>
                 <label class="form-label" for="password-new"><?= te('account.password_new') ?></label>
-                <input class="form-control" id="password-new" name="new_password" type="password" autocomplete="new-password" minlength="12" maxlength="255" required aria-describedby="password-new-error">
+                <input class="form-control" id="password-new" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="255" required aria-describedby="password-new-error">
                 <p class="form-error" id="password-new-error"></p>
                 <label class="form-label" for="password-confirm"><?= te('account.password_confirm') ?></label>
                 <input class="form-control" id="password-confirm" name="password_confirm" type="password" autocomplete="new-password" maxlength="255" required aria-describedby="password-confirm-error">

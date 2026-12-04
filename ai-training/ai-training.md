@@ -167,7 +167,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 - National ID for Türkiye: T.C. Kimlik No, exactly 11 digits, first not 0, valid check digits. Other countries: 5–50 letters / digits (spaces and hyphens allowed).
 - Email: at most 254 characters, plain Latin letters, digits and . _ % + - @; case does not matter; one account per email.
 - Phone: digits, optional leading +, spaces / brackets / hyphens allowed; at least 7 digits; at most 16 characters including the + after cleaning.
-- Password: at least 8 characters with a letter and a digit; confirm must match. (Account Settings requires 12 for a password change.)
+- Password: at least 8 characters with a letter and a digit; confirm must match.
 - **Lockout:** 5 wrong passwords in a row lock the account for **15 minutes**; while locked even the correct password fails. After the wait, type the password carefully.
 - An unverified account cannot sign in. Only an admin can suspend (ban) an account, usually after emergency misuse.
 - Forgotten password: use **Forgot password?** on the Login page to request a one-time reset link by email (verified, non-banned accounts); an admin can also set a new password in **User Management**; a signed-in user changes it in **Account Settings**.
@@ -396,7 +396,7 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 **Controls**
 - **Preferred language**: English / Türkçe / Русский — same setting as the top bar EN / TR / RU, stored **per browser**.
 - **Save Changes** (TR "Değişiklikleri kaydet", RU "Сохранить изменения") saves phone, address and language together ("Changes saved successfully."). **Cancel changes** restores the values from when the page was opened. Leaving with unsaved changes triggers a browser warning.
-- **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **Current password** + **New password** + **Confirm new password** → **Save password**. **At least 12 characters with a letter and a number**; new password must be different from the current password, new password boxes must match, and the current password is verified; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
+- **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **Current password** + **New password** + **Confirm new password** → **Save password**. **At least 8 characters with a letter and a number**; new password must be different from the current password, new password boxes must match, and the current password is verified; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
 
 **Rules**
 - Phone: optional; digits with optional +; spaces / brackets / hyphens removed on save; at least 7 digits; max 16 characters incl. +. Empty + save removes it.
@@ -408,7 +408,7 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 - **"My phone number is not accepted"** → letters, fewer than 7 digits or too long → type + country code and number, then **Save Changes**.
 - **"My change was not saved"** → press **Save Changes** and wait for the success message.
 - **"My address is rejected"** → Cyrillic, emojis, curly quotes or symbols like & → use Latin letters, digits and , . - / : # ' ( ).
-- **"The new password is not accepted"** → at least 12 characters with a letter and a number, same in both boxes.
+- **"The new password is not accepted"** → at least 8 characters with a letter and a number, same in both boxes.
 - **"Wrong language on another device"** → the choice is per browser → choose it again there.
 
 ## Emergency request page
