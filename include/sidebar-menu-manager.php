@@ -33,6 +33,7 @@ if (!function_exists('chnSidebarItemsForRole')) {
             'feedback' => ['label' => 'Feedback & Support', 'file' => 'pages/feedback.php', 'icon' => 'feedback'],
             'users' => ['label' => 'User Management', 'file' => 'pages/user-management.php', 'icon' => 'users'],
             'hospitals' => ['label' => 'Hospitals', 'file' => 'pages/hospitals.php', 'icon' => 'dashboard'],
+            'api_clients' => ['label' => 'API Clients', 'file' => 'pages/api-clients.php', 'icon' => 'users'],
             'emergency_logs' => ['label' => 'Emergency Logs', 'file' => 'pages/emergency-audit.php', 'demo' => 'pages/emergency-demo.php', 'icon' => 'emergency'],
         ];
 
@@ -55,7 +56,7 @@ if (!function_exists('chnSidebarItemsForRole')) {
             ],
             'admin' => [
                 'overview' => ['dashboard'],
-                'management' => ['users', 'hospitals'],
+                'management' => ['users', 'hospitals', 'api_clients'],
                 'security' => ['emergency_logs'],
                 'support' => ['feedback'],
             ],

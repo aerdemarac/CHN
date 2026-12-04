@@ -20,7 +20,7 @@ Bu doküman, **CHN (Cyprus Health-Care Network)** veritabanındaki yetkili veril
         │
         │  Yerel Ağ (LAN, sabit iç IP)
         ▼
-[CHN Host — Apache / PHP Internal API (backend/api/v1/*)]
+[CHN Host — Apache / PHP Internal API (restful-api/v1/*)]
         │  - Pi LAN IP + HMAC-SHA256 + 30 sn replay kontrolü
         │  - Token SHA-256 + allowed_ip + SET permissions kontrolü
         │  - api_call_log audit kaydı + veri filtreleme
@@ -30,7 +30,7 @@ Bu doküman, **CHN (Cyprus Health-Care Network)** veritabanındaki yetkili veril
 
 ### Katman Sorumlulukları
 - **Raspberry Pi Zero W (`api-gateway/`):** Dış dünyaya açılan tek kapıdır. Veritabanına doğrudan bağlanmaz. İstek şemasını doğrular, rate-limit uygular, `/docs` Swagger arayüzünü sunar ve imzalı isteği CHN Host'a iletir.
-- **CHN Host (`backend/api/v1/`):** İş kuralları, token/yetki/IP doğrulaması, veri maskeleme ve `api_call_log` kaydı tek merkezde burada tutulur.
+- **CHN Host (`restful-api/v1/`):** İş kuralları, token/yetki/IP doğrulaması, veri maskeleme ve `api_call_log` kaydı tek merkezde burada tutulur.
 
 ---
 
@@ -42,7 +42,7 @@ Bu doküman, **CHN (Cyprus Health-Care Network)** veritabanındaki yetkili veril
 | **Gateway Donanımı** | **Raspberry Pi Zero W** (`512 MB RAM`, ARMv6) | `uvicorn --workers 1` ile çalıştırılır; kurulumda `piwheels` kullanılır |
 | **Dış Erişim & TLS** | **ngrok (Statik Ücretsiz Domain)** | Domain/port forwarding gerektirmez; sabit URL ile `.env` uyumu |
 | **Pi ↔ CHN Bağlantısı** | **Aynı Yerel Ağ (LAN)** | İki cihaza modemden sabit yerel IP atanır |
-| **Internal Backend** | **PHP 8 + PDO (`backend/api/v1/`)** | Mevcut CHN backend (`db.php`, `validation.php`) ile tam uyum |
+| **Internal Backend** | **PHP 8 + PDO (`restful-api/v1/`)** | Mevcut CHN backend (`db.php`, `validation.php`) ile tam uyum |
 
 ---
 
@@ -186,18 +186,20 @@ CHN/
 │   ├── requirements.txt
 │   ├── .env.example
 │   └── tests/                      # pytest + TestClient testleri
+├── restful-api/
+│   └── v1/
+│       ├── .htaccess
+│       ├── index.php
+│       ├── bootstrap.php           # HMAC + Pi IP + token + permission + audit log
+│       ├── health.php
+│       ├── patients.php            # GET /{id}, POST /lookup, PATCH /{id}
+│       ├── cases.php               # GET /patients/{id}/cases, GET /cases/{id}
+│       ├── appointments.php        # GET /patients/{id}/appointments
+│       ├── emergencies.php         # GET /emergencies
+│       ├── hospitals.php           # GET /hospitals
+│       ├── doctors.php             # GET /doctors
+│       └── stats.php               # GET /stats/overview
 ├── backend/
-│   ├── api/
-│   │   └── v1/
-│   │       ├── bootstrap.php       # HMAC + Pi IP + token + permission + audit log
-│   │       ├── health.php
-│   │       ├── patients.php        # GET /{id}, POST /lookup, PATCH /{id}
-│   │       ├── cases.php           # GET /patients/{id}/cases, GET /cases/{id}
-│   │       ├── appointments.php    # GET /patients/{id}/appointments
-│   │       ├── emergencies.php     # GET /emergencies
-│   │       ├── hospitals.php       # GET /hospitals
-│   │       ├── doctors.php         # GET /doctors
-│   │       └── stats.php           # GET /stats/overview
 │   └── manage_api_clients.php      # Admin UI için requester/token/log CRUD
 ├── pages/
 │   └── api-clients.php             # Admin "API Clients & Tokens" arayüzü

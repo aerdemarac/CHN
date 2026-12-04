@@ -90,6 +90,7 @@ return [
     'nav.feedback' => 'Отзывы и поддержка',
     'nav.users' => 'Пользователи',
 'nav.hospitals' => 'Больницы',
+    'nav.api_clients' => 'API-клиенты',
     'nav.complaints' => 'Жалобы',
     'nav.emergency_logs' => 'Журнал вызовов',
     'nav.settings' => 'Настройки',
