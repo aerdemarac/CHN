@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../db.php';
-require_once __DIR__ . '/../../validation.php';
+require_once __DIR__ . '/../../backend/db.php';
+require_once __DIR__ . '/../../backend/validation.php';
 
 /**
  * Return the normalized UTC ISO-8601 timestamp for API responses.
