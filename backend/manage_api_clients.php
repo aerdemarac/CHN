@@ -174,6 +174,21 @@ try {
         chnJsonSuccess(['api_auth_id' => $apiAuthId], 'Token revoked.', 200);
     }
 
+    if ($action === 'clear_all') {
+        $pdo->beginTransaction();
+        $pdo->exec('DELETE FROM `api_call_log`');
+        $pdo->exec('DELETE FROM `api_auth_token`');
+        $pdo->exec('DELETE FROM `requester`');
+        $pdo->commit();
+
+        // Reset auto-increment counters outside the transaction (DDL causes implicit commit).
+        $pdo->exec('ALTER TABLE `api_call_log` AUTO_INCREMENT = 1');
+        $pdo->exec('ALTER TABLE `api_auth_token` AUTO_INCREMENT = 1');
+        $pdo->exec('ALTER TABLE `requester` AUTO_INCREMENT = 1');
+
+        chnJsonSuccess([], 'All API requesters, tokens, and logs cleared.', 200);
+    }
+
     chnJsonError('INVALID_ACTION', 'Unsupported action.', 400);
 } catch (Throwable $e) {
     chnLogError('manage_api_clients error: ' . $e->getMessage());

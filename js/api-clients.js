@@ -168,4 +168,17 @@
             }
         });
     });
+
+    const clearBtn = document.getElementById('api-clients-clear-btn');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', async () => {
+            if (!window.confirm(msg('clear_all_confirm'))) return;
+            try {
+                await postJson({ action: 'clear_all' });
+                window.location.reload();
+            } catch (err) {
+                showNotice(err.message, true);
+            }
+        });
+    }
 })();
