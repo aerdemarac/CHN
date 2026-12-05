@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 import httpx
 from fastapi import Depends, FastAPI, Path, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from config import Settings, get_settings
@@ -59,15 +59,43 @@ async def lifespan(app: FastAPI):
         await app.state.http.aclose()
 
 
+API_DESCRIPTION = """
+RESTful API Gateway for authorized external & government systems integrating with **Cyprus Health-Care Network (CHN)**.
+
+### Authentication
+1. Obtain a scoped `chn_live_...` Bearer token from a CHN Administrator (**API Clients & Tokens**).
+2. Click **Authorize** (top right) and paste your token.
+3. Requests are verified against the token's `SHA-256` hash, optional `requester.allowed_ip`, and required permission scope.
+
+### Permissions (`SET`)
+- `patients:read` — Read patient profiles & lookup by `national_id` or `email`
+- `patients:write` — Sync whitelisted demographic & address fields (`PATCH /api/v1/patients/{patient_id}`)
+- `cases:read` — Read medical cases, diagnoses, and treatments
+- `appointments:read` — Read patient appointment history
+- `emergencies:read` — Read emergency logs (`ip_address` excluded)
+- `hospitals:read` — Read public hospitals & departments
+- `doctors:read` — Read public doctor roster (no personal contacts)
+- `stats:read` — Read anonymized aggregate health statistics
+
+### Pagination & Limits
+- List endpoints default to `limit=20` and allow at most `limit=50`.
+- Default rate limit is **60 requests/minute** per token (`429 Too Many Requests` when exceeded).
+"""
+
 app = FastAPI(
     title="CHN Government Integration API",
-    description="RESTful API Gateway for authorized external & government systems integrating with Cyprus Health-Care Network (CHN).",
+    description=API_DESCRIPTION,
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
     lifespan=lifespan,
 )
+
+
+@app.get("/", include_in_schema=False)
+async def root_redirect() -> RedirectResponse:
+    return RedirectResponse(url="/docs")
 
 
 def _require_bearer(
@@ -143,7 +171,12 @@ async def health(request: Request) -> Response:
     return await _forward_to_chn(request, "/health")
 
 
-@app.get("/api/v1/patients/{patient_id}", tags=["Patients"], summary="Get patient profile by ID")
+@app.get(
+    "/api/v1/patients/{patient_id}",
+    tags=["Patients"],
+    summary="Get patient profile by ID",
+    description="Required permission: `patients:read`. Returns patient identity and contact details (excludes password/security fields).",
+)
 async def get_patient(
     request: Request,
     patient_id: int = Path(..., ge=1),
@@ -154,7 +187,12 @@ async def get_patient(
     return await _forward_to_chn(request, f"/patients/{patient_id}", token=auth)
 
 
-@app.post("/api/v1/patients/lookup", tags=["Patients"], summary="Lookup patient by national_id or email")
+@app.post(
+    "/api/v1/patients/lookup",
+    tags=["Patients"],
+    summary="Lookup patient by national_id or email",
+    description="Required permission: `patients:read`. Uses POST body so PII is never placed in URL query strings or access logs.",
+)
 async def lookup_patient(
     request: Request,
     payload: PatientLookupRequest,
@@ -170,7 +208,12 @@ async def lookup_patient(
     )
 
 
-@app.patch("/api/v1/patients/{patient_id}", tags=["Patients"], summary="Sync patient demographic/address fields")
+@app.patch(
+    "/api/v1/patients/{patient_id}",
+    tags=["Patients"],
+    summary="Sync patient demographic/address fields",
+    description="Required permission: `patients:write`. Updates whitelisted demographic/address fields only; medical records and security fields are forbidden.",
+)
 async def patch_patient(
     request: Request,
     payload: PatientPatchRequest,
@@ -187,7 +230,12 @@ async def patch_patient(
     )
 
 
-@app.get("/api/v1/patients/{patient_id}/cases", tags=["Medical Cases"], summary="List patient medical cases")
+@app.get(
+    "/api/v1/patients/{patient_id}/cases",
+    tags=["Medical Cases"],
+    summary="List patient medical cases",
+    description="Required permission: `cases:read`. Supports `state` (`open`/`closed`), `tier` (`orange`/`yellow`/`green`), and pagination (`max limit=50`).",
+)
 async def get_patient_cases(
     request: Request,
     patient_id: int = Path(..., ge=1),
@@ -207,7 +255,12 @@ async def get_patient_cases(
     )
 
 
-@app.get("/api/v1/cases/{case_id}", tags=["Medical Cases"], summary="Get medical case details with diagnoses & treatments")
+@app.get(
+    "/api/v1/cases/{case_id}",
+    tags=["Medical Cases"],
+    summary="Get medical case details with diagnoses & treatments",
+    description="Required permission: `cases:read`. Returns case metadata plus linked `diagnoses` and `treatments`.",
+)
 async def get_case(
     request: Request,
     case_id: int = Path(..., ge=1),
@@ -218,7 +271,12 @@ async def get_case(
     return await _forward_to_chn(request, f"/cases/{case_id}", token=auth)
 
 
-@app.get("/api/v1/patients/{patient_id}/appointments", tags=["Appointments"], summary="List patient appointments")
+@app.get(
+    "/api/v1/patients/{patient_id}/appointments",
+    tags=["Appointments"],
+    summary="List patient appointments",
+    description="Required permission: `appointments:read`. Paginated (`max limit=50`).",
+)
 async def get_patient_appointments(
     request: Request,
     patient_id: int = Path(..., ge=1),
@@ -236,7 +294,12 @@ async def get_patient_appointments(
     )
 
 
-@app.get("/api/v1/emergencies", tags=["Emergencies"], summary="List emergency logs (excluding IP addresses)")
+@app.get(
+    "/api/v1/emergencies",
+    tags=["Emergencies"],
+    summary="List emergency logs (excluding IP addresses)",
+    description="Required permission: `emergencies:read`. Filterable by `status`, `hospital_id`, and `from`/`to` dates (`YYYY-MM-DD`).",
+)
 async def get_emergencies(
     request: Request,
     status: Literal["pending", "in_progress", "resolved", "fraud"] | None = Query(default=None),
@@ -264,7 +327,12 @@ async def get_emergencies(
     )
 
 
-@app.get("/api/v1/hospitals", tags=["Directory"], summary="List public hospitals and departments")
+@app.get(
+    "/api/v1/hospitals",
+    tags=["Directory"],
+    summary="List public hospitals and departments",
+    description="Required permission: `hospitals:read`. Paginated (`max limit=50`).",
+)
 async def get_hospitals(
     request: Request,
     page: int = Query(default=1, ge=1),
@@ -281,7 +349,12 @@ async def get_hospitals(
     )
 
 
-@app.get("/api/v1/doctors", tags=["Directory"], summary="List public hospital doctors and departments")
+@app.get(
+    "/api/v1/doctors",
+    tags=["Directory"],
+    summary="List public hospital doctors and departments",
+    description="Required permission: `doctors:read`. Excludes personal email, phone, and national ID.",
+)
 async def get_doctors(
     request: Request,
     hospital_id: int | None = Query(default=None, ge=1),
@@ -305,7 +378,12 @@ async def get_doctors(
     )
 
 
-@app.get("/api/v1/stats/overview", tags=["Statistics"], summary="Get anonymized public health statistics")
+@app.get(
+    "/api/v1/stats/overview",
+    tags=["Statistics"],
+    summary="Get anonymized public health statistics",
+    description="Required permission: `stats:read`. Returns aggregated counts for cases, emergencies, appointments, and top ICD-10 codes.",
+)
 async def get_stats_overview(
     request: Request,
     from_date: date | None = Query(default=None, alias="from"),

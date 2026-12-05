@@ -117,7 +117,7 @@ try {
         }
 
         $expiresDays = isset($input['expires_days']) && $input['expires_days'] !== '' ? (int) $input['expires_days'] : 365;
-        $expiresAt = $expiresDays > 0 ? gmdate('Y-m-d H:i:s', time() + ($expiresDays * 86400)) : null;
+        $expiresDays = max(0, min(3650, $expiresDays));
 
         $rateLimit = null;
         if (isset($input['rate_limit_per_minute']) && $input['rate_limit_per_minute'] !== '' && $input['rate_limit_per_minute'] !== null) {
@@ -135,7 +135,9 @@ try {
             'INSERT INTO `api_auth_token` (
                 token, permissions, requester_id, created_by_admin_id, expires_at, is_active, rate_limit_per_minute
              ) VALUES (
-                :token, :permissions, :requester_id, :admin_id, :expires_at, 1, :rate_limit
+                :token, :permissions, :requester_id, :admin_id,
+                IF(:expires_days > 0, DATE_ADD(NOW(), INTERVAL :expires_days_interval DAY), NULL),
+                1, :rate_limit
              )'
         );
         $stmt->execute([
@@ -143,7 +145,8 @@ try {
             ':permissions' => implode(',', $validPerms),
             ':requester_id' => $requesterId,
             ':admin_id' => $adminId,
-            ':expires_at' => $expiresAt,
+            ':expires_days' => $expiresDays,
+            ':expires_days_interval' => $expiresDays,
             ':rate_limit' => $rateLimit,
         ]);
 
@@ -169,6 +172,21 @@ try {
             ':id' => $apiAuthId,
         ]);
         chnJsonSuccess(['api_auth_id' => $apiAuthId], 'Token revoked.', 200);
+    }
+
+    if ($action === 'clear_all') {
+        $pdo->beginTransaction();
+        $pdo->exec('DELETE FROM `api_call_log`');
+        $pdo->exec('DELETE FROM `api_auth_token`');
+        $pdo->exec('DELETE FROM `requester`');
+        $pdo->commit();
+
+        // Reset auto-increment counters outside the transaction (DDL causes implicit commit).
+        $pdo->exec('ALTER TABLE `api_call_log` AUTO_INCREMENT = 1');
+        $pdo->exec('ALTER TABLE `api_auth_token` AUTO_INCREMENT = 1');
+        $pdo->exec('ALTER TABLE `requester` AUTO_INCREMENT = 1');
+
+        chnJsonSuccess([], 'All API requesters, tokens, and logs cleared.', 200);
     }
 
     chnJsonError('INVALID_ACTION', 'Unsupported action.', 400);
