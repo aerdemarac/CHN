@@ -177,16 +177,16 @@ CHN Admin paneline eklenecek yeni yönetim ekranı:
 
 ```text
 CHN/
-├── api-gateway/                    # Raspberry Pi Zero W (Python FastAPI)
-│   ├── main.py                     # FastAPI app, route'lar, /docs
-│   ├── config.py                   # .env ayarları (CHN_BASE_URL, HMAC secret vb.)
-│   ├── signing.py                  # HMAC-SHA256 imza ve header üretimi
-│   ├── rate_limit.py               # Hafif in-memory sliding window limiter
-│   ├── schemas.py                  # Pydantic request/response modelleri
-│   ├── requirements.txt
-│   ├── .env.example
-│   └── tests/                      # pytest + TestClient testleri
 ├── restful-api/
+│   ├── api-gateway/                # Raspberry Pi Zero W (Python FastAPI)
+│   │   ├── main.py                 # FastAPI app, route'lar, /docs
+│   │   ├── config.py               # .env ayarları (CHN_BASE_URL, HMAC secret vb.)
+│   │   ├── signing.py              # HMAC-SHA256 imza ve header üretimi
+│   │   ├── rate_limit.py           # Hafif in-memory sliding window limiter
+│   │   ├── schemas.py              # Pydantic request/response modelleri
+│   │   ├── requirements.txt
+│   │   ├── .env.example
+│   │   └── tests/                  # pytest + TestClient testleri
 │   └── v1/
 │       ├── .htaccess
 │       ├── index.php
