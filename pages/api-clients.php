@@ -273,10 +273,16 @@ require $chnProjectRoot . '/include/top-bar.php';
                             <tr>
                                 <td>#<?= (int) $tok['api_auth_id'] ?></td>
                                 <td><?= apiClientsEscape((string) ($tok['requester_name'] ?? '—')) ?></td>
-                                <td><code><?= apiClientsEscape((string) $tok['permissions']) ?></code></td>
-                                <td><?= (int) ($tok['rate_limit_per_minute'] ?: 60) ?>/min</td>
-                                <td><?= apiClientsEscape((string) ($tok['expires_at'] ?? 'Never')) ?></td>
-                                <td><?= apiClientsEscape((string) ($tok['last_used_at'] ?? '—')) ?></td>
+                                <td>
+                                    <div class="api-clients__perm-tags">
+                                        <?php foreach (array_filter(explode(',', (string) $tok['permissions'])) as $permTag): ?>
+                                            <code class="api-clients__perm-tag"><?= apiClientsEscape($permTag) ?></code>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </td>
+                                <td class="api-clients__nowrap"><?= (int) ($tok['rate_limit_per_minute'] ?: 60) ?>/min</td>
+                                <td class="api-clients__nowrap"><?= apiClientsEscape((string) ($tok['expires_at'] ?? 'Never')) ?></td>
+                                <td class="api-clients__nowrap"><?= apiClientsEscape((string) ($tok['last_used_at'] ?? '—')) ?></td>
                                 <td>
                                     <span class="badge <?= $isActive ? 'badge--green' : 'badge--orange' ?>">
                                         <?= apiClientsEscape($statusLabel) ?>
