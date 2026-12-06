@@ -554,6 +554,10 @@ a.btn {
         background-position: 25% top;
     }
 
+    .auth:has(.chn-chat-widget-root) {
+        padding-block-end: 96px;
+    }
+
     .auth__corner {
         position: static;
         align-items: center;

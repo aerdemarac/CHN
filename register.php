@@ -13,6 +13,8 @@ $pinnedCountries = ['XN', 'TR'];
     <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/auth.css?v=<?= filemtime(__DIR__ . '/css/auth.css') ?>">
     <script src="js/auth.js?v=<?= filemtime(__DIR__ . '/js/auth.js') ?>" defer></script>
+    <link rel="stylesheet" href="css/chatwidget.css?v=<?= filemtime(__DIR__ . '/css/chatwidget.css') ?>">
+    <script src="js/chatwidget.js?v=<?= filemtime(__DIR__ . '/js/chatwidget.js') ?>" defer></script>
 </head>
 <body class="auth">
 
