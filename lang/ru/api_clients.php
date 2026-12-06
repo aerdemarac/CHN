@@ -60,5 +60,7 @@ return [
     'api_clients.col_client_ip' => 'IP клиента',
     'api_clients.requester_saved' => 'Клиент сохранён.',
     'api_clients.token_revoked' => 'Токен отозван.',
+    'api_clients.clear_all' => 'Очистить всё (Тест)',
+    'api_clients.clear_all_confirm' => 'Удалить ВСЕХ API-клиентов, токены и журнал вызовов? Это действие необратимо.',
     'api_clients.request_failed' => 'Не удалось выполнить запрос.',
 ];

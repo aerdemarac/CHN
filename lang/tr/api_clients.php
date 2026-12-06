@@ -60,5 +60,7 @@ return [
     'api_clients.col_client_ip' => 'İstemci IP',
     'api_clients.requester_saved' => 'Kurum kaydedildi.',
     'api_clients.token_revoked' => 'Token iptal edildi.',
+    'api_clients.clear_all' => 'Tümünü Temizle (Test)',
+    'api_clients.clear_all_confirm' => 'TÜM API kurumları, tokenlar ve çağrı kayıtları silinsin mi? Bu işlem geri alınamaz.',
     'api_clients.request_failed' => 'İstek başarısız oldu. Lütfen tekrar deneyin.',
 ];

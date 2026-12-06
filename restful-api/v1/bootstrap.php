@@ -194,7 +194,9 @@ function chnApiAuthenticate(
     $tokenHash = hash('sha256', $rawToken);
 
     $stmt = $pdo->prepare(
-        'SELECT t.api_auth_id, t.permissions, t.requester_id, t.valid_from, t.expires_at,
+        'SELECT t.api_auth_id, t.permissions, t.requester_id,
+                (t.valid_from <= NOW()) AS is_valid_from,
+                (t.expires_at IS NULL OR t.expires_at > NOW()) AS is_not_expired,
                 t.revoked_at, t.is_active, t.rate_limit_per_minute,
                 r.requester_name, r.organization_name, r.allowed_ip, r.is_active AS requester_active
            FROM `api_auth_token` t
@@ -219,15 +221,12 @@ function chnApiAuthenticate(
     }
 
     $apiAuthId = (int) $authRow['api_auth_id'];
-    $now = time();
-    $validFromTs = strtotime((string) $authRow['valid_from']);
-    $expiresAtTs = $authRow['expires_at'] !== null ? strtotime((string) $authRow['expires_at']) : null;
 
     if ((int) $authRow['is_active'] !== 1
         || (int) $authRow['requester_active'] !== 1
         || $authRow['revoked_at'] !== null
-        || ($validFromTs !== false && $validFromTs > $now)
-        || ($expiresAtTs !== null && $expiresAtTs <= $now)
+        || (int) $authRow['is_valid_from'] !== 1
+        || (int) $authRow['is_not_expired'] !== 1
     ) {
         chnApiJsonError(
             'INVALID_TOKEN',

@@ -60,5 +60,7 @@ return [
     'api_clients.col_client_ip' => 'Client IP',
     'api_clients.requester_saved' => 'Requester saved.',
     'api_clients.token_revoked' => 'Token revoked.',
+    'api_clients.clear_all' => 'Clear All (Test)',
+    'api_clients.clear_all_confirm' => 'Delete ALL API requesters, tokens, and call logs? This cannot be undone.',
     'api_clients.request_failed' => 'Request failed. Please try again.',
 ];

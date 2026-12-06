@@ -85,6 +85,11 @@ require $chnProjectRoot . '/include/top-bar.php';
                 <h1 class="page-header__title"><?= te('api_clients.title') ?></h1>
                 <p class="page-header__subtitle"><?= te('api_clients.subtitle') ?></p>
             </div>
+            <div class="page-header__actions">
+                <button type="button" class="btn btn--danger btn--sm" id="api-clients-clear-btn">
+                    <?= te('api_clients.clear_all') ?>
+                </button>
+            </div>
         </header>
 
         <p class="alert alert--info api-clients__notice" id="api-clients-notice" role="status" tabindex="-1" hidden
@@ -94,6 +99,7 @@ require $chnProjectRoot . '/include/top-bar.php';
                'save_requester' => 'api_clients.save_requester',
                'update_requester' => 'api_clients.update_requester',
                'revoke_confirm' => 'api_clients.revoke_confirm',
+               'clear_all_confirm' => 'api_clients.clear_all_confirm',
                'requester_saved' => 'api_clients.requester_saved',
                'token_revoked' => 'api_clients.token_revoked',
                'request_failed' => 'api_clients.request_failed',
@@ -267,10 +273,16 @@ require $chnProjectRoot . '/include/top-bar.php';
                             <tr>
                                 <td>#<?= (int) $tok['api_auth_id'] ?></td>
                                 <td><?= apiClientsEscape((string) ($tok['requester_name'] ?? '—')) ?></td>
-                                <td><code><?= apiClientsEscape((string) $tok['permissions']) ?></code></td>
-                                <td><?= (int) ($tok['rate_limit_per_minute'] ?: 60) ?>/min</td>
-                                <td><?= apiClientsEscape((string) ($tok['expires_at'] ?? 'Never')) ?></td>
-                                <td><?= apiClientsEscape((string) ($tok['last_used_at'] ?? '—')) ?></td>
+                                <td>
+                                    <div class="api-clients__perm-tags">
+                                        <?php foreach (array_filter(explode(',', (string) $tok['permissions'])) as $permTag): ?>
+                                            <code class="api-clients__perm-tag"><?= apiClientsEscape($permTag) ?></code>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </td>
+                                <td class="api-clients__nowrap"><?= (int) ($tok['rate_limit_per_minute'] ?: 60) ?>/min</td>
+                                <td class="api-clients__nowrap"><?= apiClientsEscape((string) ($tok['expires_at'] ?? 'Never')) ?></td>
+                                <td class="api-clients__nowrap"><?= apiClientsEscape((string) ($tok['last_used_at'] ?? '—')) ?></td>
                                 <td>
                                     <span class="badge <?= $isActive ? 'badge--green' : 'badge--orange' ?>">
                                         <?= apiClientsEscape($statusLabel) ?>

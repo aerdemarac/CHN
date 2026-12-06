@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRNC Population & Civil Registry | Citizen Identity Portal</title>
+    <link rel="stylesheet" href="demo.css">
+    <script src="demo.js" defer></script>
+</head>
+<body>
+<div class="gov-shell">
+    <header class="gov-topbar">
+        <div class="gov-brand">
+            <div class="gov-seal">REG</div>
+            <div>
+                <div class="gov-brand__eyebrow">Republic of Northern Cyprus · Civil Registry</div>
+                <h1>Citizen Identity &amp; Address Registry</h1>
+            </div>
+        </div>
+        <div class="gov-topbar__right">
+            <span class="gov-badge gov-badge--ok" id="gw-status">Connected</span>
+            <button type="button" class="gov-icon-btn" id="open-settings-btn">⚙ Connection</button>
+            <a class="gov-icon-btn" href="health-ministry.html">Switch Agency</a>
+        </div>
+    </header>
+
+    <aside class="gov-sidebar">
+        <div>
+            <div class="gov-sidebar__group">Registry Services</div>
+            <nav class="gov-side-nav">
+                <button type="button" class="gov-side-link is-active" data-section-target="sec-citizen">Citizen Lookup &amp; Sync</button>
+                <button type="button" class="gov-side-link" data-section-target="sec-medical-check">Medical Records Request</button>
+            </nav>
+        </div>
+        <div class="gov-sidebar__footer">
+            KKTC Nüfus Kayıt Dairesi<br>Demographic Scope Only
+        </div>
+    </aside>
+
+    <main class="gov-main">
+        <section class="gov-section" id="sec-citizen">
+            <div class="gov-page-head">
+                <div>
+                    <h2>Citizen Identity Lookup &amp; Sync</h2>
+                    <p>Search registered citizens and synchronize official address changes with national healthcare.</p>
+                </div>
+            </div>
+
+            <div class="gov-card" style="margin-top:16px;">
+                <div class="gov-row">
+                    <div class="gov-field" style="min-width:220px;flex:1;">
+                        <label for="lookup-nid">National ID / Passport Number</label>
+                        <input class="gov-input" id="lookup-nid" type="text" placeholder="e.g. 12345678901">
+                    </div>
+                    <div class="gov-field" style="min-width:240px;flex:1;">
+                        <label for="lookup-email">Or Email Address</label>
+                        <input class="gov-input" id="lookup-email" type="email" placeholder="citizen@example.com">
+                    </div>
+                    <button class="gov-btn gov-btn--teal" id="lookup-btn" type="button">Search Citizen</button>
+                </div>
+                <div id="lookup-feedback"></div>
+            </div>
+
+            <div class="gov-grid--2" style="margin-top:18px;">
+                <div class="gov-card">
+                    <div class="gov-card__header">
+                        <h3 class="gov-card__title">Official Identity Card</h3>
+                        <span class="gov-badge gov-badge--info" id="citizen-badge">Waiting for lookup</span>
+                    </div>
+                    <div class="gov-citizen-card">
+                        <div class="gov-citizen-card__head">
+                            <h4 class="gov-citizen-card__name" id="card-fullname">—</h4>
+                            <span class="gov-badge gov-badge--ok" id="card-pid">ID: —</span>
+                        </div>
+                        <div class="gov-citizen-card__meta">
+                            <div><span class="gov-citizen-card__label">National ID</span><span id="card-nid">—</span></div>
+                            <div><span class="gov-citizen-card__label">Nationality</span><span id="card-nat">—</span></div>
+                            <div><span class="gov-citizen-card__label">Birth Date</span><span id="card-dob">—</span></div>
+                            <div><span class="gov-citizen-card__label">Phone</span><span id="card-phone">—</span></div>
+                            <div style="grid-column:1 / -1;"><span class="gov-citizen-card__label">Registered Address</span><span id="card-addr">—</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gov-card">
+                    <div class="gov-card__header">
+                        <h3 class="gov-card__title">Update Civil &amp; Address Record</h3>
+                    </div>
+                    <div class="gov-grid--2" style="gap:12px;">
+                        <div class="gov-field">
+                            <label for="pat-id">Citizen Health ID</label>
+                            <input class="gov-input" id="pat-id" type="number" min="1" readonly>
+                        </div>
+                        <div class="gov-field">
+                            <label for="pat-phone">Phone</label>
+                            <input class="gov-input" id="pat-phone" type="text" maxlength="16">
+                        </div>
+                        <div class="gov-field">
+                            <label for="pat-name">First Name</label>
+                            <input class="gov-input" id="pat-name" type="text" maxlength="255">
+                        </div>
+                        <div class="gov-field">
+                            <label for="pat-surname">Last Name</label>
+                            <input class="gov-input" id="pat-surname" type="text" maxlength="255">
+                        </div>
+                    </div>
+                    <div class="gov-field" style="margin-top:12px;">
+                        <label for="pat-address">Official Full Address</label>
+                        <textarea class="gov-textarea" id="pat-address" rows="3" maxlength="255"></textarea>
+                    </div>
+                    <div class="gov-row" style="margin-top:14px;">
+                        <button class="gov-btn gov-btn--primary" id="sync-btn" type="button">Save &amp; Sync Record</button>
+                    </div>
+                    <div id="sync-feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="gov-section" id="sec-medical-check" hidden>
+            <div class="gov-page-head">
+                <div>
+                    <h2>Medical History Inquiry</h2>
+                    <p>Request confidential clinical case history for a citizen.</p>
+                </div>
+            </div>
+            <div class="gov-card" style="margin-top:16px;">
+                <p class="gov-muted" style="margin-bottom:14px;">
+                    Civil Registry terminals are restricted to demographic identity fields under KVKK data-minimization policy.
+                </p>
+                <div class="gov-row">
+                    <div class="gov-field" style="width:200px;">
+                        <label for="med-pid">Citizen Health ID</label>
+                        <input class="gov-input" id="med-pid" type="number" min="1" value="1">
+                    </div>
+                    <button class="gov-btn gov-btn--danger" id="test-403-btn" type="button">Request Medical Cases</button>
+                </div>
+                <div id="med-feedback"></div>
+                <pre class="gov-json" id="med-json" hidden></pre>
+            </div>
+        </section>
+    </main>
+</div>
+
+<dialog class="gov-dialog" id="settings-dialog">
+    <h3>Civil Registry API Connection</h3>
+    <p class="gov-muted" style="margin-bottom:14px;">Configure your agency gateway URL and Bearer token (saved in browser).</p>
+    <div class="gov-field" style="margin-bottom:12px;">
+        <label for="gw-url">Gateway URL</label>
+        <input class="gov-input" id="gw-url" type="url">
+    </div>
+    <div class="gov-field" style="margin-bottom:16px;">
+        <label for="gw-token">Civil Registry Bearer Token</label>
+        <input class="gov-input" id="gw-token" type="password" placeholder="chn_live_...">
+    </div>
+    <div class="gov-row" style="justify-content:flex-end;">
+        <button type="button" class="gov-btn gov-btn--outline" id="close-settings-btn">Cancel</button>
+        <button type="button" class="gov-btn gov-btn--primary" id="save-settings-btn">Save &amp; Connect</button>
+    </div>
+</dialog>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const esc = window.ChnDemo.esc;
+    const portal = window.ChnDemo.initPortal('reg');
+
+    const showMsg = (elId, ok, title, text) => {
+        const el = document.getElementById(elId);
+        if (el) el.innerHTML = `<div class="gov-alert ${ok ? 'gov-alert--ok' : 'gov-alert--error'}"><strong>${esc(title)}:</strong> ${esc(text)}</div>`;
+    };
+
+    const fillCitizen = (p) => {
+        document.getElementById('pat-id').value = p.patient_id || '';
+        document.getElementById('med-pid').value = p.patient_id || '1';
+        document.getElementById('pat-name').value = p.name || '';
+        document.getElementById('pat-surname').value = p.surname || '';
+        document.getElementById('pat-phone').value = p.phone || '';
+        document.getElementById('pat-address').value = p.full_address || '';
+
+        document.getElementById('citizen-badge').textContent = 'Verified';
+        document.getElementById('citizen-badge').className = 'gov-badge gov-badge--ok';
+        document.getElementById('card-fullname').textContent = `${p.name || ''} ${p.surname || ''}`.trim() || '—';
+        document.getElementById('card-pid').textContent = `ID #${p.patient_id || '—'}`;
+        document.getElementById('card-nid').textContent = p.national_id || '—';
+        document.getElementById('card-nat').textContent = p.nationality || '—';
+        document.getElementById('card-dob').textContent = p.birth_date || '—';
+        document.getElementById('card-phone').textContent = p.phone || '—';
+        document.getElementById('card-addr').textContent = p.full_address || '—';
+    };
+
+    document.getElementById('lookup-btn').addEventListener('click', async () => {
+        const nid = document.getElementById('lookup-nid').value.trim();
+        const email = document.getElementById('lookup-email').value.trim();
+        const body = {};
+        if (nid) body.national_id = nid;
+        else if (email) body.email = email;
+
+        const { status, data } = await portal.callApi('POST', '/api/v1/patients/lookup', body);
+        if (status !== 200 || !data.ok) {
+            showMsg('lookup-feedback', false, data.error || `HTTP ${status}`, data.message || 'Lookup failed');
+            return;
+        }
+        fillCitizen(data.data);
+        showMsg('lookup-feedback', true, 'Citizen Located', `${data.data.name} ${data.data.surname} loaded from CHN.`);
+    });
+
+    document.getElementById('sync-btn').addEventListener('click', async () => {
+        const pid = document.getElementById('pat-id').value.trim();
+        if (!pid) {
+            showMsg('sync-feedback', false, 'NO_CITIZEN', 'Search for a citizen first.');
+            return;
+        }
+        const payload = {
+            name: document.getElementById('pat-name').value.trim(),
+            surname: document.getElementById('pat-surname').value.trim(),
+            phone: document.getElementById('pat-phone').value.trim(),
+            full_address: document.getElementById('pat-address').value.trim(),
+        };
+        const { status, data } = await portal.callApi('PATCH', `/api/v1/patients/${encodeURIComponent(pid)}`, payload);
+        if (status !== 200 || !data.ok) {
+            showMsg('sync-feedback', false, data.error || `HTTP ${status}`, data.message || 'Update failed');
+            return;
+        }
+        fillCitizen(data.data);
+        showMsg('sync-feedback', true, 'Synchronized', 'Official address and demographic record updated in CHN.');
+    });
+
+    document.getElementById('test-403-btn').addEventListener('click', async () => {
+        const pid = document.getElementById('med-pid').value.trim() || '1';
+        const { status, data } = await portal.callApi('GET', `/api/v1/patients/${encodeURIComponent(pid)}/cases`);
+        const jsonEl = document.getElementById('med-json');
+        if (jsonEl) {
+            jsonEl.textContent = JSON.stringify(data, null, 2);
+            jsonEl.hidden = false;
+        }
+        if (status === 403) {
+            showMsg('med-feedback', false, 'Access Denied (HTTP 403)', data.message || 'Insufficient permission.');
+            return;
+        }
+        if (status === 200) {
+            showMsg('med-feedback', true, 'Records Returned', 'This token currently has cases:read permission.');
+            return;
+        }
+        showMsg('med-feedback', false, data.error || `HTTP ${status}`, data.message || 'Request failed');
+    });
+});
+</script>
+</body>
+</html>
