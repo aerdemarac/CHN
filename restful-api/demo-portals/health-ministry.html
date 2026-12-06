@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRNC Ministry of Health | National Health Surveillance</title>
+    <link rel="stylesheet" href="demo.css">
+    <script src="demo.js" defer></script>
+</head>
+<body>
+<div class="gov-shell">
+    <header class="gov-topbar">
+        <div class="gov-brand">
+            <div class="gov-seal">MOH</div>
+            <div>
+                <div class="gov-brand__eyebrow">Republic of Northern Cyprus · Ministry of Health</div>
+                <h1>National Health Surveillance System</h1>
+            </div>
+        </div>
+        <div class="gov-topbar__right">
+            <span class="gov-badge gov-badge--ok" id="gw-status">Connected</span>
+            <button type="button" class="gov-icon-btn" id="open-settings-btn">⚙ Connection</button>
+            <a class="gov-icon-btn" href="population-registry.html">Switch Agency</a>
+        </div>
+    </header>
+
+    <aside class="gov-sidebar">
+        <div>
+            <div class="gov-sidebar__group">Ministry Modules</div>
+            <nav class="gov-side-nav">
+                <button type="button" class="gov-side-link is-active" data-section-target="sec-overview">National Overview</button>
+                <button type="button" class="gov-side-link" data-section-target="sec-emergencies">112 Emergency Dispatch</button>
+                <button type="button" class="gov-side-link" data-section-target="sec-hospitals">Public Hospitals</button>
+                <button type="button" class="gov-side-link" data-section-target="sec-doctors">Doctor Directory</button>
+            </nav>
+        </div>
+        <div class="gov-sidebar__footer">
+            KKTC Sağlık Bakanlığı<br>Aggregated &amp; KVKK-Compliant
+        </div>
+    </aside>
+
+    <main class="gov-main">
+        <section class="gov-section" id="sec-overview">
+            <div class="gov-page-head">
+                <div>
+                    <h2>National Health Overview</h2>
+                    <p>Aggregated hospital caseload, triage urgency, and diagnosis trends.</p>
+                </div>
+                <button class="gov-btn gov-btn--teal" id="load-stats-btn" type="button">Refresh Data</button>
+            </div>
+
+            <div class="gov-card" style="margin-top:16px;">
+                <div class="gov-row">
+                    <div class="gov-field">
+                        <label for="stat-from">From Date</label>
+                        <input class="gov-input" id="stat-from" type="date">
+                    </div>
+                    <div class="gov-field">
+                        <label for="stat-to">To Date</label>
+                        <input class="gov-input" id="stat-to" type="date">
+                    </div>
+                    <div class="gov-field">
+                        <label for="stat-hosp">Hospital ID</label>
+                        <input class="gov-input" id="stat-hosp" type="number" min="1" placeholder="All hospitals">
+                    </div>
+                    <button class="gov-btn gov-btn--primary" id="apply-stats-btn" type="button">Apply Filter</button>
+                </div>
+                <div id="stats-feedback"></div>
+            </div>
+
+            <div class="gov-grid" id="stats-kpis" style="margin-top:16px;"></div>
+            <div class="gov-triage-bar" id="triage-bar" hidden></div>
+
+            <div class="gov-card" style="margin-top:16px;">
+                <div class="gov-card__header">
+                    <h3 class="gov-card__title">Most Reported ICD-10 Diagnoses</h3>
+                    <span class="gov-badge gov-badge--ok">Anonymized</span>
+                </div>
+                <div class="gov-table-wrap">
+                    <table class="gov-table">
+                        <thead><tr><th>ICD-10 Code</th><th>Reported Cases</th></tr></thead>
+                        <tbody id="icd-tbody"><tr><td colspan="2">Loading data...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="gov-section" id="sec-emergencies" hidden>
+            <div class="gov-page-head">
+                <div>
+                    <h2>112 Emergency Dispatch Feed</h2>
+                    <p>Real-time emergency incident tracking across public hospitals.</p>
+                </div>
+                <div class="gov-row">
+                    <select class="gov-select" id="emg-status" style="width:170px;">
+                        <option value="">All statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="fraud">Fraud</option>
+                    </select>
+                    <button class="gov-btn gov-btn--primary" id="load-emg-btn" type="button">Refresh</button>
+                </div>
+            </div>
+            <div id="emg-feedback"></div>
+            <div class="gov-card" style="margin-top:16px;">
+                <div class="gov-table-wrap">
+                    <table class="gov-table">
+                        <thead><tr><th>ID</th><th>Emergency Type</th><th>Status</th><th>Hospital</th><th>Location / Address</th><th>Reported At</th></tr></thead>
+                        <tbody id="emg-tbody"><tr><td colspan="6">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="gov-section" id="sec-hospitals" hidden>
+            <div class="gov-page-head">
+                <div>
+                    <h2>Public Hospitals Network</h2>
+                    <p>Active state hospitals and registered medical departments.</p>
+                </div>
+                <button class="gov-btn gov-btn--primary" id="load-hosp-btn" type="button">Refresh</button>
+            </div>
+            <div id="hosp-feedback"></div>
+            <div class="gov-card" style="margin-top:16px;">
+                <div class="gov-table-wrap">
+                    <table class="gov-table">
+                        <thead><tr><th>ID</th><th>Hospital Name</th><th>City</th><th>Phone</th><th>Departments</th></tr></thead>
+                        <tbody id="hosp-tbody"><tr><td colspan="5">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="gov-section" id="sec-doctors" hidden>
+            <div class="gov-page-head">
+                <div>
+                    <h2>Public Medical Staff Directory</h2>
+                    <p>Physicians assigned across public hospital departments.</p>
+                </div>
+                <button class="gov-btn gov-btn--primary" id="load-doc-btn" type="button">Refresh</button>
+            </div>
+            <div id="doc-feedback"></div>
+            <div class="gov-card" style="margin-top:16px;">
+                <div class="gov-table-wrap">
+                    <table class="gov-table">
+                        <thead><tr><th>Physician</th><th>Department</th><th>Hospital</th></tr></thead>
+                        <tbody id="doc-tbody"><tr><td colspan="3">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<dialog class="gov-dialog" id="settings-dialog">
+    <h3>Ministry API Connection</h3>
+    <p class="gov-muted" style="margin-bottom:14px;">Configure your agency gateway URL and Bearer token (saved in browser).</p>
+    <div class="gov-field" style="margin-bottom:12px;">
+        <label for="gw-url">Gateway URL</label>
+        <input class="gov-input" id="gw-url" type="url">
+    </div>
+    <div class="gov-field" style="margin-bottom:16px;">
+        <label for="gw-token">Ministry Bearer Token</label>
+        <input class="gov-input" id="gw-token" type="password" placeholder="chn_live_...">
+    </div>
+    <div class="gov-row" style="justify-content:flex-end;">
+        <button type="button" class="gov-btn gov-btn--outline" id="close-settings-btn">Cancel</button>
+        <button type="button" class="gov-btn gov-btn--primary" id="save-settings-btn">Save &amp; Connect</button>
+    </div>
+</dialog>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const esc = window.ChnDemo.esc;
+    let portal = null;
+
+    const showErr = (elId, data) => {
+        const el = document.getElementById(elId);
+        if (el) el.innerHTML = `<div class="gov-alert gov-alert--error"><strong>${esc(data.error || 'ERROR')}:</strong> ${esc(data.message || 'Request failed')}</div>`;
+    };
+    const clearErr = (elId) => {
+        const el = document.getElementById(elId);
+        if (el) el.innerHTML = '';
+    };
+
+    const loadStats = async () => {
+        clearErr('stats-feedback');
+        const q = new URLSearchParams();
+        const from = document.getElementById('stat-from').value;
+        const to = document.getElementById('stat-to').value;
+        const hosp = document.getElementById('stat-hosp').value;
+        if (from) q.set('from', from);
+        if (to) q.set('to', to);
+        if (hosp) q.set('hospital_id', hosp);
+        const ep = '/api/v1/stats/overview' + (q.toString() ? `?${q.toString()}` : '');
+
+        const { status, data } = await portal.callApi('GET', ep);
+        if (status !== 200 || !data.ok) {
+            portal.setStatus(false, `HTTP ${status}`);
+            showErr('stats-feedback', data);
+            return;
+        }
+        portal.setStatus(true, 'Connected');
+
+        const d = data.data || {};
+        const cases = d.cases || [];
+        const sumCases = (pred) => cases.filter(pred).reduce((acc, r) => acc + Number(r.count || 0), 0);
+        const totalCases = sumCases(() => true);
+        const orange = sumCases((r) => r.tier_color === 'orange');
+        const yellow = sumCases((r) => r.tier_color === 'yellow');
+        const green = sumCases((r) => r.tier_color === 'green');
+        const totalEmg = (d.emergencies || []).reduce((acc, r) => acc + Number(r.count || 0), 0);
+        const totalApp = (d.appointments || []).reduce((acc, r) => acc + Number(r.count || 0), 0);
+
+        document.getElementById('stats-kpis').innerHTML = `
+            <div class="gov-kpi"><div class="gov-kpi__label">Total Cases</div><div class="gov-kpi__val">${totalCases}</div></div>
+            <div class="gov-kpi gov-kpi--orange"><div class="gov-kpi__label">Orange Triage</div><div class="gov-kpi__val" style="color:#b91c1c">${orange}</div></div>
+            <div class="gov-kpi gov-kpi--yellow"><div class="gov-kpi__label">Yellow Triage</div><div class="gov-kpi__val" style="color:#b45309">${yellow}</div></div>
+            <div class="gov-kpi gov-kpi--green"><div class="gov-kpi__label">Green Triage</div><div class="gov-kpi__val" style="color:#15803d">${green}</div></div>
+            <div class="gov-kpi gov-kpi--teal"><div class="gov-kpi__label">112 Emergencies</div><div class="gov-kpi__val">${totalEmg}</div></div>
+            <div class="gov-kpi"><div class="gov-kpi__label">Appointments</div><div class="gov-kpi__val">${totalApp}</div></div>
+        `;
+
+        const bar = document.getElementById('triage-bar');
+        if (totalCases > 0) {
+            bar.hidden = false;
+            bar.innerHTML = `
+                <div class="gov-triage-bar__seg" style="width:${(orange / totalCases) * 100}%;background:#dc2626"></div>
+                <div class="gov-triage-bar__seg" style="width:${(yellow / totalCases) * 100}%;background:#d97706"></div>
+                <div class="gov-triage-bar__seg" style="width:${(green / totalCases) * 100}%;background:#16a34a"></div>
+            `;
+        } else {
+            bar.hidden = true;
+        }
+
+        const icds = d.top_icd_codes || [];
+        document.getElementById('icd-tbody').innerHTML = icds.length
+            ? icds.map((r) => `<tr><td><code>${esc(r.icd_code)}</code></td><td><strong>${esc(r.count)}</strong></td></tr>`).join('')
+            : '<tr><td colspan="2">No ICD-10 diagnoses recorded.</td></tr>';
+    };
+
+    const loadEmergencies = async () => {
+        clearErr('emg-feedback');
+        const st = document.getElementById('emg-status').value;
+        const ep = '/api/v1/emergencies' + (st ? `?status=${encodeURIComponent(st)}` : '');
+        const { status, data } = await portal.callApi('GET', ep);
+        if (status !== 200 || !data.ok) {
+            showErr('emg-feedback', data);
+            return;
+        }
+        const rows = data.data || [];
+        document.getElementById('emg-tbody').innerHTML = rows.length
+            ? rows.map((r) => `<tr>
+                <td>#${esc(r.emergency_id)}</td>
+                <td>${esc(r.emergency_type || '—')}</td>
+                <td><span class="gov-badge gov-badge--warn">${esc(r.status)}</span></td>
+                <td>${esc(r.hospital_name || 'Unassigned')}</td>
+                <td>${esc(r.manual_address || r.gps_location || '—')}</td>
+                <td>${esc(r.created_at)}</td>
+            </tr>`).join('')
+            : '<tr><td colspan="6">No emergency records found.</td></tr>';
+    };
+
+    const loadHospitals = async () => {
+        clearErr('hosp-feedback');
+        const { status, data } = await portal.callApi('GET', '/api/v1/hospitals');
+        if (status !== 200 || !data.ok) {
+            showErr('hosp-feedback', data);
+            return;
+        }
+        const rows = data.data || [];
+        document.getElementById('hosp-tbody').innerHTML = rows.length
+            ? rows.map((h) => `<tr>
+                <td>#${esc(h.hospital_id)}</td>
+                <td><strong>${esc(h.hospital_name)}</strong></td>
+                <td>${esc(h.city || '—')}</td>
+                <td>${esc(h.phone || '—')}</td>
+                <td>${esc((h.departments || []).length)} departments</td>
+            </tr>`).join('')
+            : '<tr><td colspan="5">No hospitals found.</td></tr>';
+    };
+
+    const loadDoctors = async () => {
+        clearErr('doc-feedback');
+        const { status, data } = await portal.callApi('GET', '/api/v1/doctors');
+        if (status !== 200 || !data.ok) {
+            showErr('doc-feedback', data);
+            return;
+        }
+        const rows = data.data || [];
+        document.getElementById('doc-tbody').innerHTML = rows.length
+            ? rows.map((d) => `<tr>
+                <td><strong>Dr. ${esc(d.name)} ${esc(d.surname)}</strong></td>
+                <td>${esc(d.department_name)}</td>
+                <td>${esc(d.hospital_name)}</td>
+            </tr>`).join('')
+            : '<tr><td colspan="3">No doctors found.</td></tr>';
+    };
+
+    const loadAll = async () => {
+        await Promise.all([loadStats(), loadEmergencies(), loadHospitals(), loadDoctors()]);
+    };
+
+    portal = window.ChnDemo.initPortal('moh', loadAll);
+    document.getElementById('load-stats-btn').addEventListener('click', loadStats);
+    document.getElementById('apply-stats-btn').addEventListener('click', loadStats);
+    document.getElementById('load-emg-btn').addEventListener('click', loadEmergencies);
+    document.getElementById('emg-status').addEventListener('change', loadEmergencies);
+    document.getElementById('load-hosp-btn').addEventListener('click', loadHospitals);
+    document.getElementById('load-doc-btn').addEventListener('click', loadDoctors);
+});
+</script>
+</body>
+</html>
