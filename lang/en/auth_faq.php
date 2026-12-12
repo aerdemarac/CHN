@@ -45,4 +45,24 @@ return [
     'faq.urgent.question' => 'I need urgent medical help but have no account.',
     'faq.urgent.answer' => "If a life may be in danger, call 112 now.\nYou can also press the red Emergency button on this page. It works without an account and sends your location to hospital staff. It is an extra alert, not a replacement for calling 112.",
     'faq.urgent.keywords' => 'emergency, urgent, 112, ambulance, help, no account, location',
+
+    'faq.about_chn.question' => 'What is CHN and which hospitals are included?',
+    'faq.about_chn.answer' => "CHN (Cyprus Health-Care Network) is the online patient and care portal for public hospitals in Northern Cyprus.\nOnly public state hospitals are included; private hospitals are not part of this portal.",
+    'faq.about_chn.keywords' => 'chn, about, hospital, public, private, northern cyprus, what is',
+
+    'faq.phone.question' => 'Why is my phone number rejected on Register?',
+    'faq.phone.answer' => "Enter your phone number with digits and an optional leading + country code (for example +90... or +44...), up to 16 characters in total.\nAvoid extra letters or unsupported symbols.",
+    'faq.phone.keywords' => 'phone, mobile, number, country code, format, rejected, invalid, register',
+
+    'faq.language.question' => 'How do I change the portal language?',
+    'faq.language.answer' => "Use the EN / TR / RU switch in the top-left corner of the page. Your choice is remembered in this browser for one year.\nNote that automated verification and notification emails are always sent in English.",
+    'faq.language.keywords' => 'language, english, turkish, russian, en, tr, ru, translate, email language',
+
+    'faq.portal_features.question' => 'What can I do after logging in as a patient?',
+    'faq.portal_features.answer' => "After signing in, you can book or manage appointments, follow your medical cases, diagnoses and treatments, update your details in Account Settings, and send feedback.\nCHN does not include lab test results, file uploads, online payments, or video consultations.",
+    'faq.portal_features.keywords' => 'features, appointments, medical cases, diagnosis, treatment, lab results, payments, video',
+
+    'faq.session_support.question' => 'Why was I logged out, or what if I lost access to my email?',
+    'faq.session_support.answer' => "For security, sessions end automatically after 30 minutes of inactivity or when the browser closes — simply sign in again.\nPassword reset links can only be sent to your registered, verified email address. If you can no longer access that email, contact CHN support at cyprushealthcarenetwork@gmail.com.",
+    'faq.session_support.keywords' => 'logout, logged out, timeout, 30 minutes, lost email, support, contact',
 ];

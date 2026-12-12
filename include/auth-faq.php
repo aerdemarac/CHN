@@ -22,6 +22,11 @@ $chnFaqTopics = [
     'roles' => [],
     'locked' => ['forgot'],
     'urgent' => ['emergency'],
+    'about_chn' => [],
+    'phone' => [],
+    'language' => [],
+    'portal_features' => ['login'],
+    'session_support' => ['forgot'],
 ];
 
 $chnFaqData = [

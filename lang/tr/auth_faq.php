@@ -45,4 +45,24 @@ return [
     'faq.urgent.question' => 'Acil tıbbi yardıma ihtiyacım var ama hesabım yok.',
     'faq.urgent.answer' => "Bir can tehlikede olabilirse hemen 112'yi arayın.\nBu sayfadaki kırmızı Acil Durum butonuna da basabilirsiniz. Hesap olmadan çalışır ve konumunuzu hastane personeline gönderir. 112'yi aramanın yerine geçmez, ek bir uyarıdır.",
     'faq.urgent.keywords' => 'acil, acil durum, 112, ambulans, yardım, hesabım yok, konum',
+
+    'faq.about_chn.question' => 'CHN nedir ve hangi hastaneleri kapsar?',
+    'faq.about_chn.answer' => "CHN (Cyprus Health-Care Network), Kuzey Kıbrıs'taki devlet hastanelerinin ortak çevrim içi hasta ve sağlık portalıdır.\nYalnızca kamu hastaneleri kapsamdadır; özel hastaneler sistemde yer almaz.",
+    'faq.about_chn.keywords' => 'chn, nedir, hastane, devlet, kamu, özel, kuzey kıbrıs',
+
+    'faq.phone.question' => 'Kayıt olurken telefon numaram neden kabul edilmiyor?',
+    'faq.phone.answer' => "Telefon numaranızı isteğe bağlı olarak başında + ülke koduyla (örneğin +90... veya +44...) ve yalnızca rakamlarla, toplamda en fazla 16 karakter olacak şekilde girin.\nHarf veya desteklenmeyen semboller kullanmayın.",
+    'faq.phone.keywords' => 'telefon, numara, ülke kodu, format, hatalı, kabul edilmiyor, kayıt',
+
+    'faq.language.question' => 'Arayüz dilini nasıl değiştirebilirim?',
+    'faq.language.answer' => "Sayfanın sol üst köşesindeki EN / TR / RU seçeneklerinden dili değiştirebilirsiniz. Seçiminiz bu tarayıcıda bir yıl boyunca hatırlanır.\nDoğrulama ve sistem bildirim e-postalarının ise her zaman İngilizce gönderildiğini unutmayın.",
+    'faq.language.keywords' => 'dil, türkçe, ingilizce, rusça, en, tr, ru, çeviri, e-posta dili',
+
+    'faq.portal_features.question' => 'Hasta olarak giriş yaptıktan sonra neler yapabilirim?',
+    'faq.portal_features.answer' => "Giriş yaptıktan sonra randevu alabilir veya yönetebilir, tıbbi vakalarınızı, tanılarınızı ve tedavilerinizi takip edebilir, Hesap Ayarları'ndan bilgilerinizi güncelleyebilir ve geri bildirim gönderebilirsiniz.\nSistemde laboratuvar sonuçları, dosya yükleme, çevrim içi ödeme veya görüntülü muayene bulunmaz.",
+    'faq.portal_features.keywords' => 'özellikler, randevu, tıbbi vaka, tanı, tedavi, tahlil, ödeme, görüntülü',
+
+    'faq.session_support.question' => 'Oturumum neden kapandı veya e-postama erişemiyorsam ne yapmalıyım?',
+    'faq.session_support.answer' => "Güvenlik nedeniyle 30 dakika işlem yapılmadığında veya tarayıcı kapatıldığında oturum otomatik sonlanır; tekrar giriş yapmanız yeterlidir.\nŞifre sıfırlama bağlantıları yalnızca kayıtlı ve doğrulanmış e-posta adresinize gönderilir. E-postanıza erişemiyorsanız cyprushealthcarenetwork@gmail.com adresinden destek alabilirsiniz.",
+    'faq.session_support.keywords' => 'oturum, çıkış, zaman aşımı, 30 dakika, e-posta erişim, destek, iletişim',
 ];
