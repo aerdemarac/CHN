@@ -134,6 +134,7 @@ $chatPageLabels = [
     'account-settings' => 'Account Settings',
     'user-management' => 'User Management',
     'hospitals' => 'Hospitals',
+    'api-clients' => 'API Clients & Tokens',
     'emergency-call' => 'Emergency request page',
     'emergency-audit' => 'Emergency Alerts (healthcare staff) / Emergency Logs (admin)',
 ];
