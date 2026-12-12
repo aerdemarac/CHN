@@ -65,6 +65,7 @@ require_once __DIR__ . '/include/i18n.php';
         <?= te('common.emergency') ?>
     </a>
 
+    <?php require __DIR__ . '/include/auth-faq.php'; ?>
 </body>
 </html>
 
