@@ -118,6 +118,7 @@ function initRegisterForm() {
     const namePattern = /^\p{L}[\p{L}\p{M}\s'.-]*$/u;
     const phonePattern = /^\+?[0-9\s()-]+$/;
     const documentPattern = /^[A-Za-z0-9\s-]+$/;
+    const addressPattern = /^[A-Za-zçÇğĞıİöÖşŞüÜ0-9\s,.\-\/:#'()]+$/;
 
     const updateNationalIdKeyboard = () => {
         if (form.nationality.value === 'TR') {
@@ -196,6 +197,11 @@ function initRegisterForm() {
                 }
                 return '';
             }],
+            [form.full_address, 'full-address-error', (value) => {
+                if (!value) return msg('address_required');
+                if (value.length > 255 || !addressPattern.test(value)) return msg('address_invalid');
+                return '';
+            }],
             [form.password, 'password-error', () => {
                 if (!password) return msg('password_required');
                 if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
@@ -233,12 +239,19 @@ function initRegisterForm() {
             national_id: form.national_id.value,
             email: form.email.value.trim(),
             phone: form.phone.value,
+            full_address: form.full_address.value.trim(),
             password: form.password.value,
             password_confirm: form.password_confirm.value,
         });
 
         if (result.ok) {
             showAuthSuccess(form, 'register-success', 'register-footer', 'register-success-title');
+            return;
+        }
+
+        if (result.error === 'INVALID_ADDRESS') {
+            validateField(form.full_address, 'full-address-error', () => msg(result.error));
+            form.full_address.focus();
             return;
         }
 

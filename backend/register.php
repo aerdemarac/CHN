@@ -16,6 +16,7 @@ $nationality = strtoupper(chnInputString($input, 'nationality'));
 $nationalId = chnInputString($input, 'national_id');
 $email = strtolower(chnInputString($input, 'email'));
 $phone = chnInputString($input, 'phone');
+$fullAddress = chnInputString($input, 'full_address');
 $password = is_string($input['password'] ?? null) ? $input['password'] : '';
 $passwordConfirm = is_string($input['password_confirm'] ?? null) ? $input['password_confirm'] : '';
 
@@ -34,6 +35,10 @@ if (
     $password !== $passwordConfirm
 ) {
     chnJsonError('INVALID_INPUT', 'Please check your registration details and try again.', 400);
+}
+
+if ($fullAddress === '' || !chnIsValidAddress($fullAddress)) {
+    chnJsonError('INVALID_ADDRESS', 'Enter a valid full address.', 422);
 }
 
 $normalizedPhone = chnNormalizePhone($phone);
@@ -83,8 +88,8 @@ try {
 
     $userId = (int) $pdo->lastInsertId();
 
-    $insertPatientStmt = $pdo->prepare('INSERT INTO `patient` (user_id) VALUES (:user_id)');
-    $insertPatientStmt->execute([':user_id' => $userId]);
+    $insertPatientStmt = $pdo->prepare('INSERT INTO `patient` (user_id, full_address) VALUES (:user_id, :full_address)');
+    $insertPatientStmt->execute([':user_id' => $userId, ':full_address' => $fullAddress]);
 
     $pdo->commit();
 } catch (Throwable $e) {
