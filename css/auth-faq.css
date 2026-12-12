@@ -1,0 +1,535 @@
+.auth-faq {
+    --faq-primary: #0284c7;
+    --faq-primary-hover: #0369a1;
+    --faq-primary-gradient: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    --faq-bg: #ffffff;
+    --faq-surface: #f8fafc;
+    --faq-border: #e2e8f0;
+    --faq-text: #0f172a;
+    --faq-muted: #64748b;
+    --faq-danger: #D64545;
+    --faq-danger-hover: #B53838;
+    --faq-shadow: 0 16px 40px -8px rgba(15, 23, 42, 0.2), 0 0 1px 1px rgba(15, 23, 42, 0.05);
+    --faq-radius: 20px;
+    font-family: "Inter", system-ui, sans-serif;
+}
+
+.auth-faq *,
+.auth-faq *::before,
+.auth-faq *::after {
+    box-sizing: border-box;
+}
+
+.auth-faq__icon {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.auth-faq__icon--question {
+    --icon: url("../assets/icons/question-circle.svg");
+}
+
+.auth-faq__icon--close {
+    --icon: url("../assets/icons/x-lg.svg");
+}
+
+.auth-faq__icon--search {
+    --icon: url("../assets/icons/search.svg");
+}
+
+.auth-faq__bean {
+    position: fixed;
+    inset-block-end: 24px;
+    inset-inline-end: 24px;
+    z-index: 999990;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    color: #ffffff;
+    background: var(--faq-primary-gradient);
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45);
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.auth-faq__bean:hover {
+    transform: scale(1.08);
+    box-shadow: 0 12px 30px rgba(2, 132, 199, 0.55);
+}
+
+.auth-faq__bean:active {
+    transform: scale(0.95);
+}
+
+.auth-faq__bean:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 3px;
+}
+
+.auth-faq__bean .auth-faq__icon {
+    width: 28px;
+    height: 28px;
+}
+
+.auth-faq__bean .auth-faq__icon--close {
+    display: none;
+    width: 22px;
+    height: 22px;
+}
+
+.auth-faq__bean.is-active .auth-faq__icon--question {
+    display: none;
+}
+
+.auth-faq__bean.is-active .auth-faq__icon--close {
+    display: inline-block;
+}
+
+.auth-faq__tooltip {
+    position: absolute;
+    inset-inline-end: calc(100% + 14px);
+    top: 50%;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    white-space: nowrap;
+    background: #0f172a;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.auth-faq__tooltip::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    border: 5px solid transparent;
+    border-left-color: #0f172a;
+    transform: translateY(-50%);
+}
+
+.auth-faq__bean:hover .auth-faq__tooltip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+.auth-faq__bean.is-active .auth-faq__tooltip {
+    display: none;
+}
+
+.auth-faq__window {
+    position: fixed;
+    inset-block-end: 96px;
+    inset-inline-end: 24px;
+    z-index: 999989;
+    display: flex;
+    flex-direction: column;
+    width: 420px;
+    height: 640px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 120px);
+    overflow: hidden;
+    color: var(--faq-text);
+    background: var(--faq-bg);
+    border: 1px solid var(--faq-border);
+    border-radius: var(--faq-radius);
+    box-shadow: var(--faq-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px) scale(0.96);
+    transform-origin: bottom right;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                visibility 0.25s;
+}
+
+.auth-faq__window.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.auth-faq__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    color: #ffffff;
+    background: var(--faq-primary-gradient);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.auth-faq__header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.auth-faq__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+}
+
+.auth-faq__avatar .auth-faq__icon {
+    width: 22px;
+    height: 22px;
+}
+
+.auth-faq__title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+.auth-faq__subtitle {
+    margin: 1px 0 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.auth-faq__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.auth-faq__close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+.auth-faq__close:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+.auth-faq__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--faq-surface);
+}
+
+.auth-faq__msg {
+    display: flex;
+    gap: 8px;
+    max-width: 88%;
+    animation: auth-faq-msg-in 0.25s ease-out;
+}
+
+@keyframes auth-faq-msg-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-faq__msg--bot {
+    align-self: flex-start;
+}
+
+.auth-faq__msg--user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.auth-faq__msg-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+    color: var(--faq-primary);
+    background: #e0f2fe;
+    border-radius: 8px;
+}
+
+.auth-faq__bubble {
+    min-width: 0;
+    padding: 10px 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.auth-faq__msg--bot .auth-faq__bubble {
+    color: var(--faq-text);
+    background: var(--faq-bg);
+    border: 1px solid var(--faq-border);
+    border-radius: 4px 16px 16px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.auth-faq__msg--user .auth-faq__bubble {
+    font-weight: 500;
+    color: #ffffff;
+    background: var(--faq-primary);
+    border-radius: 16px 4px 16px 16px;
+    box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+}
+
+.auth-faq__bubble p {
+    margin: 0 0 8px;
+}
+
+.auth-faq__bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.auth-faq__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.auth-faq__action {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--faq-primary);
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid var(--faq-primary);
+    border-radius: 14px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.auth-faq__action:hover {
+    color: #ffffff;
+    background: var(--faq-primary);
+}
+
+.auth-faq__action--danger {
+    color: var(--faq-danger);
+    border-color: var(--faq-danger);
+}
+
+.auth-faq__action--danger:hover {
+    color: #ffffff;
+    background: var(--faq-danger);
+}
+
+.auth-faq__action:focus-visible,
+.auth-faq__topic:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+.auth-faq__topics {
+    flex-shrink: 0;
+    max-height: 30%;
+    padding: 12px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--faq-surface);
+    border-top: 1px dashed var(--faq-border);
+}
+
+.auth-faq__topics-title {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--faq-muted);
+    text-transform: uppercase;
+}
+
+.auth-faq__topic-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.auth-faq__topic-list li[hidden] {
+    display: none;
+}
+
+.auth-faq__topic {
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #334155;
+    text-align: start;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.auth-faq__topic:hover {
+    color: var(--faq-primary);
+    background: #f1f5f9;
+    border-color: var(--faq-primary);
+    transform: translateY(-1px);
+}
+
+.auth-faq__empty {
+    margin: 0;
+    font-size: 13px;
+    color: var(--faq-muted);
+}
+
+.auth-faq__footer {
+    flex-shrink: 0;
+    padding: 12px 16px;
+    background: #ffffff;
+    border-top: 1px solid var(--faq-border);
+}
+
+.auth-faq__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    color: var(--faq-muted);
+    background: var(--faq-surface);
+    border: 1px solid var(--faq-border);
+    border-radius: 22px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-faq__search:focus-within {
+    background: #ffffff;
+    border-color: var(--faq-primary);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.auth-faq__search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--faq-text);
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+.auth-faq__search-input::placeholder {
+    color: #94a3b8;
+}
+
+.auth-faq__search-input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.auth-faq__disclaimer {
+    margin: 6px 0 0;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--faq-muted);
+    text-align: center;
+}
+
+.auth-faq__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 767px) {
+    .auth {
+        padding-block-end: 96px;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-faq__bean {
+        inset-block-end: 16px;
+        inset-inline-end: 16px;
+        width: 54px;
+        height: 54px;
+    }
+
+    .auth-faq__bean.is-active {
+        display: none;
+    }
+
+    .auth-faq__window {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+    }
+
+    .auth-faq__header {
+        padding: 14px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-faq__bean,
+    .auth-faq__window,
+    .auth-faq__msg,
+    .auth-faq__topic,
+    .auth-faq__tooltip {
+        animation: none;
+        transition: none;
+    }
+}

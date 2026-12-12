@@ -179,5 +179,6 @@ $pinnedCountries = ['XN', 'TR'];
         <?= te('common.emergency') ?>
     </a>
 
+    <?php require __DIR__ . '/include/auth-faq.php'; ?>
 </body>
 </html>
