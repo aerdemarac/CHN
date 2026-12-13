@@ -214,6 +214,7 @@ body {
 .auth-form__field {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .auth-form__label {
@@ -240,6 +241,15 @@ body {
 select.auth-form__input,
 input[type="date"].auth-form__input {
     height: calc(1.5em + 26px);
+}
+
+input[type="date"].auth-form__input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 select.auth-form__input {
@@ -572,6 +582,6 @@ a.btn {
     }
 
     .auth-form__grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
