@@ -83,6 +83,7 @@ return [
     'nav.appointments' => 'Appointments',
     'nav.patients' => 'Patients',
     'nav.cases' => 'Medical Cases',
+    'nav.treatments' => 'Treatments',
     'nav.records' => 'Medical Records',
     'nav.alerts' => 'Emergency Alerts',
     'nav.feedback' => 'Feedback & Support',

@@ -85,6 +85,7 @@ return [
     'nav.appointments' => 'Записи на приём',
     'nav.patients' => 'Пациенты',
     'nav.cases' => 'Медицинские случаи',
+    'nav.treatments' => 'Лечение',
     'nav.records' => 'Медицинские записи',
     'nav.alerts' => 'Экстренные оповещения',
     'nav.feedback' => 'Отзывы и поддержка',

@@ -129,6 +129,7 @@ $chatPageLabels = [
     'dashboard' => 'Dashboard',
     'appointments' => 'Appointments',
     'medical-cases' => 'Medical Cases',
+    'treatments' => 'Treatments',
     'patients' => 'Patients',
     'feedback' => 'Feedback & Support',
     'account-settings' => 'Account Settings',
