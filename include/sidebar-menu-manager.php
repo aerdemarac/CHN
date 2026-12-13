@@ -29,6 +29,7 @@ if (!function_exists('chnSidebarItemsForRole')) {
             'appointments' => ['label' => 'Appointments', 'file' => 'pages/appointments.php', 'icon' => 'appointments'],
             'patients' => ['label' => 'Patients', 'file' => 'pages/patients.php', 'icon' => 'patients'],
             'cases' => ['label' => 'Medical Cases', 'file' => 'pages/medical-cases.php', 'icon' => 'cases'],
+            'treatments' => ['label' => 'Treatments', 'file' => 'pages/treatments.php', 'icon' => 'records'],
             'alerts' => ['label' => 'Emergency Alerts', 'file' => 'pages/emergency-audit.php', 'demo' => 'pages/emergency-demo.php', 'icon' => 'emergency'],
             'feedback' => ['label' => 'Feedback & Support', 'file' => 'pages/feedback.php', 'icon' => 'feedback'],
             'users' => ['label' => 'User Management', 'file' => 'pages/user-management.php', 'icon' => 'users'],
@@ -40,7 +41,7 @@ if (!function_exists('chnSidebarItemsForRole')) {
         $byRole = [
             'patient' => [
                 'overview' => ['dashboard'],
-                'health' => ['appointments', 'cases'],
+                'health' => ['appointments', 'cases', 'treatments'],
                 'support' => ['feedback'],
             ],
             'doctor' => [

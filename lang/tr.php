@@ -82,6 +82,7 @@ return [
     'nav.appointments' => 'Randevular',
     'nav.patients' => 'Hastalar',
     'nav.cases' => 'Tıbbi Vakalar',
+    'nav.treatments' => 'Tedaviler',
     'nav.records' => 'Tıbbi Kayıtlar',
     'nav.alerts' => 'Acil Durum Uyarıları',
     'nav.feedback' => 'Geri Bildirim ve Destek',
