@@ -510,8 +510,8 @@ a.btn {
 
 @media (min-width: 1024px) {
     .auth__main--wide {
-        max-width: 720px;
-        margin-right: -120px;
+        max-width: 700px;
+        margin-right: -150px;
     }
 
     .auth__main--wide .auth-card__header {
@@ -538,6 +538,10 @@ a.btn {
 
     .auth-form--wide .auth-form__field--quarter {
         grid-column: span 3;
+    }
+
+    .auth-form--wide .auth-form__field--full {
+        grid-column: 1 / -1;
     }
 
     .auth-form--wide .btn {

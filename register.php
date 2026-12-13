@@ -137,7 +137,7 @@ $pinnedCountries = ['XN', 'TR'];
                     <p class="auth-form__error" id="phone-error" role="alert"></p>
                 </div>
 
-                <div class="auth-form__field">
+                <div class="auth-form__field auth-form__field--full">
                     <label class="auth-form__label" for="full-address"><?= te('register.address') ?></label>
                     <input class="auth-form__input" type="text" id="full-address" name="full_address"
                            autocomplete="street-address" maxlength="255"
