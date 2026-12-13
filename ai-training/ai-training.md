@@ -158,9 +158,9 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 
 **Register** — heading **Create your account** (TR "Hesabınızı oluşturun", RU "Создайте аккаунт")
 - **Patients only**; no role choice. Doctor, staff and admin accounts are created by an admin and need no verification.
-- All fields required: **First name**, **Last name**, **Date of birth**, **Gender** (Female / Male), **Nationality** (Northern Cyprus and Türkiye first), **National ID / Passport number**, **Email address**, **Phone number** (e.g. +905331234567), **Password**, **Confirm password**. Button **Create account** (TR "Hesap oluştur", RU "Создать аккаунт").
+- All fields required: **First name**, **Last name**, **Date of birth**, **Gender** (Female / Male), **Nationality** (Northern Cyprus and Türkiye first), **National ID / Passport number**, **Email address**, **Phone number** (e.g. +905331234567), **Full address**, **Password**, **Confirm password**. Button **Create account** (TR "Hesap oluştur", RU "Создать аккаунт").
 - Success: **Registration successful** — "Please check your email inbox before logging in." with a **Log in** button.
-- Any server refusal, including an **already registered email**, only shows "Something went wrong. Please try again later."
+- An invalid full address shows an error under **Full address**. Other server refusals, including an **already registered email**, show "Something went wrong. Please try again later."
 
 **Rules**
 - Names: 1–50 characters, start with a letter; only English and Turkish letters (ç ğ ı İ ö ş ü), spaces, apostrophe, dot, hyphen. é, ä, ß, Cyrillic, Arabic are refused.
@@ -168,6 +168,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 - National ID for Türkiye: T.C. Kimlik No, exactly 11 digits, first not 0, valid check digits. Other countries: 5–50 letters / digits (spaces and hyphens allowed).
 - Email: at most 254 characters, plain Latin letters, digits and . _ % + - @; case does not matter; one account per email.
 - Phone: digits, optional leading +, spaces / brackets / hyphens allowed; at least 7 digits; at most 16 characters including the + after cleaning.
+- Full address: enter the street, building number and city (max 255 characters). Use Latin / Turkish letters, digits, spaces and , . - / : # ' ( ). The saved address is available in **Account Settings** and on the **Emergency** page.
 - Password: at least 8 characters with a letter and a digit; confirm must match.
 - **Lockout:** 5 wrong passwords in a row lock the account for **15 minutes**; while locked even the correct password fails. After the wait, type the password carefully.
 - An unverified account cannot sign in. Only an admin can suspend (ban) an account, usually after emergency misuse.
@@ -422,7 +423,7 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 
 **Step 1:** **Start Location Detection** (TR "Konum Tespitini Başlat", RU "Определить местоположение") → the browser asks for location → press **Allow**. Gives up after about 10 seconds.
 
-**Step 2:** shows **Current GPS Location** and **Account Address** (only patients have one, from Account Settings → Full address). Then:
+**Step 2:** shows **Current GPS Location** and **Account Address** (for patients with a saved **Full address**, collected at registration and editable in **Account Settings**). Then:
 - GPS + saved address → **Yes, they match** / **No, they do not match** (must choose; "No" opens an optional note box).
 - No GPS + saved address → tick "I confirm that the saved account address above is my current location…" → **Use saved address and continue**.
 - GPS, no saved address → optional **Detailed Location / Address Note**.

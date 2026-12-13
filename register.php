@@ -58,6 +58,9 @@ $pinnedCountries = ['XN', 'TR'];
                       'email_invalid' => 'auth.email_invalid',
                       'phone_required' => 'register.phone_required',
                       'phone_invalid' => 'register.phone_invalid',
+                      'address_required' => 'register.address_required',
+                      'address_invalid' => 'register.address_invalid',
+                      'INVALID_ADDRESS' => 'register.address_invalid',
                       'password_required' => 'register.password_required',
                       'password_weak' => 'register.password_weak',
                       'password_confirm_required' => 'register.password_confirm_required',
@@ -132,6 +135,15 @@ $pinnedCountries = ['XN', 'TR'];
                     <input class="auth-form__input" type="tel" id="phone" name="phone"
                            autocomplete="tel" maxlength="16" placeholder="+905331234567" required>
                     <p class="auth-form__error" id="phone-error" role="alert"></p>
+                </div>
+
+                <div class="auth-form__field auth-form__field--full">
+                    <label class="auth-form__label" for="full-address"><?= te('register.address') ?></label>
+                    <input class="auth-form__input" type="text" id="full-address" name="full_address"
+                           autocomplete="street-address" maxlength="255"
+                           aria-describedby="full-address-hint full-address-error" required>
+                    <p class="auth-form__hint" id="full-address-hint"><?= te('register.address_hint') ?></p>
+                    <p class="auth-form__error" id="full-address-error" role="alert"></p>
                 </div>
 
                 <div class="auth-form__field">

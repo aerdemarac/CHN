@@ -214,6 +214,7 @@ body {
 .auth-form__field {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .auth-form__label {
@@ -240,6 +241,15 @@ body {
 select.auth-form__input,
 input[type="date"].auth-form__input {
     height: calc(1.5em + 26px);
+}
+
+input[type="date"].auth-form__input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 select.auth-form__input {
@@ -510,8 +520,8 @@ a.btn {
 
 @media (min-width: 1024px) {
     .auth__main--wide {
-        max-width: 720px;
-        margin-right: -120px;
+        max-width: 700px;
+        margin-right: -150px;
     }
 
     .auth__main--wide .auth-card__header {
@@ -538,6 +548,10 @@ a.btn {
 
     .auth-form--wide .auth-form__field--quarter {
         grid-column: span 3;
+    }
+
+    .auth-form--wide .auth-form__field--full {
+        grid-column: 1 / -1;
     }
 
     .auth-form--wide .btn {
@@ -568,6 +582,6 @@ a.btn {
     }
 
     .auth-form__grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
