@@ -135,6 +135,7 @@ $chatPageLabels = [
     'account-settings' => 'Account Settings',
     'user-management' => 'User Management',
     'hospitals' => 'Hospitals',
+    'api-clients' => 'API Clients & Tokens',
     'emergency-call' => 'Emergency request page',
     'emergency-audit' => 'Emergency Alerts (healthcare staff) / Emergency Logs (admin)',
 ];
@@ -262,7 +263,7 @@ $payload = [
         'temperature' => 0.5,
         'topK' => 40,
         'topP' => 0.95,
-        'maxOutputTokens' => 600,
+        'maxOutputTokens' => 2048,
     ]
 ];
 
@@ -309,8 +310,17 @@ if ($httpStatus !== 200 || !is_array($geminiResponse)) {
     exit;
 }
 
-// Extract generated text
-$replyText = $geminiResponse['candidates'][0]['content']['parts'][0]['text'] ?? null;
+// Extract generated text (concatenate all non-thought parts)
+$parts = $geminiResponse['candidates'][0]['content']['parts'] ?? [];
+$textChunks = [];
+if (is_array($parts)) {
+    foreach ($parts as $part) {
+        if (is_array($part) && empty($part['thought']) && isset($part['text']) && is_string($part['text'])) {
+            $textChunks[] = $part['text'];
+        }
+    }
+}
+$replyText = implode('', $textChunks);
 
 if (!is_string($replyText) || trim($replyText) === '') {
     http_response_code(500);
