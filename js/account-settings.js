@@ -328,7 +328,6 @@
     const statusBadge = document.getElementById('twofa-status-badge');
     const enabledMeta = document.getElementById('twofa-enabled-meta');
     const toggleBtn = document.getElementById('twofa-toggle-btn');
-    const pageResult = document.getElementById('twofa-page-result');
 
     const enableStep1 = document.getElementById('twofa-enable-step1');
     const enableStep2 = document.getElementById('twofa-enable-step2');
@@ -491,8 +490,6 @@
     };
 
     toggleBtn.addEventListener('click', () => {
-        pageResult.textContent = '';
-        pageResult.dataset.error = 'false';
         if (isEnabled) {
             resetDisableDialog();
             disableDialog.showModal();
@@ -634,8 +631,6 @@
         if (res.ok) {
             syncTwofaSummary(true, res.data.enabled_at_formatted || '');
             await closeEnableDialog(false);
-            pageResult.dataset.error = 'false';
-            pageResult.textContent = tMsg('enabledSuccess');
             return;
         }
 
@@ -746,8 +741,6 @@
         if (res.ok) {
             syncTwofaSummary(false);
             closeDisableDialog();
-            pageResult.dataset.error = 'false';
-            pageResult.textContent = tMsg('disabledSuccess');
             return;
         }
 

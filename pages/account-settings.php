@@ -324,14 +324,13 @@ $twofaEndpoint = $chnBaseUrl . 'backend/toggle_2fa.php';
             <div class="account-settings__twofa-head">
                 <h3 class="account-settings__twofa-title"><?= te('account.twofa_title') ?></h3>
                 <span class="account-settings__badge <?= $twofaEnabled ? 'account-settings__badge--on' : 'account-settings__badge--off' ?>"
-                      id="twofa-status-badge"><?= $twofaEnabled ? te('account.twofa_status_on') : te('account.twofa_status_off') ?></span>
+                      id="twofa-status-badge" role="status" aria-live="polite"><?= $twofaEnabled ? te('account.twofa_status_on') : te('account.twofa_status_off') ?></span>
             </div>
             <p class="account-settings__twofa-desc"><?= te('account.twofa_desc', ['email' => $twofaMaskedEmail]) ?></p>
             <p class="form-hint account-settings__twofa-meta" id="twofa-enabled-meta" <?= $twofaEnabled && $twofaEnabledDate !== '' ? '' : 'hidden' ?>><?= $twofaEnabled && $twofaEnabledDate !== '' ? te('account.twofa_enabled_since', ['date' => $twofaEnabledDate]) : '' ?></p>
             <div class="account-settings__buttons">
                 <button class="btn <?= $twofaEnabled ? 'btn--outline' : 'btn--primary' ?>" id="twofa-toggle-btn" type="button"><?= $twofaEnabled ? te('account.twofa_disable_button') : te('account.twofa_enable_button') ?></button>
             </div>
-            <p class="account-settings__result" id="twofa-page-result" role="status" aria-live="polite"></p>
         </div>
 
         <dialog class="account-settings__password" id="twofa-enable-dialog" aria-labelledby="twofa-enable-title" aria-describedby="twofa-enable-desc">
