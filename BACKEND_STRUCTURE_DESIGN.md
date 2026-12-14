@@ -130,10 +130,12 @@ UNIQUE (doctor_id, appointment_date, appointment_time)
 - **Email Verification (`verify-acc.php`):**
   - Validates the `token` query parameter against `user.verify_token`.
   - Sets `verify = 1` and clears `verify_token = NULL`, then displays a confirmation page with a link to `login.php`.
-- **Login (`backend/login.php`):**
+- **Login (`backend/login.php`) & Two-Factor Authentication (`backend/verify_2fa.php`, `backend/resend_2fa.php`, `backend/cancel_2fa.php`, `backend/toggle_2fa.php`):**
   - Validates credentials with `password_verify()` and enforces the 5-attempt / 15-minute lockout (`failed_attempts`, `locked_until`).
   - If `verify !== 1`, rejects login with HTTP 403 (`ACCOUNT_NOT_VERIFIED`) so the frontend displays the verification notice.
-  - If `verify === 1`, resets `failed_attempts`, regenerates the session ID (`session_regenerate_id(true)`), stores `user_id`, `role`, `name`, `surname`, and `last_activity` in `$_SESSION`, and returns the role's dashboard `redirect` URL in JSON.
+  - **2FA is off by default (`user.two_factor_enabled = 0`) and may only be toggled by the authenticated user from Account Settings (`backend/toggle_2fa.php`).** Enabling requires current password verification plus a confirmed 6-digit email OTP; disabling requires current password verification and sends a security alert email.
+  - If `two_factor_enabled === 0`, resets `failed_attempts`, regenerates the session ID (`session_regenerate_id(true)`), stores `user_id`, `role`, `name`, `surname`, and `last_activity` in `$_SESSION`, and returns the role's dashboard `redirect` URL in JSON.
+  - If `two_factor_enabled === 1`, stores an HMAC-SHA256 hashed 6-digit OTP in `user_2fa_challenge`, sends the code via SMTP, regenerates the session ID, and stores ONLY `$_SESSION['pending_2fa']` (never setting `user_id` or `role` before Step 2 succeeds). `backend/verify_2fa.php` validates the code in constant time (`hash_equals`) inside a `FOR UPDATE` transaction, enforces attempt limits and lockout, hard-deletes the challenge, regenerates the session ID again, and promotes the session.
 - **Entry Point (`index.php`):**
   - Checks the active PHP session; redirects authenticated users to their role's dashboard and unauthenticated users to `login.php`.
 

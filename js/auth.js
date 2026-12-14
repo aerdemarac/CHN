@@ -33,6 +33,252 @@ function initLoginForm() {
     const notice = document.getElementById('login-notice');
     const resendWrap = document.getElementById('login-resend-wrap');
     const resendBtn = document.getElementById('login-resend-btn');
+    const loginTitle = document.getElementById('login-title');
+    const loginSubtitle = document.getElementById('login-subtitle');
+    const loginFooter = document.getElementById('login-footer');
+    const twofaForm = document.getElementById('twofa-form');
+    const twofaCodeInput = document.getElementById('twofa-code');
+    const twofaResendBtn = document.getElementById('twofa-resend-btn');
+    const twofaCancelBtn = document.getElementById('twofa-cancel-btn');
+    const twofaMsg = twofaForm ? getMessages(twofaForm) : null;
+
+    let resendTimerId = null;
+    let resendRemainingSeconds = 0;
+    let resendsLeft = 0;
+
+    const stopResendTimer = () => {
+        if (resendTimerId !== null) {
+            window.clearInterval(resendTimerId);
+            resendTimerId = null;
+        }
+    };
+
+    const updateResendButton = () => {
+        if (!twofaResendBtn || !twofaMsg) return;
+        if (resendsLeft <= 0) {
+            twofaResendBtn.disabled = true;
+            twofaResendBtn.textContent = twofaMsg('resend_label');
+            return;
+        }
+        if (resendRemainingSeconds > 0) {
+            twofaResendBtn.disabled = true;
+            twofaResendBtn.textContent = formatMsg(twofaMsg('resend_wait'), { seconds: resendRemainingSeconds });
+        } else {
+            twofaResendBtn.disabled = false;
+            twofaResendBtn.textContent = twofaMsg('resend_label');
+        }
+    };
+
+    const startResendCooldown = (seconds, remainingCount) => {
+        stopResendTimer();
+        resendRemainingSeconds = Math.max(0, Number(seconds) || 0);
+        if (typeof remainingCount === 'number') {
+            resendsLeft = Math.max(0, remainingCount);
+        }
+        updateResendButton();
+        if (resendRemainingSeconds > 0 && resendsLeft > 0) {
+            resendTimerId = window.setInterval(() => {
+                resendRemainingSeconds = Math.max(0, resendRemainingSeconds - 1);
+                updateResendButton();
+                if (resendRemainingSeconds <= 0) {
+                    stopResendTimer();
+                }
+            }, 1000);
+        }
+    };
+
+    const enterTwoFactorStep = (data) => {
+        if (!twofaForm || !twofaCodeInput) return;
+        form.hidden = true;
+        if (loginFooter) loginFooter.hidden = true;
+        if (resendWrap) resendWrap.hidden = true;
+        twofaForm.hidden = false;
+        form.password.value = '';
+
+        const maskedEmail = typeof data?.masked_email === 'string' ? data.masked_email : '';
+        if (loginTitle && loginTitle.dataset.twofaTitle) {
+            loginTitle.textContent = loginTitle.dataset.twofaTitle;
+        }
+        if (loginSubtitle && loginSubtitle.dataset.twofaSubtitle) {
+            loginSubtitle.textContent = formatMsg(loginSubtitle.dataset.twofaSubtitle, { email: maskedEmail });
+        }
+
+        twofaCodeInput.value = '';
+        twofaCodeInput.removeAttribute('aria-invalid');
+        const codeErr = document.getElementById('twofa-code-error');
+        if (codeErr) codeErr.textContent = '';
+
+        startResendCooldown(
+            Number(data?.resend_cooldown ?? 60),
+            Number(data?.resends_remaining ?? 3)
+        );
+        twofaCodeInput.focus();
+    };
+
+    const exitTwoFactorStep = (noticeType = '', noticeText = '') => {
+        stopResendTimer();
+        if (twofaForm) twofaForm.hidden = true;
+        form.hidden = false;
+        if (loginFooter) loginFooter.hidden = false;
+
+        if (loginTitle && loginTitle.dataset.defaultTitle) {
+            loginTitle.textContent = loginTitle.dataset.defaultTitle;
+        }
+        if (loginSubtitle && loginSubtitle.dataset.defaultSubtitle) {
+            loginSubtitle.textContent = loginSubtitle.dataset.defaultSubtitle;
+        }
+
+        if (twofaCodeInput) {
+            twofaCodeInput.value = '';
+            twofaCodeInput.removeAttribute('aria-invalid');
+        }
+        const codeErr = document.getElementById('twofa-code-error');
+        if (codeErr) codeErr.textContent = '';
+
+        if (noticeType && noticeText) {
+            showNotice(notice, noticeType, noticeText);
+        } else {
+            hideNotice(notice);
+        }
+
+        form.password.value = '';
+        (form.email.value.trim() ? form.password : form.email).focus();
+    };
+
+    if (twofaForm && twofaForm.dataset.active === 'true') {
+        startResendCooldown(
+            Number(twofaForm.dataset.resendCooldown || 0),
+            Number(twofaForm.dataset.resendsRemaining || 0)
+        );
+        if (twofaCodeInput) {
+            twofaCodeInput.focus();
+        }
+    }
+
+    if (twofaCodeInput) {
+        twofaCodeInput.addEventListener('paste', (event) => {
+            const pasted = (event.clipboardData || window.clipboardData)?.getData('text');
+            if (pasted) {
+                event.preventDefault();
+                twofaCodeInput.value = pasted.replace(/\s+/g, '').slice(0, 6);
+                twofaCodeInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+        twofaCodeInput.addEventListener('input', () => {
+            const compact = twofaCodeInput.value.replace(/\s+/g, '');
+            if (compact !== twofaCodeInput.value) {
+                twofaCodeInput.value = compact.slice(0, 6);
+            }
+        });
+    }
+
+    if (twofaForm && twofaMsg) {
+        twofaForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            hideNotice(notice);
+
+            const codeOk = validateField(twofaCodeInput, 'twofa-code-error', (value) => {
+                const compact = value.replace(/\s+/g, '');
+                if (!compact) return twofaMsg('code_required');
+                if (!/^\d{6}$/.test(compact)) return twofaMsg('code_invalid');
+                return '';
+            });
+
+            if (!codeOk) {
+                twofaCodeInput.focus();
+                return;
+            }
+
+            const cleanCode = twofaCodeInput.value.replace(/\s+/g, '');
+            const result = await sendForm(twofaForm, { code: cleanCode });
+
+            if (result.ok) {
+                stopResendTimer();
+                const target = safeRedirect(result.data?.redirect);
+                if (target) {
+                    window.location.assign(target);
+                    return;
+                }
+            }
+
+            if (result.error === 'INVALID_CODE') {
+                const remaining = result.data?.attempts_remaining;
+                const text = typeof remaining === 'number'
+                    ? formatMsg(twofaMsg('INVALID_CODE_REMAINING'), { count: remaining })
+                    : twofaMsg('INVALID_CODE');
+                showNotice(notice, 'danger', text);
+                twofaCodeInput.value = '';
+                twofaCodeInput.focus();
+                return;
+            }
+
+            if (['ACCOUNT_LOCKED', 'ACCOUNT_BANNED', 'ACCOUNT_NOT_VERIFIED', 'CODE_EXPIRED', 'TWOFA_SESSION_EXPIRED'].includes(result.error)) {
+                const type = result.error === 'ACCOUNT_NOT_VERIFIED' ? 'warning' : 'danger';
+                exitTwoFactorStep(type, twofaMsg(result.error));
+                return;
+            }
+
+            showNotice(notice, 'danger', twofaMsg(knownCode(result.error, ['INVALID_CODE_FORMAT', 'network_error'])));
+            twofaCodeInput.focus();
+        });
+    }
+
+    if (twofaResendBtn && twofaForm && twofaMsg) {
+        twofaResendBtn.addEventListener('click', async () => {
+            if (twofaResendBtn.disabled) return;
+            hideNotice(notice);
+            twofaResendBtn.disabled = true;
+            twofaResendBtn.setAttribute('aria-busy', 'true');
+
+            const result = await postJson(twofaForm.dataset.resendEndpoint, {});
+            twofaResendBtn.removeAttribute('aria-busy');
+
+            if (result.ok) {
+                startResendCooldown(
+                    Number(result.data?.resend_cooldown ?? 60),
+                    Number(result.data?.resends_remaining ?? Math.max(0, resendsLeft - 1))
+                );
+                showNotice(notice, 'success', twofaMsg('resend_sent'));
+                if (twofaCodeInput) {
+                    twofaCodeInput.value = '';
+                    twofaCodeInput.focus();
+                }
+                return;
+            }
+
+            if (result.error === 'RESEND_COOLDOWN') {
+                const waitSec = Number(result.data?.retry_after ?? 60);
+                startResendCooldown(waitSec);
+                showNotice(notice, 'warning', formatMsg(twofaMsg('RESEND_COOLDOWN'), { seconds: waitSec }));
+                return;
+            }
+
+            if (result.error === 'RESEND_LIMIT_REACHED') {
+                resendsLeft = 0;
+                stopResendTimer();
+                updateResendButton();
+                showNotice(notice, 'warning', twofaMsg('RESEND_LIMIT_REACHED'));
+                return;
+            }
+
+            if (['CODE_EXPIRED', 'TWOFA_SESSION_EXPIRED'].includes(result.error)) {
+                exitTwoFactorStep('danger', twofaMsg(result.error));
+                return;
+            }
+
+            updateResendButton();
+            showNotice(notice, 'danger', twofaMsg(knownCode(result.error, ['TWOFA_EMAIL_FAILED', 'network_error'])));
+        });
+    }
+
+    if (twofaCancelBtn && twofaForm) {
+        twofaCancelBtn.addEventListener('click', async () => {
+            twofaCancelBtn.disabled = true;
+            await postJson(twofaForm.dataset.cancelEndpoint, {});
+            twofaCancelBtn.disabled = false;
+            exitTwoFactorStep();
+        });
+    }
 
     if (resendBtn) {
         resendBtn.addEventListener('click', async () => {
@@ -91,6 +337,10 @@ function initLoginForm() {
         });
 
         if (result.ok) {
+            if (result.data?.two_factor_required === true) {
+                enterTwoFactorStep(result.data);
+                return;
+            }
             const target = safeRedirect(result.data?.redirect);
             if (target) {
                 window.location.assign(target);
@@ -98,8 +348,21 @@ function initLoginForm() {
             }
         }
 
+        if (result.error === 'TWOFA_RATE_LIMITED') {
+            const waitSec = Number(result.data?.retry_after ?? 60);
+            showNotice(notice, 'warning', formatMsg(msg('TWOFA_RATE_LIMITED'), { seconds: waitSec }));
+            return;
+        }
+
         const type = result.error === 'ACCOUNT_NOT_VERIFIED' ? 'warning' : 'danger';
-        showNotice(notice, type, msg(knownCode(result.error, ['ACCOUNT_NOT_VERIFIED', 'ACCOUNT_LOCKED', 'ACCOUNT_BANNED', 'INVALID_CREDENTIALS', 'network_error'])));
+        showNotice(notice, type, msg(knownCode(result.error, [
+            'ACCOUNT_NOT_VERIFIED',
+            'ACCOUNT_LOCKED',
+            'ACCOUNT_BANNED',
+            'INVALID_CREDENTIALS',
+            'TWOFA_EMAIL_FAILED',
+            'network_error',
+        ])));
         if (resendWrap) {
             resendWrap.hidden = result.error !== 'ACCOUNT_NOT_VERIFIED';
         }
@@ -383,7 +646,11 @@ async function postJson(endpoint, payload) {
         if (body.ok === true && response.ok) {
             return { ok: true, data: body.data || {} };
         }
-        return { ok: false, error: typeof body.error === 'string' ? body.error : 'server_error' };
+        return {
+            ok: false,
+            error: typeof body.error === 'string' ? body.error : 'server_error',
+            data: body.data && typeof body.data === 'object' ? body.data : {},
+        };
     } catch {
         return { ok: false, error: 'network_error' };
     }
@@ -441,6 +708,12 @@ function getMessages(form) {
         messages = {};
     }
     return (key) => messages[key] || key;
+}
+
+function formatMsg(template, params = {}) {
+    return String(template || '').replace(/\{(\w+)\}/g, (match, key) => (
+        Object.prototype.hasOwnProperty.call(params, key) ? String(params[key]) : match
+    ));
 }
 
 function normalizePhone(value) {

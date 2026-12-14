@@ -5,6 +5,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/twofa.php';
 
 $input = chnRequireJsonPost();
 
@@ -61,6 +62,7 @@ try {
         ':user_id' => (int) $user['user_id'],
     ]);
 
+    chnClearUserTwoFactorChallenges($pdo, (int) $user['user_id']);
     chnCreateNotification($pdo, (int) $user['user_id'], 'Your CHN password was changed.');
     $pdo->commit();
 } catch (Throwable $e) {

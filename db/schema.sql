@@ -1,11 +1,11 @@
 -- CHN | Cyprus Health-Care Network
--- DATABASE SCHEMA (v7) - MySQL 8 / MariaDB 10.x
+-- DATABASE SCHEMA (v8) - MySQL 8 / MariaDB 10.x
 -- This is the ONE canonical schema.sql for a NEW, EMPTY installation.
 -- GitHub location: CHN/db/schema.sql
 -- IMPORTANT: This schema is for a fresh, empty database only.
 -- It does NOT delete data, but CREATE TABLE will fail if tables already exist.
--- If v6 is already installed, use upgrade_v6_to_v7.sql after making a backup.
--- Rules covered: user roles, per-user notifications, hospital/department, appointments, diagnoses, active treatments,
+-- If v7 is already installed, use upgrade_v7_to_v8.sql after making a backup.
+-- Rules covered: user roles, email-OTP 2FA (off by default), per-user notifications, hospital/department, appointments, diagnoses, active treatments,
 -- case closing restrictions, anonymous emergencies, external API requesters,
 -- API call logging and token administration.
 -- Do not insert real patient data or plaintext passwords/API tokens into SQL files.
@@ -33,6 +33,8 @@ CREATE TABLE `user` (
   `verify` TINYINT(1) NOT NULL DEFAULT 0,
   `verify_token` VARCHAR(64) NULL,
   `is_banned` TINYINT(1) NOT NULL DEFAULT 0,
+  `two_factor_enabled` TINYINT(1) NOT NULL DEFAULT 0,
+  `two_factor_enabled_at` DATETIME NULL,
   `failed_attempts` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `locked_until` DATETIME NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -394,6 +396,28 @@ CREATE TABLE `notification` (
   PRIMARY KEY (`notification_id`),
   KEY `idx_notification_user` (`user_id`),
   CONSTRAINT `fk_notification_user` FOREIGN KEY (`user_id`)
+    REFERENCES `user` (`user_id`) ON UPDATE CASCADE ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 20. USER_2FA_CHALLENGE: transient email-OTP challenges for login and Account Settings enrollment.
+-- Never store plaintext OTP codes or raw session tokens; store SHA-256 / HMAC-SHA256 digests only.
+-- Rows are hard-deleted immediately upon verification, cancellation, replacement, or expiry.
+CREATE TABLE `user_2fa_challenge` (
+  `challenge_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` INT NOT NULL,
+  `purpose` ENUM('login','enable') NOT NULL,
+  `challenge_token_hash` CHAR(64) NOT NULL,
+  `code_hash` CHAR(64) NOT NULL,
+  `attempts` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `resend_count` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `last_sent_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `expires_at` DATETIME NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`challenge_id`),
+  UNIQUE KEY `uq_2fa_challenge_token` (`challenge_token_hash`),
+  KEY `idx_2fa_user_purpose` (`user_id`, `purpose`),
+  KEY `idx_2fa_expires_at` (`expires_at`),
+  CONSTRAINT `fk_2fa_challenge_user` FOREIGN KEY (`user_id`)
     REFERENCES `user` (`user_id`) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

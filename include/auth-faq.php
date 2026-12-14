@@ -19,6 +19,7 @@ $chnFaqTopics = [
     'national_id' => [],
     'register_error' => ['login', 'forgot'],
     'password' => ['forgot'],
+    'twofa' => ['login'],
     'roles' => [],
     'locked' => ['forgot'],
     'urgent' => ['emergency'],

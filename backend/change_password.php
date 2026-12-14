@@ -5,6 +5,7 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/twofa.php';
 
 $sessionUser = requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], true);
 $input = chnRequireJsonPost();
@@ -62,6 +63,7 @@ try {
         ':password' => $passwordHash,
         ':user_id' => $sessionUser['user_id'],
     ]);
+    chnClearUserTwoFactorChallenges($pdo, $sessionUser['user_id']);
     chnCreateNotification($pdo, $sessionUser['user_id'], 'Your CHN password was changed.');
     $pdo->commit();
 } catch (Throwable $e) {
@@ -72,6 +74,7 @@ try {
     chnJsonError('SERVER_ERROR', 'Unable to update password.', 500);
 }
 
+unset($_SESSION['twofa_enable_token']);
 session_regenerate_id(true);
 
 chnSendNotificationEmail(

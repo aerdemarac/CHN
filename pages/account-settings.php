@@ -4,6 +4,7 @@ declare(strict_types=1);
 $chnProjectRoot = dirname(__DIR__);
 require_once $chnProjectRoot . '/backend/auth.php';
 require_once $chnProjectRoot . '/backend/db.php';
+require_once $chnProjectRoot . '/backend/twofa.php';
 require_once $chnProjectRoot . '/include/i18n.php';
 
 $sessionUser = requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], false);
@@ -13,7 +14,8 @@ try {
     $pdo = chnGetPdo();
     $stmt = $pdo->prepare(
         'SELECT u.user_id, u.email, u.role, u.name, u.surname, u.gender,
-                u.birth_date, u.nationality, u.phone, p.full_address
+                u.birth_date, u.nationality, u.phone, u.two_factor_enabled,
+                u.two_factor_enabled_at, p.full_address
          FROM `user` u
          LEFT JOIN `patient` p ON p.user_id = u.user_id
          WHERE u.user_id = :user_id
@@ -60,6 +62,17 @@ $accountCountries = require $chnProjectRoot . '/lib/countries.php';
 $accountPinnedCountries = ['XN', 'TR'];
 $accountNationalityName = $accountCountries[$account['nationality']] ?? $account['nationality'];
 
+$twofaEnabled = (int) ($dbUser['two_factor_enabled'] ?? 0) === 1;
+$twofaEnabledDate = '';
+if ($twofaEnabled && !empty($dbUser['two_factor_enabled_at'])) {
+    try {
+        $twofaEnabledDate = chnDate(new DateTimeImmutable((string) $dbUser['two_factor_enabled_at']), 'medium');
+    } catch (Throwable) {
+        $twofaEnabledDate = '';
+    }
+}
+$twofaMaskedEmail = chnMaskEmail($account['email']);
+
 function accountEscape($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -75,6 +88,7 @@ $accountShell = ob_get_clean();
 
 $updateEndpoint = $chnBaseUrl . 'backend/update_account_settings.php';
 $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
+$twofaEndpoint = $chnBaseUrl . 'backend/toggle_2fa.php';
 ?>
 <!doctype html>
 <html lang="<?= accountEscape(chnLang()) ?>">
@@ -272,6 +286,100 @@ $passwordEndpoint = $chnBaseUrl . 'backend/change_password.php';
                     <button class="btn btn--outline" id="password-cancel" type="button"><?= te('account.cancel') ?></button>
                 </div>
                 <p class="account-settings__result" id="password-result" role="status" aria-live="polite"></p>
+            </form>
+        </dialog>
+
+        <hr class="account-settings__divider">
+
+        <div class="account-settings__twofa" id="twofa-section"
+             data-twofa-url="<?= accountEscape($twofaEndpoint) ?>"
+             data-enabled="<?= $twofaEnabled ? 'true' : 'false' ?>"
+             data-masked-email="<?= accountEscape($twofaMaskedEmail) ?>"
+             data-messages="<?= chnJsMessages([
+                 'statusOn' => 'account.twofa_status_on',
+                 'statusOff' => 'account.twofa_status_off',
+                 'enableButton' => 'account.twofa_enable_button',
+                 'disableButton' => 'account.twofa_disable_button',
+                 'enabledSince' => 'account.twofa_enabled_since',
+                 'passwordRequired' => 'account.password_current_required',
+                 'passwordInvalid' => 'account.password_current_invalid',
+                 'codeRequired' => 'account.twofa_code_required',
+                 'codeInvalid' => 'account.twofa_code_invalid',
+                 'codeIncorrect' => 'account.twofa_code_incorrect',
+                 'codeIncorrectRemaining' => 'account.twofa_code_incorrect_remaining',
+                 'codeExpired' => 'account.twofa_code_expired',
+                 'tooManyAttempts' => 'account.twofa_too_many_attempts',
+                 'sessionExpired' => 'account.twofa_session_expired',
+                 'resendCooldown' => 'account.twofa_resend_cooldown',
+                 'resendLimit' => 'account.twofa_resend_limit',
+                 'emailFailed' => 'account.twofa_email_failed',
+                 'resendLabel' => 'account.twofa_resend',
+                 'resendWait' => 'account.twofa_resend_wait',
+                 'resendSent' => 'account.twofa_resend_sent',
+                 'step2Intro' => 'account.twofa_enable_step2_help',
+                 'enabledSuccess' => 'account.twofa_enabled_success',
+                 'disabledSuccess' => 'account.twofa_disabled_success',
+                 'genericError' => 'account.twofa_error',
+             ]) ?>">
+            <div class="account-settings__twofa-head">
+                <h3 class="account-settings__twofa-title"><?= te('account.twofa_title') ?></h3>
+                <span class="account-settings__badge <?= $twofaEnabled ? 'account-settings__badge--on' : 'account-settings__badge--off' ?>"
+                      id="twofa-status-badge"><?= $twofaEnabled ? te('account.twofa_status_on') : te('account.twofa_status_off') ?></span>
+            </div>
+            <p class="account-settings__twofa-desc"><?= te('account.twofa_desc', ['email' => $twofaMaskedEmail]) ?></p>
+            <p class="form-hint account-settings__twofa-meta" id="twofa-enabled-meta" <?= $twofaEnabled && $twofaEnabledDate !== '' ? '' : 'hidden' ?>><?= $twofaEnabled && $twofaEnabledDate !== '' ? te('account.twofa_enabled_since', ['date' => $twofaEnabledDate]) : '' ?></p>
+            <div class="account-settings__buttons">
+                <button class="btn <?= $twofaEnabled ? 'btn--outline' : 'btn--primary' ?>" id="twofa-toggle-btn" type="button"><?= $twofaEnabled ? te('account.twofa_disable_button') : te('account.twofa_enable_button') ?></button>
+            </div>
+            <p class="account-settings__result" id="twofa-page-result" role="status" aria-live="polite"></p>
+        </div>
+
+        <dialog class="account-settings__password" id="twofa-enable-dialog" aria-labelledby="twofa-enable-title" aria-describedby="twofa-enable-desc">
+            <h2 class="card__title" id="twofa-enable-title"><?= te('account.twofa_enable_title') ?></h2>
+            <p id="twofa-enable-desc"><?= te('account.twofa_enable_step1_help', ['email' => $twofaMaskedEmail]) ?></p>
+
+            <form id="twofa-enable-step1" method="post" onsubmit="return false" novalidate>
+                <label class="form-label" for="twofa-enable-password"><?= te('account.password_current') ?></label>
+                <input class="form-control" id="twofa-enable-password" name="current_password" type="password"
+                       autocomplete="current-password" maxlength="255" required aria-describedby="twofa-enable-password-error">
+                <p class="form-error" id="twofa-enable-password-error"></p>
+                <div class="account-settings__buttons">
+                    <button class="btn btn--primary" id="twofa-send-code" type="button"><?= te('account.twofa_send_code') ?></button>
+                    <button class="btn btn--outline" id="twofa-enable-cancel1" type="button"><?= te('account.cancel') ?></button>
+                </div>
+            </form>
+
+            <form id="twofa-enable-step2" method="post" onsubmit="return false" novalidate hidden>
+                <p class="form-hint account-settings__twofa-step2-intro" id="twofa-step2-intro"></p>
+                <label class="form-label" for="twofa-enable-code"><?= te('account.twofa_code_label') ?></label>
+                <input class="form-control account-settings__otp" id="twofa-enable-code" name="code" type="text"
+                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
+                       placeholder="000000" required aria-describedby="twofa-enable-code-hint twofa-enable-code-error">
+                <p class="form-hint" id="twofa-enable-code-hint"><?= te('account.twofa_code_hint') ?></p>
+                <p class="form-error" id="twofa-enable-code-error"></p>
+                <div class="account-settings__buttons">
+                    <button class="btn btn--primary" id="twofa-confirm-enable" type="button"><?= te('account.twofa_confirm_enable') ?></button>
+                    <button class="btn btn--outline" id="twofa-resend-enable" type="button"><?= te('account.twofa_resend') ?></button>
+                    <button class="btn btn--outline" id="twofa-enable-cancel2" type="button"><?= te('account.cancel') ?></button>
+                </div>
+            </form>
+
+            <p class="account-settings__result" id="twofa-enable-result" role="status" aria-live="polite"></p>
+        </dialog>
+
+        <dialog class="account-settings__password" id="twofa-disable-dialog" aria-labelledby="twofa-disable-title" aria-describedby="twofa-disable-desc">
+            <h2 class="card__title" id="twofa-disable-title"><?= te('account.twofa_disable_title') ?></h2>
+            <p id="twofa-disable-desc"><?= te('account.twofa_disable_help') ?></p>
+            <form id="twofa-disable-form" method="post" onsubmit="return false" novalidate>
+                <label class="form-label" for="twofa-disable-password"><?= te('account.password_current') ?></label>
+                <input class="form-control" id="twofa-disable-password" name="current_password" type="password"
+                       autocomplete="current-password" maxlength="255" required aria-describedby="twofa-disable-password-error">
+                <p class="form-error" id="twofa-disable-password-error"></p>
+                <div class="account-settings__buttons">
+                    <button class="btn btn--danger" id="twofa-confirm-disable" type="button"><?= te('account.twofa_confirm_disable') ?></button>
+                    <button class="btn btn--outline" id="twofa-disable-cancel" type="button"><?= te('account.cancel') ?></button>
+                </div>
+                <p class="account-settings__result" id="twofa-disable-result" role="status" aria-live="polite"></p>
             </form>
         </dialog>
     </section>

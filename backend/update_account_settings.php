@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/twofa.php';
 
 $sessionUser = requireRole(['patient', 'doctor', 'healthcare_staff', 'admin'], true);
 $input = chnRequireJsonPost();
@@ -127,6 +128,7 @@ try {
             ':gender' => $adminFields['gender'],
             ':user_id' => $userId,
         ]);
+        chnClearUserTwoFactorChallenges($pdo, $userId);
     } else {
         $updateUser = $pdo->prepare(
             'UPDATE `user` SET phone = :phone WHERE user_id = :user_id'
@@ -171,6 +173,7 @@ try {
 if ($isAdmin) {
     $_SESSION['name'] = $adminFields['name'];
     $_SESSION['surname'] = $adminFields['surname'];
+    unset($_SESSION['twofa_enable_token']);
 }
 
 $languageChanged = false;

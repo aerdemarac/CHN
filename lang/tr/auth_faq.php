@@ -65,4 +65,8 @@ return [
     'faq.session_support.question' => 'Oturumum neden kapandı veya e-postama erişemiyorsam ne yapmalıyım?',
     'faq.session_support.answer' => "Güvenlik nedeniyle 30 dakika işlem yapılmadığında veya tarayıcı kapatıldığında oturum otomatik sonlanır; tekrar giriş yapmanız yeterlidir.\nŞifre sıfırlama bağlantıları yalnızca kayıtlı ve doğrulanmış e-posta adresinize gönderilir. E-postanıza erişemiyorsanız cyprushealthcarenetwork@gmail.com adresinden destek alabilirsiniz.",
     'faq.session_support.keywords' => 'oturum, çıkış, zaman aşımı, 30 dakika, e-posta erişim, destek, iletişim',
+
+    'faq.twofa.question' => 'Giriş yaparken neden 6 haneli doğrulama kodu isteniyor?',
+    'faq.twofa.answer' => "Hesabınızda iki adımlı doğrulama (2FA) etkinleştirilmiştir. E-posta ve şifrenizi girdikten sonra CHN size 5 dakika geçerli tek kullanımlık 6 haneli bir kod gönderir; gelen kutunuzu ve spam / gereksiz klasörünü kontrol edin.\nKod gelmediyse 60 saniye bekleyip \"Kodu yeniden gönder\" seçeneğine tıklayın. Giriş yaptıktan sonra Hesap Ayarları'ndan 2FA'yı istediğiniz zaman açıp kapatabilirsiniz.",
+    'faq.twofa.keywords' => '2fa, iki adımlı, doğrulama kodu, 6 haneli, kod, e-posta kodu, yeniden gönder, otp',
 ];
