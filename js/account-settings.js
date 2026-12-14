@@ -585,7 +585,7 @@
             enablePassword.value = '';
             enablePassword.setAttribute('aria-invalid', 'true');
             enablePasswordError.textContent = tMsg('passwordInvalid');
-            enableResult.textContent = tMsg('passwordInvalid');
+            enableResult.textContent = '';
             enablePassword.focus();
         } else if (res.error === 'RESEND_COOLDOWN') {
             enableResult.textContent = tMsg('resendCooldown', { seconds: Number(res.data.retry_after ?? 60) });
@@ -648,7 +648,7 @@
             enableCode.value = '';
             enableCode.setAttribute('aria-invalid', 'true');
             enableCodeError.textContent = text;
-            enableResult.textContent = text;
+            enableResult.textContent = '';
             enableCode.focus();
             return;
         }
@@ -756,7 +756,7 @@
             disablePassword.value = '';
             disablePassword.setAttribute('aria-invalid', 'true');
             disablePasswordError.textContent = tMsg('passwordInvalid');
-            disableResult.textContent = tMsg('passwordInvalid');
+            disableResult.textContent = '';
             disablePassword.focus();
         } else {
             disableResult.textContent = tMsg('genericError');
