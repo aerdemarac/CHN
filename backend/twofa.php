@@ -1,54 +1,15 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/env.php';
 require_once __DIR__ . '/mailer.php';
 
-/**
- * Return validated 2FA configuration values from .env with safe defaults.
- *
- * @return array{ttl: int, max_attempts: int, resend_cooldown: int, max_resends: int}
- */
-function chnTwoFactorConfig(): array
-{
-    loadChnEnv();
-
-    $ttl = (int) (getenv('TWOFA_CODE_TTL') ?: 300);
-    $maxAttempts = (int) (getenv('TWOFA_MAX_ATTEMPTS') ?: 5);
-    $resendCooldown = (int) (getenv('TWOFA_RESEND_COOLDOWN') ?: 60);
-    $maxResends = (int) (getenv('TWOFA_MAX_RESENDS') ?: 3);
-
-    return [
-        'ttl' => max(60, min(900, $ttl)),
-        'max_attempts' => max(3, min(10, $maxAttempts)),
-        'resend_cooldown' => max(15, min(300, $resendCooldown)),
-        'max_resends' => max(1, min(10, $maxResends)),
-    ];
-}
+const CHN_2FA_CODE_TTL = 300;       // 5 minutes
+const CHN_2FA_MAX_ATTEMPTS = 5;     // 5 wrong attempts
+const CHN_2FA_RESEND_COOLDOWN = 60; // 60 seconds between emails
+const CHN_2FA_MAX_RESENDS = 3;      // max 3 resends per login/setup
 
 /**
- * Derive the server-side HMAC pepper for hashing 2FA verification codes.
- */
-function chnTwoFactorSecret(): string
-{
-    loadChnEnv();
-    $configured = (string) (getenv('TWOFA_SECRET') ?: getenv('APP_SECRET') ?: '');
-    if ($configured !== '' && $configured !== 'change-this-twofa-hmac-secret-key') {
-        return $configured;
-    }
-
-    return hash(
-        'sha256',
-        'chn-twofa-v1|'
-        . (string) (getenv('DB_PASS') ?: '') . '|'
-        . (string) (getenv('SMTP_PASSWORD') ?: '') . '|'
-        . (string) (getenv('GEMINI_API_KEY') ?: '') . '|'
-        . dirname(__DIR__)
-    );
-}
-
-/**
- * Generate a cryptographically secure 6-digit numeric OTP code.
+ * Generate a 6-digit numeric OTP code using PHP's CSPRNG.
  */
 function chnGenerateTwoFactorCode(): string
 {
@@ -56,41 +17,15 @@ function chnGenerateTwoFactorCode(): string
 }
 
 /**
- * Generate a 256-bit random session-bound challenge token and its SHA-256 DB hash.
- *
- * @return array{raw: string, hash: string}
- */
-function chnGenerateTwoFactorChallengeToken(): array
-{
-    $raw = bin2hex(random_bytes(32));
-    return [
-        'raw' => $raw,
-        'hash' => hash('sha256', $raw),
-    ];
-}
-
-/**
- * Compute keyed HMAC-SHA256 digest of a 2FA OTP bound to user, purpose, and challenge token.
- */
-function chnHashTwoFactorCode(int $userId, string $purpose, string $challengeTokenHash, string $code): string
-{
-    return hash_hmac(
-        'sha256',
-        "{$userId}|{$purpose}|{$challengeTokenHash}|{$code}",
-        chnTwoFactorSecret()
-    );
-}
-
-/**
  * Validate that a submitted OTP code is strictly 6 ASCII digits.
  */
-function chnIsValidTwoFactorCodeFormat(string $code): bool
+function chnIsValidTwoFactorCode(string $code): bool
 {
     return preg_match('/^\d{6}$/', $code) === 1;
 }
 
 /**
- * Mask an email address for display during 2FA (e.g., j***e@example.com).
+ * Mask an email address for display during 2FA (e.g., j****e@example.com).
  */
 function chnMaskEmail(string $email): string
 {
@@ -116,36 +51,53 @@ function chnMaskEmail(string $email): string
 }
 
 /**
- * Delete expired 2FA challenges whose cooldown window has elapsed, using PHP clock.
+ * Store (insert or replace) a user's single active hashed 2FA code.
  */
-function chnPurgeExpiredTwoFactorChallenges(PDO $pdo, ?int $now = null): void
-{
-    $nowTs = $now ?? time();
-    $config = chnTwoFactorConfig();
-    $cooldownCutoff = date('Y-m-d H:i:s', $nowTs - $config['resend_cooldown']);
+function chnStoreTwoFactorCode(
+    PDO $pdo,
+    int $userId,
+    string $purpose,
+    string $code,
+    int $now,
+    int $resendCount = 0,
+    int $attempts = 0
+): void {
+    $codeHash = password_hash($code, PASSWORD_DEFAULT);
     $stmt = $pdo->prepare(
-        'DELETE FROM `user_2fa_challenge`
-         WHERE expires_at <= :now AND last_sent_at <= :cooldown_cutoff'
+        'INSERT INTO `user_2fa_code`
+            (user_id, purpose, code_hash, attempts, resend_count, last_sent_at, expires_at)
+         VALUES
+            (:user_id, :purpose, :code_hash, :attempts, :resend_count, :last_sent_at, :expires_at)
+         ON DUPLICATE KEY UPDATE
+            purpose = VALUES(purpose),
+            code_hash = VALUES(code_hash),
+            attempts = VALUES(attempts),
+            resend_count = VALUES(resend_count),
+            last_sent_at = VALUES(last_sent_at),
+            expires_at = VALUES(expires_at)'
     );
     $stmt->execute([
-        ':now' => date('Y-m-d H:i:s', $nowTs),
-        ':cooldown_cutoff' => $cooldownCutoff,
+        ':user_id' => $userId,
+        ':purpose' => $purpose,
+        ':code_hash' => $codeHash,
+        ':attempts' => $attempts,
+        ':resend_count' => $resendCount,
+        ':last_sent_at' => date('Y-m-d H:i:s', $now),
+        ':expires_at' => date('Y-m-d H:i:s', $now + CHN_2FA_CODE_TTL),
     ]);
 }
 
 /**
- * Hard-delete 2FA challenges for a specific user (optionally scoped to one purpose).
+ * Hard-delete a user's active 2FA code (optionally scoped to one purpose).
  */
-function chnClearUserTwoFactorChallenges(PDO $pdo, int $userId, ?string $purpose = null): void
+function chnClearTwoFactorCode(PDO $pdo, int $userId, ?string $purpose = null): void
 {
     if ($userId <= 0) {
         return;
     }
 
     if ($purpose !== null) {
-        $stmt = $pdo->prepare(
-            'DELETE FROM `user_2fa_challenge` WHERE user_id = :user_id AND purpose = :purpose'
-        );
+        $stmt = $pdo->prepare('DELETE FROM `user_2fa_code` WHERE user_id = :user_id AND purpose = :purpose');
         $stmt->execute([
             ':user_id' => $userId,
             ':purpose' => $purpose,
@@ -153,47 +105,34 @@ function chnClearUserTwoFactorChallenges(PDO $pdo, int $userId, ?string $purpose
         return;
     }
 
-    $stmt = $pdo->prepare('DELETE FROM `user_2fa_challenge` WHERE user_id = :user_id');
+    $stmt = $pdo->prepare('DELETE FROM `user_2fa_code` WHERE user_id = :user_id');
     $stmt->execute([':user_id' => $userId]);
 }
 
 /**
- * Inspect $_SESSION['pending_2fa'] and return active login-challenge UI metadata if valid.
- * Automatically clears stale or invalid session state.
+ * Return active login-2FA metadata for $_SESSION['pending_2fa_user_id'], or null if none/expired.
  *
  * @return array{masked_email: string, expires_in: int, resend_cooldown: int, resends_remaining: int}|null
  */
-function chnGetActivePendingLoginChallenge(PDO $pdo): ?array
+function chnGetPendingLoginTwoFactor(PDO $pdo): ?array
 {
-    $pending = $_SESSION['pending_2fa'] ?? null;
-    if (!is_array($pending)) {
+    $userId = (int) ($_SESSION['pending_2fa_user_id'] ?? 0);
+    if ($userId <= 0) {
         return null;
     }
 
-    $userId = (int) ($pending['user_id'] ?? 0);
-    $rawToken = is_string($pending['token'] ?? null) ? $pending['token'] : '';
-    if ($userId <= 0 || preg_match('/^[a-f0-9]{64}$/', $rawToken) !== 1) {
-        unset($_SESSION['pending_2fa']);
-        return null;
-    }
-
-    $config = chnTwoFactorConfig();
     $now = time();
-    $tokenHash = hash('sha256', $rawToken);
 
     try {
         $stmt = $pdo->prepare(
-            'SELECT c.challenge_id, c.resend_count, c.last_sent_at, c.expires_at,
+            'SELECT c.resend_count, c.last_sent_at, c.expires_at,
                     u.email, u.verify, u.is_banned, u.two_factor_enabled, u.locked_until
-             FROM `user_2fa_challenge` c
+             FROM `user_2fa_code` c
              INNER JOIN `user` u ON u.user_id = c.user_id
-             WHERE c.challenge_token_hash = :token_hash
-               AND c.user_id = :user_id
-               AND c.purpose = :purpose
+             WHERE c.user_id = :user_id AND c.purpose = :purpose
              LIMIT 1'
         );
         $stmt->execute([
-            ':token_hash' => $tokenHash,
             ':user_id' => $userId,
             ':purpose' => 'login',
         ]);
@@ -204,7 +143,7 @@ function chnGetActivePendingLoginChallenge(PDO $pdo): ?array
     }
 
     if ($row === false) {
-        unset($_SESSION['pending_2fa']);
+        unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_at']);
         return null;
     }
 
@@ -220,34 +159,31 @@ function chnGetActivePendingLoginChallenge(PDO $pdo): ?array
         || $isLocked
     ) {
         try {
-            $del = $pdo->prepare('DELETE FROM `user_2fa_challenge` WHERE challenge_id = :id');
-            $del->execute([':id' => (int) $row['challenge_id']]);
+            chnClearTwoFactorCode($pdo, $userId, 'login');
         } catch (Throwable $e) {
             chnLogError('Pending 2FA cleanup error: ' . $e->getMessage());
         }
-        unset($_SESSION['pending_2fa']);
+        unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_at']);
         return null;
     }
 
     $lastSent = strtotime((string) $row['last_sent_at']);
-    $elapsed = $lastSent !== false ? max(0, $now - $lastSent) : $config['resend_cooldown'];
-    $cooldownRemaining = max(0, $config['resend_cooldown'] - $elapsed);
-    $resendsRemaining = max(0, $config['max_resends'] - (int) $row['resend_count']);
+    $elapsed = $lastSent !== false ? max(0, $now - $lastSent) : CHN_2FA_RESEND_COOLDOWN;
 
     return [
         'masked_email' => chnMaskEmail((string) $row['email']),
         'expires_in' => max(1, $expiresAt - $now),
-        'resend_cooldown' => $cooldownRemaining,
-        'resends_remaining' => $resendsRemaining,
+        'resend_cooldown' => max(0, CHN_2FA_RESEND_COOLDOWN - $elapsed),
+        'resends_remaining' => max(0, CHN_2FA_MAX_RESENDS - (int) $row['resend_count']),
     ];
 }
 
 /**
- * Send a branded 6-digit OTP email for login verification or 2FA activation.
+ * Send a branded 6-digit OTP email for login verification or Account Settings setup.
  */
-function chnSendTwoFactorCodeEmail(array $recipient, string $code, string $purpose, int $ttlSeconds): bool
+function chnSendTwoFactorCodeEmail(array $recipient, string $code, string $purpose): bool
 {
-    $minutes = max(1, (int) ceil($ttlSeconds / 60));
+    $minutes = max(1, (int) ceil(CHN_2FA_CODE_TTL / 60));
     $name = trim(((string) ($recipient['name'] ?? '')) . ' ' . ((string) ($recipient['surname'] ?? '')));
 
     if ($purpose === 'enable') {

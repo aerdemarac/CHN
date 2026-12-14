@@ -50,11 +50,10 @@ function chnStartSession(): void
         if (is_string($langCookie) && in_array($langCookie, ['en', 'tr', 'ru'], true)) {
             $_SESSION['lang'] = $langCookie;
         }
-    } elseif (isset($_SESSION['pending_2fa']) && is_array($_SESSION['pending_2fa'])) {
-        $twofaTtl = max(60, min(900, (int) (getenv('TWOFA_CODE_TTL') ?: 300)));
-        $createdAt = (int) ($_SESSION['pending_2fa']['created_at'] ?? 0);
-        if ($createdAt <= 0 || (time() - $createdAt) > ($twofaTtl + 60)) {
-            unset($_SESSION['pending_2fa']);
+    } elseif (isset($_SESSION['pending_2fa_user_id'])) {
+        $createdAt = (int) ($_SESSION['pending_2fa_at'] ?? 0);
+        if ($createdAt <= 0 || (time() - $createdAt) > 360) {
+            unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_at']);
         }
     }
 }

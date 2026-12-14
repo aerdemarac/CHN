@@ -161,7 +161,7 @@ try {
     $updateStmt->execute($params);
 
     if ($updatePassword || strcasecmp((string) $existing['email'], $email) !== 0) {
-        chnClearUserTwoFactorChallenges($pdo, $userId);
+        chnClearTwoFactorCode($pdo, $userId);
     }
 
     if ($role === 'doctor') {

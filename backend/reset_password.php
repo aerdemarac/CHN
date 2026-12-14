@@ -62,7 +62,7 @@ try {
         ':user_id' => (int) $user['user_id'],
     ]);
 
-    chnClearUserTwoFactorChallenges($pdo, (int) $user['user_id']);
+    chnClearTwoFactorCode($pdo, (int) $user['user_id']);
     chnCreateNotification($pdo, (int) $user['user_id'], 'Your CHN password was changed.');
     $pdo->commit();
 } catch (Throwable $e) {

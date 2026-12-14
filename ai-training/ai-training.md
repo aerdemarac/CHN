@@ -132,7 +132,7 @@ Opening a page your role may not use (e.g. by typing its address) sends you back
 - Badge = total number of notifications (99+ above 99). There is no "mark as read": each counts until removed.
 - The panel lists the newest 20. **×** deletes one for good; **Clear all** (TR "Tümünü temizle", RU "Очистить все") deletes all for good.
 - Notifications have no date and no link; clicking the text does nothing. They appear when a page is opened or reloaded (no live refresh).
-- Created for: **Patient** — appointment booked, rescheduled, cancelled by the doctor or completed; a doctor opens a case for you; case closed / reopened; triage color changed; diagnosis or treatment added; treatment completed; feedback answered; your emergency request taken over or resolved. **Everyone** — your password was changed; your account was created by an administrator. **Doctor** — new booking with you, reschedule, patient cancellation; a patient opens a case assigned to you. **Healthcare staff** — every new emergency alert. **Admin** — every new feedback message.
+- Created for: **Patient** — appointment booked, rescheduled, cancelled by the doctor or completed; a doctor opens a case for you; case closed / reopened; triage color changed; diagnosis or treatment added; treatment completed; feedback answered; your emergency request taken over or resolved. **Everyone** — your password was changed; two-factor authentication was enabled or disabled; your account was created by an administrator. **Doctor** — new booking with you, reschedule, patient cancellation; a patient opens a case assigned to you. **Healthcare staff** — every new emergency alert. **Admin** — every new feedback message.
 
 **Account menu and logout**
 - Click your name / initials → **Account Settings** or **Log out** (red). Log out returns to the Login page.
@@ -161,7 +161,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 
 **Login** — heading **Welcome back** (TR "Tekrar hoş geldiniz", RU "С возвращением")
 - **Email address**, **Password** (eye button shows / hides it), **Log in** (TR "Giriş yap", RU "Войти"), link **Register** (TR "Kayıt olun", RU "Зарегистрироваться").
-- **Two-factor verification (optional, off by default):** if the user turned on **Two-factor authentication (Email)** in **Account Settings**, entering email and password opens a second step on the same page asking for a **6-digit verification code** emailed to their address (valid 5 minutes; **Verify & log in** / TR "Doğrula ve giriş yap" / RU "Подтвердить и войти", **Resend code** after 60 seconds, or **Back to log in**).
+- **Two-factor verification (optional, off by default):** if the user turned on **Two-factor authentication (Email)** in **Account Settings**, entering email and password opens a second step on the same page asking for a **6-digit verification code** emailed to their address (valid 5 minutes; **Verify & log in** / TR "Doğrula ve giriş yap" / RU "Подтвердить и войти", **Resend code** / TR "Kodu yeniden gönder" / RU "Отправить код снова" after 60 seconds, or **Back to log in** / TR "Giriş sayfasına dön" / RU "Вернуться ко входу"). It is required on every sign-in while enabled (no "Trust this device" or "Remember me") and uses email codes only (no SMS or authenticator apps).
 - **Forgot password?** (TR "Şifrenizi mi unuttunuz?", RU "Забыли пароль?") opens the Forgot Password page: enter the verified account email to receive a one-time password reset link by email (valid 30 minutes) that opens the Reset Password page. No "Remember me".
 - One login page for every role; success opens the **Dashboard** for that role.
 - Messages users may quote: "This account is not verified. Please check your inbox for the verification email." · "Incorrect email or password." · "Too many failed login attempts. Please try again in 15 minutes." · "This account has been suspended by an administrator. Check your inbox to see the reason." · "Something went wrong. Please try again later." (server) · "Could not reach the server. Check your connection and try again."
@@ -180,7 +180,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 - Phone: digits, optional leading +, spaces / brackets / hyphens allowed; at least 7 digits; at most 16 characters including the + after cleaning.
 - Full address: enter the street, building number and city (max 255 characters). Use Latin / Turkish letters, digits, spaces and , . - / : # ' ( ). The saved address is available in **Account Settings** and on the **Emergency** page.
 - Password: at least 8 characters with a letter and a digit; confirm must match.
-- **Lockout:** 5 wrong passwords in a row lock the account for **15 minutes**; while locked even the correct password fails. After the wait, type the password carefully.
+- **Lockout:** 5 wrong passwords in a row (or 5 wrong 2FA verification codes in a row) lock the account for **15 minutes**; while locked even the correct password fails. After the wait, type carefully.
 - An unverified account cannot sign in. Only an admin can suspend (ban) an account, usually after emergency misuse.
 - Forgotten password: use **Forgot password?** on the Login page to request a one-time reset link by email (verified, non-banned accounts); an admin can also set a new password in **User Management**; a signed-in user changes it in **Account Settings**.
 
@@ -197,6 +197,8 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 - **"The verification link says invalid or already used"** → it works once → if you clicked it before, you are already verified: just log in.
 - **"Incorrect email or password"** → check spelling, use the eye button, check Caps Lock → after 5 wrong tries the account locks for 15 minutes.
 - **"Too many failed attempts"** → wait 15 minutes, then type the correct password carefully; one more mistake locks it again.
+- **"It asks for a 6-digit verification code when I log in"** → 2FA is enabled on your account → open your email inbox (and spam / junk folder), find "Your CHN login verification code", enter the 6-digit code within 5 minutes, and click **Verify & log in**.
+- **"I didn't receive the 6-digit login code"** → check spam / junk → wait 60 seconds and click **Resend code** (up to 3 resends); if expired, click **Back to log in** and sign in again.
 - **"I forgot my password"** → click **Forgot password?** on the Login page, enter your email, and open the one-time reset link sent to your inbox (valid 30 minutes; check spam/junk too) → if your account is not verified or you still have trouble, contact an administrator.
 - **"Registration only says Something went wrong"** → usually the email is already registered, or a name has letters like é or Cyrillic → try logging in with that email, or write the name in English / Turkish letters.
 - **"My T.C. Kimlik No is rejected"** → 11 digits, not starting with 0, real check digits → re-type it; non-Turkish citizens choose their real nationality and enter a passport / ID number.
@@ -399,9 +401,9 @@ All signed-in users. Patients, doctors and staff send feedback, suggestions or c
 All signed-in users. **Not in the left menu**: click your name / initials at the top right → **Account Settings** (TR "Hesap Ayarları", RU "Настройки аккаунта").
 
 **What each role can change**
-- **Patient:** **Phone number**, **Full address**, language, password. Name, email, date of birth, nationality, gender are read-only.
-- **Doctor / healthcare staff:** **Phone number**, language, password (no address field).
-- **Admin:** first and last name, email, phone, date of birth, nationality, gender, language, password (no address). "This email address is already in use." if taken.
+- **Patient:** **Phone number**, **Full address**, language, password, two-factor authentication (2FA). Name, email, date of birth, nationality, gender are read-only.
+- **Doctor / healthcare staff:** **Phone number**, language, password, two-factor authentication (2FA) (no address field).
+- **Admin:** first and last name, email, phone, date of birth, nationality, gender, language, password, two-factor authentication (2FA) (no address). "This email address is already in use." if taken.
 - **Nationality** shows the country name in English (e.g. "Northern Cyprus", "Türkiye"), never a code. The admin picks it from a list (Northern Cyprus and Türkiye first).
 - Read-only details can only be corrected by an administrator (User Management); ask via **Feedback & Support**. Nobody can change their role or delete their account here.
 
@@ -409,9 +411,9 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 - **Preferred language**: English / Türkçe / Русский — same setting as the top bar EN / TR / RU, stored **per browser**.
 - **Save Changes** (TR "Değişiklikleri kaydet", RU "Сохранить изменения") saves phone, address and language together ("Changes saved successfully."). **Cancel changes** restores the values from when the page was opened. Leaving with unsaved changes triggers a browser warning.
 - **Security** → **Change Password** (TR "Şifreyi değiştir", RU "Сменить пароль") → **Current password** + **New password** + **Confirm new password** → **Save password**. **At least 8 characters with a letter and a number**; new password must be different from the current password, new password boxes must match, and the current password is verified; you stay signed in. You get a bell notification and an email "Your CHN password was changed"; if you did not change it yourself, contact an administrator / CHN support at once.
-- **Security** → **Two-factor authentication (Email)** (TR "İki adımlı doğrulama (E-posta)", RU "Двухфакторная аутентификация (Эл. почта)") — **off by default** and can **only** be turned on or off here in **Account Settings** (available to every role):
-  - **Turn on:** click **Enable 2FA** (TR "2FA'yı etkinleştir", RU "Включить 2FA") → enter **Current password** → **Send verification code** → check email for the 6-digit code (valid 5 minutes) → enter it and click **Verify & enable 2FA**. You receive a bell notification and confirmation email.
-  - **Turn off:** click **Disable 2FA** (TR "2FA'yı kapat", RU "Отключить 2FA") → enter **Current password** → **Disable 2FA**. You receive a bell notification and security alert email.
+- **Security** → **Two-factor authentication (Email)** (TR "İki adımlı doğrulama (E-posta)", RU "Двухфакторная аутентификация (Эл. почта)") — **off by default** and can **only** be turned on or off here in **Account Settings** by the account owner (available to every role; administrators cannot toggle 2FA for other users):
+  - **Turn on:** click **Enable 2FA** (TR "2FA'yı etkinleştir", RU "Включить 2FA") → enter **Current password** → click **Send verification code** (TR "Doğrulama kodu gönder", RU "Отправить код подтверждения") → check email for the 6-digit code (valid 5 minutes; **Resend code** available after 60 seconds) → enter it and click **Verify & enable 2FA** (TR "Doğrula ve etkinleştir", RU "Подтвердить и включить 2FA"). You receive a bell notification and confirmation email.
+  - **Turn off:** click **Disable 2FA** (TR "2FA'yı kapat", RU "Отключить 2FA") → enter **Current password** → click **Disable 2FA** (no email verification code is needed to turn it off). You receive a bell notification and security alert email.
 
 **Rules**
 - Phone: optional; digits with optional +; spaces / brackets / hyphens removed on save; at least 7 digits; max 16 characters incl. +. Empty + save removes it.
@@ -425,6 +427,9 @@ All signed-in users. **Not in the left menu**: click your name / initials at the
 - **"My address is rejected"** → Cyrillic, emojis, curly quotes or symbols like & → use Latin letters, digits and , . - / : # ' ( ).
 - **"The new password is not accepted"** → at least 8 characters with a letter and a number, same in both boxes.
 - **"Wrong language on another device"** → the choice is per browser → choose it again there.
+- **"How do I turn 2FA on or off?"** → top right name or initials → **Account Settings** → **Security** → **Enable 2FA** (requires current password + 6-digit email code) or **Disable 2FA** (requires current password only).
+- **"Can I use an authenticator app or SMS for 2FA?"** → no; CHN two-factor authentication uses 6-digit codes sent to your account email address only.
+- **"I didn't receive the 2FA setup code"** → check your spam / junk folder, wait 60 seconds and click **Resend code**; until you verify the code, 2FA stays off so your account will not be locked out.
 
 ## Emergency request page
 

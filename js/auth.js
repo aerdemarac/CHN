@@ -190,7 +190,7 @@ function initLoginForm() {
             }
 
             const cleanCode = twofaCodeInput.value.replace(/\s+/g, '');
-            const result = await sendForm(twofaForm, { code: cleanCode });
+            const result = await sendForm(twofaForm, { action: 'verify', code: cleanCode });
 
             if (result.ok) {
                 stopResendTimer();
@@ -230,7 +230,7 @@ function initLoginForm() {
             twofaResendBtn.disabled = true;
             twofaResendBtn.setAttribute('aria-busy', 'true');
 
-            const result = await postJson(twofaForm.dataset.resendEndpoint, {});
+            const result = await postJson(twofaForm.dataset.resendEndpoint, { action: 'resend' });
             twofaResendBtn.removeAttribute('aria-busy');
 
             if (result.ok) {
@@ -274,7 +274,7 @@ function initLoginForm() {
     if (twofaCancelBtn && twofaForm) {
         twofaCancelBtn.addEventListener('click', async () => {
             twofaCancelBtn.disabled = true;
-            await postJson(twofaForm.dataset.cancelEndpoint, {});
+            await postJson(twofaForm.dataset.cancelEndpoint, { action: 'cancel' });
             twofaCancelBtn.disabled = false;
             exitTwoFactorStep();
         });

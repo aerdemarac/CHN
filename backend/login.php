@@ -19,12 +19,9 @@ if (!chnIsValidEmail($email) || $password === '') {
 loadChnEnv();
 $maxAttempts = (int) (getenv('LOGIN_MAX_ATTEMPTS') ?: 5);
 $lockoutSeconds = (int) (getenv('LOGIN_LOCKOUT_TIME') ?: 900);
-$twofaConfig = chnTwoFactorConfig();
 $now = time();
 
 $requiresTwoFactor = false;
-$twofaChallengeId = 0;
-$twofaRawToken = '';
 $twofaCode = '';
 
 try {
@@ -92,12 +89,7 @@ try {
         $requiresTwoFactor = true;
 
         $recentStmt = $pdo->prepare(
-            'SELECT challenge_id, last_sent_at
-             FROM `user_2fa_challenge`
-             WHERE user_id = :user_id AND purpose = :purpose
-             ORDER BY challenge_id DESC
-             LIMIT 1
-             FOR UPDATE'
+            'SELECT last_sent_at FROM `user_2fa_code` WHERE user_id = :user_id AND purpose = :purpose LIMIT 1 FOR UPDATE'
         );
         $recentStmt->execute([
             ':user_id' => $userId,
@@ -107,7 +99,7 @@ try {
         if ($recent !== false) {
             $lastSentTs = strtotime((string) $recent['last_sent_at']);
             if ($lastSentTs !== false) {
-                $retryAfter = ($lastSentTs + $twofaConfig['resend_cooldown']) - $now;
+                $retryAfter = ($lastSentTs + CHN_2FA_RESEND_COOLDOWN) - $now;
                 if ($retryAfter > 0) {
                     $pdo->commit();
                     chnJsonError(
@@ -120,34 +112,10 @@ try {
             }
         }
 
-        chnPurgeExpiredTwoFactorChallenges($pdo, $now);
-        chnClearUserTwoFactorChallenges($pdo, $userId, 'login');
-
-        $tokenPair = chnGenerateTwoFactorChallengeToken();
-        $twofaRawToken = $tokenPair['raw'];
         $twofaCode = chnGenerateTwoFactorCode();
-        $codeHash = chnHashTwoFactorCode($userId, 'login', $tokenPair['hash'], $twofaCode);
-        $nowSql = date('Y-m-d H:i:s', $now);
-        $expiresSql = date('Y-m-d H:i:s', $now + $twofaConfig['ttl']);
+        chnStoreTwoFactorCode($pdo, $userId, 'login', $twofaCode, $now);
 
-        $insStmt = $pdo->prepare(
-            'INSERT INTO `user_2fa_challenge`
-                (user_id, purpose, challenge_token_hash, code_hash, attempts, resend_count, last_sent_at, expires_at, created_at)
-             VALUES
-                (:user_id, :purpose, :token_hash, :code_hash, 0, 0, :last_sent_at, :expires_at, :created_at)'
-        );
-        $insStmt->execute([
-            ':user_id' => $userId,
-            ':purpose' => 'login',
-            ':token_hash' => $tokenPair['hash'],
-            ':code_hash' => $codeHash,
-            ':last_sent_at' => $nowSql,
-            ':expires_at' => $expiresSql,
-            ':created_at' => $nowSql,
-        ]);
-        $twofaChallengeId = (int) $pdo->lastInsertId();
-
-        // Keep failed_attempts intact until Step 2 (OTP verification) succeeds.
+        // Keep failed_attempts intact until Step 2 succeeds.
         $pdo->commit();
     } else {
         $resetStmt = $pdo->prepare(
@@ -166,15 +134,13 @@ try {
 }
 
 if ($requiresTwoFactor) {
-    $sent = chnSendTwoFactorCodeEmail($user, $twofaCode, 'login', $twofaConfig['ttl']);
-    if (!$sent) {
+    if (!chnSendTwoFactorCodeEmail($user, $twofaCode, 'login')) {
         try {
-            $del = $pdo->prepare('DELETE FROM `user_2fa_challenge` WHERE challenge_id = :id');
-            $del->execute([':id' => $twofaChallengeId]);
+            chnClearTwoFactorCode($pdo, (int) $user['user_id'], 'login');
         } catch (Throwable $e) {
             chnLogError('2FA failed-send cleanup error: ' . $e->getMessage());
         }
-        unset($_SESSION['pending_2fa']);
+        unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_at']);
         chnJsonError(
             'TWOFA_EMAIL_FAILED',
             'Unable to send verification code right now. Please try again later.',
@@ -182,29 +148,26 @@ if ($requiresTwoFactor) {
         );
     }
 
-    // Pre-authentication session isolation: NEVER populate user_id or role yet.
+    // Pre-auth isolation: NEVER set user_id or role until the 6-digit code is verified.
     unset($_SESSION['user_id'], $_SESSION['role'], $_SESSION['name'], $_SESSION['surname'], $_SESSION['last_activity']);
     session_regenerate_id(true);
-    $_SESSION['pending_2fa'] = [
-        'user_id' => (int) $user['user_id'],
-        'token' => $twofaRawToken,
-        'created_at' => $now,
-    ];
+    $_SESSION['pending_2fa_user_id'] = (int) $user['user_id'];
+    $_SESSION['pending_2fa_at'] = $now;
 
     chnJsonSuccess(
         [
             'two_factor_required' => true,
             'masked_email' => chnMaskEmail((string) $user['email']),
-            'expires_in' => $twofaConfig['ttl'],
-            'resend_cooldown' => $twofaConfig['resend_cooldown'],
-            'resends_remaining' => $twofaConfig['max_resends'],
+            'expires_in' => CHN_2FA_CODE_TTL,
+            'resend_cooldown' => CHN_2FA_RESEND_COOLDOWN,
+            'resends_remaining' => CHN_2FA_MAX_RESENDS,
         ],
         'Verification code sent to your email.',
         200
     );
 }
 
-unset($_SESSION['pending_2fa']);
+unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_at']);
 session_regenerate_id(true);
 $_SESSION['user_id'] = (int) $user['user_id'];
 $_SESSION['role'] = (string) $user['role'];

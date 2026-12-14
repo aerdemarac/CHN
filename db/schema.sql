@@ -399,25 +399,20 @@ CREATE TABLE `notification` (
     REFERENCES `user` (`user_id`) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 20. USER_2FA_CHALLENGE: transient email-OTP challenges for login and Account Settings enrollment.
--- Never store plaintext OTP codes or raw session tokens; store SHA-256 / HMAC-SHA256 digests only.
--- Rows are hard-deleted immediately upon verification, cancellation, replacement, or expiry.
-CREATE TABLE `user_2fa_challenge` (
-  `challenge_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+-- 20. USER_2FA_CODE: one active email-OTP code per user for login or Account Settings activation.
+-- Stores PHP password_hash() output only (no plaintext codes, no extra secrets/tokens).
+-- Rows are hard-deleted immediately after verification, cancellation, or expiry.
+CREATE TABLE `user_2fa_code` (
   `user_id` INT NOT NULL,
   `purpose` ENUM('login','enable') NOT NULL,
-  `challenge_token_hash` CHAR(64) NOT NULL,
-  `code_hash` CHAR(64) NOT NULL,
+  `code_hash` VARCHAR(255) NOT NULL,
   `attempts` TINYINT UNSIGNED NOT NULL DEFAULT 0,
   `resend_count` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-  `last_sent_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_sent_at` DATETIME NOT NULL,
   `expires_at` DATETIME NOT NULL,
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`challenge_id`),
-  UNIQUE KEY `uq_2fa_challenge_token` (`challenge_token_hash`),
-  KEY `idx_2fa_user_purpose` (`user_id`, `purpose`),
+  PRIMARY KEY (`user_id`),
   KEY `idx_2fa_expires_at` (`expires_at`),
-  CONSTRAINT `fk_2fa_challenge_user` FOREIGN KEY (`user_id`)
+  CONSTRAINT `fk_2fa_code_user` FOREIGN KEY (`user_id`)
     REFERENCES `user` (`user_id`) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

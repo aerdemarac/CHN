@@ -11,7 +11,7 @@ chnRequireJsonPost();
 $logoutUserId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
 if ($logoutUserId > 0) {
     try {
-        chnClearUserTwoFactorChallenges(chnGetPdo(), $logoutUserId, 'enable');
+        chnClearTwoFactorCode(chnGetPdo(), $logoutUserId, 'enable');
     } catch (Throwable $e) {
         chnLogError('Logout 2FA cleanup error: ' . $e->getMessage());
     }

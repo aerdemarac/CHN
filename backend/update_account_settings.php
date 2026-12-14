@@ -128,7 +128,7 @@ try {
             ':gender' => $adminFields['gender'],
             ':user_id' => $userId,
         ]);
-        chnClearUserTwoFactorChallenges($pdo, $userId);
+        chnClearTwoFactorCode($pdo, $userId);
     } else {
         $updateUser = $pdo->prepare(
             'UPDATE `user` SET phone = :phone WHERE user_id = :user_id'
@@ -173,7 +173,6 @@ try {
 if ($isAdmin) {
     $_SESSION['name'] = $adminFields['name'];
     $_SESSION['surname'] = $adminFields['surname'];
-    unset($_SESSION['twofa_enable_token']);
 }
 
 $languageChanged = false;

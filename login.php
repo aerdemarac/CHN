@@ -9,9 +9,9 @@ require_once __DIR__ . '/include/i18n.php';
 chnStartSession();
 
 $pendingTwofa = null;
-if (!empty($_SESSION['pending_2fa'])) {
+if (!empty($_SESSION['pending_2fa_user_id'])) {
     try {
-        $pendingTwofa = chnGetActivePendingLoginChallenge(chnGetPdo());
+        $pendingTwofa = chnGetPendingLoginTwoFactor(chnGetPdo());
     } catch (Throwable $e) {
         chnLogError('Login page pending 2FA check error: ' . $e->getMessage());
         $pendingTwofa = null;
@@ -110,8 +110,8 @@ $isTwofaActive = $pendingTwofa !== null;
                   data-masked-email="<?= htmlspecialchars((string) ($pendingTwofa['masked_email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                   data-resend-cooldown="<?= (int) ($pendingTwofa['resend_cooldown'] ?? 0) ?>"
                   data-resends-remaining="<?= (int) ($pendingTwofa['resends_remaining'] ?? 0) ?>"
-                  data-resend-endpoint="backend/resend_2fa.php"
-                  data-cancel-endpoint="backend/cancel_2fa.php"
+                  data-resend-endpoint="backend/verify_2fa.php"
+                  data-cancel-endpoint="backend/verify_2fa.php"
                   data-messages="<?= chnJsMessages([
                       'code_required' => 'twofa.code_required',
                       'code_invalid' => 'twofa.code_invalid',

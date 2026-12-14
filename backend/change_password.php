@@ -63,7 +63,7 @@ try {
         ':password' => $passwordHash,
         ':user_id' => $sessionUser['user_id'],
     ]);
-    chnClearUserTwoFactorChallenges($pdo, $sessionUser['user_id']);
+    chnClearTwoFactorCode($pdo, $sessionUser['user_id']);
     chnCreateNotification($pdo, $sessionUser['user_id'], 'Your CHN password was changed.');
     $pdo->commit();
 } catch (Throwable $e) {
@@ -74,7 +74,6 @@ try {
     chnJsonError('SERVER_ERROR', 'Unable to update password.', 500);
 }
 
-unset($_SESSION['twofa_enable_token']);
 session_regenerate_id(true);
 
 chnSendNotificationEmail(
