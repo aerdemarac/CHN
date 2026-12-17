@@ -50,6 +50,11 @@ function chnStartSession(): void
         if (is_string($langCookie) && in_array($langCookie, ['en', 'tr', 'ru'], true)) {
             $_SESSION['lang'] = $langCookie;
         }
+    } elseif (isset($_SESSION['pending_2fa_user_id'])) {
+        $createdAt = (int) ($_SESSION['pending_2fa_at'] ?? 0);
+        if ($createdAt <= 0 || (time() - $createdAt) > 360) {
+            unset($_SESSION['pending_2fa_user_id'], $_SESSION['pending_2fa_at']);
+        }
     }
 }
 
@@ -111,17 +116,21 @@ function chnJsonSuccess(array|object $data = [], string $message = '', int $stat
 /**
  * Emit a standardized JSON error response and exit.
  */
-function chnJsonError(string $errorCode, string $message, int $status = 400): never
+function chnJsonError(string $errorCode, string $message, int $status = 400, array $data = []): never
 {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
     http_response_code($status);
-    echo json_encode([
+    $payload = [
         'ok' => false,
         'error' => $errorCode,
         'message' => $message,
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    ];
+    if ($data !== []) {
+        $payload['data'] = $data;
+    }
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 

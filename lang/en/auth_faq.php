@@ -65,4 +65,8 @@ return [
     'faq.session_support.question' => 'Why was I logged out, or what if I lost access to my email?',
     'faq.session_support.answer' => "For security, sessions end automatically after 30 minutes of inactivity or when the browser closes — simply sign in again.\nPassword reset links can only be sent to your registered, verified email address. If you can no longer access that email, contact CHN support at cyprushealthcarenetwork@gmail.com.",
     'faq.session_support.keywords' => 'logout, logged out, timeout, 30 minutes, lost email, support, contact',
+
+    'faq.twofa.question' => 'Why is CHN asking for a 6-digit verification code when I log in?',
+    'faq.twofa.answer' => "Two-factor authentication (2FA) is turned on for your account. After entering your email and password, CHN emails a one-time 6-digit code that expires in 5 minutes — check your inbox and spam / junk folder.\nIf you did not receive it, wait 60 seconds and click \"Resend code\". You can turn 2FA on or off at any time in Account Settings after signing in.",
+    'faq.twofa.keywords' => '2fa, two-factor, two factor, code, 6-digit, otp, verification code, email code, resend',
 ];
