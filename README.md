@@ -61,7 +61,7 @@ Developed as a graduation project at **Eastern Mediterranean University** by:
 2. Clone or place the repository in your Apache web root (e.g., `htdocs/CHN`).
 3. Copy `.env.example` to `config/.env` and configure your local database, SMTP, and API settings.
 4. Create the `chn_db` database in MySQL / phpMyAdmin and import the provided schema and seed SQL files.
-5. Open `http://localhost/CHN/` in your browser (or launch the Electron desktop client).
+5. Open `https://localhost/CHN/` in your browser (or launch the Electron desktop client).
 
 ---
 

@@ -6,7 +6,7 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
 
 ## 1. İlk Giriş ve Yönlendirme (`index.php` & `.htaccess`)
 
-1. Kullanıcı tarayıcıdan `http://localhost/CHN/` adresine girdiğinde `.htaccess` içindeki `DirectoryIndex index.php` kuralı isteği `index.php` dosyasına yönlendirir.
+1. Kullanıcı tarayıcıdan `https://localhost/CHN/` adresine girdiğinde `.htaccess` içindeki `DirectoryIndex index.php` kuralı isteği `index.php` dosyasına yönlendirir.
 2. `index.php`, `backend/auth.php` içindeki `chnStartSession()` fonksiyonunu çağırır:
    - Tarayıcıdan gelen `PHPSESSID` cookie'si varsa PHP bunu sunucudaki session dosyasıyla eşleştirir ve `$_SESSION` dizisini doldurur.
    - `$_SESSION['last_activity']` üzerinden 30 dakikalık inaktivite zaman aşımı kontrol edilir.
@@ -63,7 +63,7 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
 
 ## 3. E-posta Doğrulama Akışı (`verify-acc.php`)
 
-1. Kullanıcı e-postasındaki `http://localhost/CHN/verify-acc.php?token=...` linkine tıklar (`GET` isteği).
+1. Kullanıcı e-postasındaki `https://localhost/CHN/verify-acc.php?token=...` linkine tıklar (`GET` isteği).
 2. `verify-acc.php`, token'ın 64 karakterlik hex formatında (`^[a-f0-9]{64}$`) olduğunu kontrol eder.
 3. `SELECT user_id, verify FROM user WHERE verify_token = :token LIMIT 1` sorgusu çalıştırılır.
 4. Eşleşen kullanıcı bulunursa:
@@ -125,7 +125,7 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
 - **`path = '/'`:** Sitenin tüm alt yollarında geçerlidir.
 - **`httponly = true`:** JavaScript (`document.cookie`) bu cookie'yi okuyamaz; XSS saldırılarında session çalınmasını engeller.
 - **`samesite = 'Lax'`:** Üçüncü parti sitelerden yapılan `POST` / `fetch` isteklerinde cookie gönderilmez (CSRF koruması).
-- **`secure = true` (HTTPS ise):** Yerel `http://localhost` üzerinde `false`, canlı HTTPS ortamında otomatik `true` olur.
+- **`secure = true` (HTTPS ise):** Yerel `https://localhost` ve canlı HTTPS ortamında otomatik `true` olur (yalnızca düz HTTP üzerinde `false` kalır).
 
 ### B. Sunucu Tarafı Session Verisi ve 30 Dakika İnaktivite Zaman Aşımı
 - Kullanıcının `user_id`, `role`, `name`, `surname` bilgileri **cookie içinde değil**, sunucu tarafında PHP'nin session deposunda (`$_SESSION`) tutulur; tarayıcıya sadece rastgele `PHPSESSID` anahtarı gönderilir.
