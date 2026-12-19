@@ -144,36 +144,54 @@ function mcUrl(array $params = [], string $hash = ''): string
 }
 
 $stateLabels = ['open' => t('cases.state_open'), 'closed' => t('cases.state_closed')];
+$tierOrder = ['orange' => 0, 'yellow' => 1, 'green' => 2];
 $query = mcParam('q');
 $status = in_array(mcParam('status'), ['open', 'closed'], true) ? mcParam('status') : '';
-$hospitalFilter = mcParam('hospital');
+$tierFilter = in_array(mcParam('tier'), ['orange', 'yellow', 'green'], true) ? mcParam('tier') : '';
+$sort = in_array(mcParam('sort'), ['newest', 'tier_urgent', 'tier_low'], true) ? mcParam('sort') : 'newest';
+$hospitalFilter = $role === 'patient' ? mcParam('hospital') : '';
 if ($hospitalFilter !== '' && !isset($hospitals[(int) $hospitalFilter])) {
     $hospitalFilter = '';
 }
-$departmentFilter = mcParam('department');
+$departmentFilter = $role !== 'doctor' ? mcParam('department') : '';
 $filterDepartments = [];
-foreach ($cases as $c) {
-    $filterDepartments[$c['department_id']] = $c['department_label'] . ' · ' . $c['hospital_name'];
-}
-if ($departmentFilter !== '' && !isset($filterDepartments[(int) $departmentFilter])) {
-    $departmentFilter = '';
+if ($role !== 'doctor') {
+    foreach ($cases as $c) {
+        $filterDepartments[$c['department_id']] = $c['department_label'] . ' · ' . $c['hospital_name'];
+    }
+    if ($departmentFilter !== '' && !isset($filterDepartments[(int) $departmentFilter])) {
+        $departmentFilter = '';
+    }
 }
 
-$filtered = array_values(array_filter($cases, static function (array $case) use ($query, $status, $hospitalFilter, $departmentFilter, $canSearchClinicalText, $role): bool {
+$filtered = array_values(array_filter($cases, static function (array $case) use ($query, $status, $tierFilter, $hospitalFilter, $departmentFilter, $canSearchClinicalText, $role): bool {
     $search = implode(' ', [
         '#' . $case['case_id'],
         $case['department_label'],
         $case['hospital_name'],
-        $case['doctor_name'] ?? '',
+        $role !== 'doctor' ? ($case['doctor_name'] ?? '') : '',
         $canSearchClinicalText ? $case['case_description'] : '',
         $role === 'doctor' ? $case['patient_name'] : '',
         $role !== 'patient' ? 'P-' . $case['patient_id'] : '',
     ]);
     return ($status === '' || $case['case_state'] === $status)
+        && ($tierFilter === '' || $case['tier_color'] === $tierFilter)
         && ($hospitalFilter === '' || (string) $case['hospital_id'] === $hospitalFilter)
         && ($departmentFilter === '' || (string) $case['department_id'] === $departmentFilter)
         && ($query === '' || mb_stripos($search, $query) !== false);
 }));
+
+if ($sort !== 'newest' && count($filtered) > 1) {
+    usort($filtered, static function (array $a, array $b) use ($sort, $tierOrder): int {
+        $rankA = $tierOrder[$a['tier_color']] ?? 9;
+        $rankB = $tierOrder[$b['tier_color']] ?? 9;
+        if ($rankA !== $rankB) {
+            return $sort === 'tier_low' ? ($rankB <=> $rankA) : ($rankA <=> $rankB);
+        }
+        $dateCmp = strcmp($b['created_at'], $a['created_at']);
+        return $dateCmp !== 0 ? $dateCmp : ($b['case_id'] <=> $a['case_id']);
+    });
+}
 
 $selected = null;
 foreach ($filtered as $case) {
@@ -387,7 +405,7 @@ $chnUserRole = $role;
         <form method="get" action="medical-cases.php" class="medical-cases__filters" role="search" aria-label="<?= te('cases.filter_label') ?>">
             <div>
                 <label class="form-label" for="case-search"><?= te('cases.search_label') ?></label>
-                <input class="form-control" type="search" name="q" id="case-search" value="<?= mcEscape($query) ?>" placeholder="<?= $canSearchClinicalText ? te('cases.search_placeholder_clinical') : te('cases.search_placeholder_staff') ?>">
+                <input class="form-control" type="search" name="q" id="case-search" value="<?= mcEscape($query) ?>" placeholder="<?= $role === 'doctor' ? te('cases.search_placeholder_doctor') : ($canSearchClinicalText ? te('cases.search_placeholder_clinical') : te('cases.search_placeholder_staff')) ?>">
             </div>
             <div>
                 <label class="form-label" for="case-status"><?= te('cases.status_label') ?></label>
@@ -396,6 +414,23 @@ $chnUserRole = $role;
                     <?php foreach ($stateLabels as $value => $label): ?>
                         <option value="<?= $value ?>" <?= $status === $value ? 'selected' : '' ?>><?= mcEscape($label) ?></option>
                     <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="case-tier"><?= te('cases.triage') ?></label>
+                <select class="form-control" name="tier" id="case-tier">
+                    <option value=""><?= te('cases.all_tiers') ?></option>
+                    <?php foreach (['orange', 'yellow', 'green'] as $tierOpt): ?>
+                        <option value="<?= $tierOpt ?>" <?= $tierFilter === $tierOpt ? 'selected' : '' ?>><?= te('tier.' . $tierOpt . '_note') ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="case-sort"><?= te('cases.sort_label') ?></label>
+                <select class="form-control" name="sort" id="case-sort">
+                    <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= te('cases.sort_newest') ?></option>
+                    <option value="tier_urgent" <?= $sort === 'tier_urgent' ? 'selected' : '' ?>><?= te('cases.sort_tier_urgent') ?></option>
+                    <option value="tier_low" <?= $sort === 'tier_low' ? 'selected' : '' ?>><?= te('cases.sort_tier_low') ?></option>
                 </select>
             </div>
             <?php if ($role === 'patient'): ?>
@@ -409,6 +444,7 @@ $chnUserRole = $role;
                 </select>
             </div>
             <?php endif; ?>
+            <?php if ($role !== 'doctor'): ?>
             <div>
                 <label class="form-label" for="case-department"><?= te('cases.department') ?></label>
                 <select class="form-control" name="department" id="case-department">
@@ -418,6 +454,7 @@ $chnUserRole = $role;
                     <?php endforeach; ?>
                 </select>
             </div>
+            <?php endif; ?>
             <div class="medical-cases__filter-actions">
                 <button class="btn btn--primary" type="submit"><?= te('cases.apply_filters') ?></button>
                 <a class="btn btn--outline" href="medical-cases.php"><?= te('cases.reset') ?></a>
@@ -456,7 +493,7 @@ $chnUserRole = $role;
             <td><span data-case-triage class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($case['tier_color']) ?>"><?= te('tier.' . $case['tier_color'] . '_note') ?></span></td>
             <td>
                 <a class="btn btn--outline btn--sm"
-                   href="<?= mcEscape(mcUrl(['q' => $query, 'status' => $status, 'hospital' => $hospitalFilter, 'department' => $departmentFilter, 'case' => $case['case_id']], 'case-details')) ?>"
+                   href="<?= mcEscape(mcUrl(['q' => $query, 'status' => $status, 'tier' => $tierFilter, 'sort' => $sort !== 'newest' ? $sort : '', 'hospital' => $hospitalFilter, 'department' => $departmentFilter, 'case' => $case['case_id']], 'case-details')) ?>"
                    <?= $selected && $selected['case_id'] === $case['case_id'] ? 'aria-current="true"' : '' ?>
                    aria-label="<?= te($view['action_aria'], ['id' => '#' . $case['case_id']]) ?>">
                     <?= mcEscape($view['action']) ?>
@@ -514,7 +551,7 @@ $chnUserRole = $role;
             <?php if (in_array($role, ['doctor', 'healthcare_staff'], true)): ?>
             <details class="medical-cases__triage-editor">
                 <summary aria-label="<?= te('cases.edit_triage') ?>">
-                    <span><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
+                    <span class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($selected['tier_color']) ?>"><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
                     <span class="medical-cases__edit-pencil" aria-hidden="true">&#9998;</span>
                     <span class="medical-cases__edit-label"><?= te('cases.edit') ?></span>
                 </summary>
@@ -531,7 +568,7 @@ $chnUserRole = $role;
                 </form>
             </details>
             <?php else: ?>
-                <?= te('tier.' . $selected['tier_color'] . '_note') ?>
+                <span class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($selected['tier_color']) ?>"><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
             <?php endif; ?>
             </dd></div>
         </dl>
