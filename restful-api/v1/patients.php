@@ -152,6 +152,19 @@ if ($action === 'patch') {
         if (!chnIsValidNationalId($nationalId, $effectiveNationality)) {
             chnApiJsonError('VALIDATION_ERROR', 'Invalid national_id.', 422, $pdo, $apiAuthId, $method, '/api/v1/patients/{id}', $clientIp);
         }
+        $normalizedNidKey = strtoupper(str_replace([' ', '-'], '', $nationalId));
+        $nidCheck = $pdo->prepare(
+            "SELECT user_id FROM `user`
+             WHERE UPPER(REPLACE(REPLACE(national_id, ' ', ''), '-', '')) = :nid AND user_id <> :user_id
+             LIMIT 1"
+        );
+        $nidCheck->execute([
+            ':nid' => $normalizedNidKey,
+            ':user_id' => (int) $existing['user_id'],
+        ]);
+        if ($nidCheck->fetch() !== false) {
+            chnApiJsonError('CONFLICT', 'An account with this national ID already exists.', 409, $pdo, $apiAuthId, $method, '/api/v1/patients/{id}', $clientIp);
+        }
         $userUpdates[] = 'national_id = :national_id';
         $userParams[':national_id'] = $nationalId;
     }

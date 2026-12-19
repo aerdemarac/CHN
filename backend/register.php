@@ -55,6 +55,15 @@ try {
         chnJsonError('EMAIL_EXISTS', 'An account with this email already exists.', 409);
     }
 
+    $normalizedNidKey = strtoupper(str_replace([' ', '-'], '', $normalizedNationalId));
+    $nidCheckStmt = $pdo->prepare(
+        "SELECT user_id FROM `user` WHERE UPPER(REPLACE(REPLACE(national_id, ' ', ''), '-', '')) = :nid LIMIT 1"
+    );
+    $nidCheckStmt->execute([':nid' => $normalizedNidKey]);
+    if ($nidCheckStmt->fetch() !== false) {
+        chnJsonError('NATIONAL_ID_EXISTS', 'An account with this national ID already exists.', 409);
+    }
+
     $passwordHash = password_hash($password, PASSWORD_DEFAULT);
     $verifyToken = bin2hex(random_bytes(32));
 

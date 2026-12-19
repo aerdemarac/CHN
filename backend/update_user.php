@@ -122,6 +122,23 @@ try {
         chnJsonError('EMAIL_EXISTS', 'An account with this email already exists.', 409);
     }
 
+    if ($nationalId !== null) {
+        $normalizedNidKey = strtoupper(str_replace([' ', '-'], '', $nationalId));
+        $nidCheck = $pdo->prepare(
+            "SELECT user_id FROM `user`
+             WHERE UPPER(REPLACE(REPLACE(national_id, ' ', ''), '-', '')) = :nid AND user_id <> :user_id
+             LIMIT 1"
+        );
+        $nidCheck->execute([
+            ':nid' => $normalizedNidKey,
+            ':user_id' => $userId,
+        ]);
+        if ($nidCheck->fetch() !== false) {
+            $pdo->rollBack();
+            chnJsonError('NATIONAL_ID_EXISTS', 'An account with this national ID already exists.', 409);
+        }
+    }
+
     if ($needsWorkplace) {
         $deptCheck = $pdo->prepare(
             'SELECT department_id FROM `department` WHERE department_id = :department_id AND hospital_id = :hospital_id LIMIT 1'
@@ -187,6 +204,9 @@ try {
         $pdo->rollBack();
     }
     if ((string) $e->getCode() === '23000') {
+        if (str_contains($e->getMessage(), 'uq_user_national_id')) {
+            chnJsonError('NATIONAL_ID_EXISTS', 'An account with this national ID already exists.', 409);
+        }
         chnJsonError(
             'WORKPLACE_LOCKED',
             'Cannot change department because this doctor is linked to existing cases or appointments.',
