@@ -41,3 +41,12 @@
 .account-settings__badge--off { background: var(--color-bg); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 .account-settings__otp { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 1.5rem; font-weight: 600; letter-spacing: 0.35em; text-align: center; color: var(--color-primary); font-variant-numeric: tabular-nums; }
 .account-settings__otp::placeholder { letter-spacing: 0.35em; font-weight: 400; }
+
+.account-settings__secret { display: flex; align-items: stretch; gap: 8px; }
+.account-settings__secret .form-control { flex: 1 1 auto; min-width: 0; }
+.account-settings__masked { display: flex; align-items: center; background: var(--color-bg); color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-settings__masked[hidden], .account-settings__secret input[hidden] { display: none; }
+.account-settings__reveal { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0 12px; min-width: 44px; }
+.account-settings__eye-icon { display: inline-block; width: 1.25rem; height: 1.25rem; flex-shrink: 0; background-color: currentColor; -webkit-mask: var(--eye-icon) center / contain no-repeat; mask: var(--eye-icon) center / contain no-repeat; }
+.account-settings__eye-icon--show { --eye-icon: url("../assets/icons/eye.svg"); }
+.account-settings__eye-icon--hide { --eye-icon: url("../assets/icons/eye-slash.svg"); }
