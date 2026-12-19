@@ -40,6 +40,7 @@ CREATE TABLE `user` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`user_id`),
   UNIQUE KEY `uq_user_email` (`email`),
+  UNIQUE KEY `uq_user_national_id` (`national_id`),
   KEY `idx_user_verify_token` (`verify_token`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

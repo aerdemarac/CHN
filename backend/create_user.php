@@ -75,6 +75,16 @@ try {
         chnJsonError('EMAIL_EXISTS', 'An account with this email already exists.', 409);
     }
 
+    $normalizedNidKey = strtoupper(str_replace([' ', '-'], '', $nationalId));
+    $nidCheck = $pdo->prepare(
+        "SELECT user_id FROM `user` WHERE UPPER(REPLACE(REPLACE(national_id, ' ', ''), '-', '')) = :nid LIMIT 1"
+    );
+    $nidCheck->execute([':nid' => $normalizedNidKey]);
+    if ($nidCheck->fetch() !== false) {
+        $pdo->rollBack();
+        chnJsonError('NATIONAL_ID_EXISTS', 'An account with this national ID already exists.', 409);
+    }
+
     if ($needsWorkplace) {
         $deptCheck = $pdo->prepare(
             'SELECT department_id FROM `department` WHERE department_id = :department_id AND hospital_id = :hospital_id LIMIT 1'
