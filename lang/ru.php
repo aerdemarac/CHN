@@ -135,6 +135,7 @@ return [
     'register.national_id' => 'Номер удостоверения личности / паспорта',
     'register.national_id_hint' => 'T.C. Kimlik No, номер ID-карты или паспорта.',
     'register.phone' => 'Номер телефона',
+    'register.phone_code' => 'Код страны',
     'register.password_hint' => 'Минимум 8 символов, буква и цифра.',
     'register.password_confirm' => 'Подтвердите пароль',
     'register.submit' => 'Создать аккаунт',
