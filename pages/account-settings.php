@@ -71,6 +71,24 @@ function accountEscape($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function accountMaskPhone(string $phone): string
+{
+    $trimmed = trim($phone);
+    if ($trimmed === '') {
+        return '';
+    }
+    $hasPlus = str_starts_with($trimmed, '+');
+    $digits = preg_replace('/\D/', '', $trimmed) ?? '';
+    $len = strlen($digits);
+    if ($len <= 4) {
+        return ($hasPlus ? '+' : '') . str_repeat('*', $len);
+    }
+    $prefix = ($hasPlus ? '+' : '') . substr($digits, 0, min(3, $len - 2));
+    $suffix = substr($digits, -2);
+    $maskedCount = max(2, $len - min(3, $len - 2) - 2);
+    return $prefix . ' ' . trim(chunk_split(str_repeat('*', $maskedCount), 3, ' ')) . ' ' . $suffix;
+}
+
 ob_start();
 $chnPageTitle = t('account.page_title');
 $chnUserName = trim($account['name'] . ' ' . $account['surname']);
@@ -174,6 +192,33 @@ $twofaEndpoint = $chnBaseUrl . 'backend/toggle_2fa.php';
                             <option value="<?= accountEscape($accountCode) ?>" <?= $account['nationality'] === $accountCode ? 'selected' : '' ?>><?= accountEscape($accountCountry) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <?php elseif ($field === 'email' || ($field === 'phone' && $account['phone'] !== '')): ?>
+                    <?php
+                        $maskedValue = $field === 'email'
+                            ? chnMaskEmail($account['email'])
+                            : accountMaskPhone($account['phone']);
+                        $showAria = t('account.show_value', ['field' => $config[0]]);
+                        $hideAria = t('account.hide_value', ['field' => $config[0]]);
+                    ?>
+                    <div class="account-settings__secret" data-secret-field="<?= $field ?>">
+                        <span class="form-control account-settings__masked" id="account-<?= $field ?>-masked"><?= accountEscape($maskedValue) ?></span>
+                        <input class="form-control" id="account-<?= $field ?>" name="<?= $field ?>" type="<?= $config[1] ?>"
+                               autocomplete="<?= $config[2] ?>" hidden
+                               <?= $accountReadOnly ? 'readonly aria-readonly="true"' : '' ?>
+                               value="<?= accountEscape($account[$field]) ?>"
+                               <?= $isRequired ? 'required' : '' ?>
+                               <?= $field === 'phone' ? 'maxlength="16" inputmode="tel"' : 'maxlength="255"' ?>
+                               aria-describedby="account-<?= $field ?>-help account-<?= $field ?>-error">
+                        <button class="btn btn--outline account-settings__reveal" type="button"
+                                data-secret-toggle
+                                aria-controls="account-<?= $field ?>"
+                                aria-pressed="false"
+                                aria-label="<?= accountEscape($showAria) ?>"
+                                data-label-show="<?= accountEscape($showAria) ?>"
+                                data-label-hide="<?= accountEscape($hideAria) ?>">
+                            <span class="account-settings__eye-icon account-settings__eye-icon--show" aria-hidden="true"></span>
+                        </button>
+                    </div>
                     <?php else: ?>
                     <input class="form-control" id="account-<?= $field ?>" name="<?= $field ?>" type="<?= $config[1] ?>"
                            autocomplete="<?= $config[2] ?>"

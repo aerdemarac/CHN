@@ -20,6 +20,78 @@
     let initial = snapshot();
     let dirty = false;
 
+    const maskEmailValue = (val) => {
+        const trimmed = (val || '').trim();
+        const at = trimmed.indexOf('@');
+        if (at <= 0) return trimmed;
+        const local = trimmed.slice(0, at);
+        const domain = trimmed.slice(at + 1);
+        if (local.length === 1) return `*@${domain}`;
+        if (local.length === 2) return `${local[0]}*@${domain}`;
+        return `${local[0]}${'*'.repeat(Math.min(4, local.length - 2))}${local[local.length - 1]}@${domain}`;
+    };
+
+    const maskPhoneValue = (val) => {
+        const trimmed = (val || '').trim();
+        if (!trimmed) return '';
+        const hasPlus = trimmed.startsWith('+');
+        const digits = trimmed.replace(/\D/g, '');
+        const len = digits.length;
+        if (len <= 4) return (hasPlus ? '+' : '') + '*'.repeat(len);
+        const prefixLen = Math.min(3, len - 2);
+        const prefix = (hasPlus ? '+' : '') + digits.slice(0, prefixLen);
+        const suffix = digits.slice(-2);
+        const maskedCount = Math.max(2, len - prefixLen - 2);
+        const stars = '*'.repeat(maskedCount).replace(/(.{3})(?=.)/g, '$1 ');
+        return `${prefix} ${stars} ${suffix}`;
+    };
+
+    const setSecretVisible = (wrap, visible) => {
+        const input = wrap.querySelector('input');
+        const masked = wrap.querySelector('.account-settings__masked');
+        const btn = wrap.querySelector('[data-secret-toggle]');
+        if (!input || !masked || !btn) return;
+        const icon = btn.querySelector('.account-settings__eye-icon');
+
+        input.hidden = !visible;
+        masked.hidden = visible;
+        btn.setAttribute('aria-pressed', String(visible));
+        btn.setAttribute('aria-label', visible ? (btn.dataset.labelHide || 'Hide') : (btn.dataset.labelShow || 'Show'));
+        if (icon) {
+            icon.classList.toggle('account-settings__eye-icon--show', !visible);
+            icon.classList.toggle('account-settings__eye-icon--hide', visible);
+        }
+    };
+
+    const refreshMaskedDisplays = () => {
+        form.querySelectorAll('[data-secret-field]').forEach((wrap) => {
+            const type = wrap.dataset.secretField;
+            const input = wrap.querySelector('input');
+            const masked = wrap.querySelector('.account-settings__masked');
+            if (!input || !masked) return;
+            masked.textContent = type === 'email' ? maskEmailValue(input.value) : maskPhoneValue(input.value);
+            if (type === 'phone' && input.value.trim() === '') {
+                setSecretVisible(wrap, true);
+                wrap.querySelector('[data-secret-toggle]')?.setAttribute('hidden', '');
+            } else {
+                wrap.querySelector('[data-secret-toggle]')?.removeAttribute('hidden');
+            }
+        });
+    };
+
+    form.querySelectorAll('[data-secret-field]').forEach((wrap) => {
+        const input = wrap.querySelector('input');
+        const btn = wrap.querySelector('[data-secret-toggle]');
+        if (!input || !btn) return;
+        btn.addEventListener('click', () => {
+            const nextVisible = input.hidden;
+            setSecretVisible(wrap, nextVisible);
+            if (nextVisible && !input.readOnly) {
+                input.focus();
+            }
+        });
+    });
+
     const track = () => {
         dirty = snapshot() !== initial;
         unsaved.textContent = dirty ? msg('unsaved') : msg('noUnsaved');
@@ -129,6 +201,13 @@
                 if (phoneField && typeof body.data?.phone === 'string') {
                     phoneField.value = body.data.phone;
                 }
+                refreshMaskedDisplays();
+                form.querySelectorAll('[data-secret-field]').forEach((wrap) => {
+                    const input = wrap.querySelector('input');
+                    if (input && input.value.trim() !== '') {
+                        setSecretVisible(wrap, false);
+                    }
+                });
                 initial = snapshot();
                 track();
                 result.dataset.error = 'false';
@@ -167,7 +246,16 @@
         });
         result.dataset.error = 'false';
         result.textContent = msg('cancelled');
-        queueMicrotask(track);
+        queueMicrotask(() => {
+            refreshMaskedDisplays();
+            form.querySelectorAll('[data-secret-field]').forEach((wrap) => {
+                const input = wrap.querySelector('input');
+                if (input && input.value.trim() !== '') {
+                    setSecretVisible(wrap, false);
+                }
+            });
+            track();
+        });
     });
 
     window.addEventListener('beforeunload', event => {
