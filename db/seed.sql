@@ -1,10 +1,10 @@
 -- CHN | Cyprus Health-Care Network
 -- SEED DATA (Compatible with db/schema.sql v7)
 -- Test credentials for all seeded accounts: test123
---   Patient:          test-patient@gmail.com
---   Doctor:           test-doctor@gmail.com
---   Healthcare Staff: test-healthcare-staff@gmail.com
---   Admin:            test-admin@gmail.com
+--   Patient:          chntestacc+patient@gmail.com
+--   Doctor:           chntestacc+doctor@gmail.com
+--   Healthcare Staff: chntestacc+staff@gmail.com
+--   Admin:            chntestacc+admin@gmail.com
 -- Plus 5 supporting doctors and 50 patient accounts with cases, appointments, diagnoses, treatments, feedback, and logs.
 
 USE `chn_db`;
@@ -31,10 +31,10 @@ INSERT INTO `department` (`department_id`, `department_name`, `hospital_id`) VAL
 
 -- 3. Users (4 role-test accounts + 5 supporting doctors + 50 random patients)
 INSERT INTO `user` (`user_id`, `email`, `password`, `role`, `name`, `surname`, `gender`, `birth_date`, `nationality`, `national_id`, `phone`, `verify`, `verify_token`, `failed_attempts`, `locked_until`) VALUES
-  (1, 'test-patient@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'patient', 'Deniz', 'Yılmaz', 'female', '1994-05-14', 'CY', '100200301', '+905338100001', 1, NULL, 0, NULL),
-  (2, 'test-doctor@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'doctor', 'Ahmet', 'Kaya', 'male', '1981-09-22', 'CY', '100200302', '+905338100002', 1, NULL, 0, NULL),
-  (3, 'test-healthcare-staff@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'healthcare_staff', 'Selin', 'Demir', 'female', '1988-03-11', 'CY', '100200303', '+905338100003', 1, NULL, 0, NULL),
-  (4, 'test-admin@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'admin', 'Kerem', 'Öztürk', 'male', '1985-12-03', 'CY', '100200304', '+905338100004', 1, NULL, 0, NULL),
+  (1, 'chntestacc+patient@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'patient', 'Deniz', 'Yılmaz', 'female', '1994-05-14', 'CY', '100200301', '+905338100001', 1, NULL, 0, NULL),
+  (2, 'chntestacc+doctor@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'doctor', 'Ahmet', 'Kaya', 'male', '1981-09-22', 'CY', '100200302', '+905338100002', 1, NULL, 0, NULL),
+  (3, 'chntestacc+staff@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'healthcare_staff', 'Selin', 'Demir', 'female', '1988-03-11', 'CY', '100200303', '+905338100003', 1, NULL, 0, NULL),
+  (4, 'chntestacc+admin@gmail.com', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'admin', 'Kerem', 'Öztürk', 'male', '1985-12-03', 'CY', '100200304', '+905338100004', 1, NULL, 0, NULL),
   (5, 'dr.elif.arslan@chn.test', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'doctor', 'Elif', 'Arslan', 'female', '1979-07-19', 'TR', '100200305', '+905338100005', 1, NULL, 0, NULL),
   (6, 'dr.murat.sahin@chn.test', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'doctor', 'Murat', 'Şahin', 'male', '1983-02-27', 'CY', '100200306', '+905338100006', 1, NULL, 0, NULL),
   (7, 'dr.zeynep.celik@chn.test', '$2y$10$9GHa8.VfcDjOX0YwkpJdQO8.cUQ4a2DoT3lz.paBgpy00R5BcNFRK', 'doctor', 'Zeynep', 'Çelik', 'female', '1986-11-08', 'CY', '100200307', '+905338100007', 1, NULL, 0, NULL),
