@@ -4,7 +4,8 @@
 .medical-cases__role-picker { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
 .medical-cases__role-picker .form-label { display: block; }
 .medical-cases__role-picker > div { flex: 0 1 320px; min-width: 0; }
-.medical-cases__filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 16px; }
+.medical-cases__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.medical-cases__filters > div:first-of-type { grid-column: span 2; }
 .medical-cases__filters > div { min-width: 0; }
 .medical-cases__filters .form-label { display: block; }
 .medical-cases__filter-actions { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
@@ -17,10 +18,10 @@
 .medical-cases__selected { background: var(--color-bg); }
 .medical-cases__selected .medical-cases__case-link { font-weight: 600; }
 .medical-cases__triage { color: var(--color-text); background: var(--color-bg); border: 1px solid var(--color-border); }
-/* Orange and yellow share the approved warning token; explicit labels preserve the distinction. */
-.medical-cases__triage::before { content: ''; width: 8px; height: 8px; background: var(--color-warning); border-radius: 8px; }
-.medical-cases__triage--orange::before { border-radius: 0; transform: rotate(45deg); }
-.medical-cases__triage--green::before { background: var(--color-success); }
+.medical-cases__triage::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; background: #F2C230; border-radius: 50%; box-shadow: 0 0 0 1px rgba(36, 52, 71, 0.2); }
+.medical-cases__triage--orange::before { background: #E8710A; }
+.medical-cases__triage--yellow::before { background: #F2C230; }
+.medical-cases__triage--green::before { background: #2E935A; }
 .medical-cases__details { scroll-margin-top: 96px; }
 .medical-cases__metadata { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0 0 24px; }
 .medical-cases__metadata dt { color: var(--color-text-muted); font-size: 0.875rem; }
