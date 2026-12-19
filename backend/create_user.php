@@ -111,6 +111,11 @@ try {
     if ($role === 'patient') {
         $roleStmt = $pdo->prepare('INSERT INTO `patient` (user_id) VALUES (:user_id)');
         $roleStmt->execute([':user_id' => $newUserId]);
+        chnCreateNotification(
+            $pdo,
+            $newUserId,
+            'Protect your account: you can enable email two-factor authentication (2FA) anytime in Account Settings.'
+        );
     } elseif ($role === 'doctor') {
         $roleStmt = $pdo->prepare(
             'INSERT INTO `doctor` (department_id, user_id) VALUES (:department_id, :user_id)'
