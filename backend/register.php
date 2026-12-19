@@ -91,6 +91,12 @@ try {
     $insertPatientStmt = $pdo->prepare('INSERT INTO `patient` (user_id, full_address) VALUES (:user_id, :full_address)');
     $insertPatientStmt->execute([':user_id' => $userId, ':full_address' => $fullAddress]);
 
+    chnCreateNotification(
+        $pdo,
+        $userId,
+        'Protect your account: you can enable email two-factor authentication (2FA) anytime in Account Settings.'
+    );
+
     $pdo->commit();
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {

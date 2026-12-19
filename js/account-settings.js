@@ -312,4 +312,450 @@
 
     passwordForm.addEventListener('submit', submitPassword);
     passwordSaveBtn.addEventListener('click', submitPassword);
+
+    // -------------------------------------------------------------------------
+    // Two-Factor Authentication (Email OTP) management
+    // -------------------------------------------------------------------------
+    const twofaSection = document.getElementById('twofa-section');
+    const enableDialog = document.getElementById('twofa-enable-dialog');
+    const disableDialog = document.getElementById('twofa-disable-dialog');
+    if (!twofaSection || !enableDialog || !disableDialog) return;
+
+    const twofaUrl = twofaSection.dataset.twofaUrl || '';
+    const twofaMessages = JSON.parse(twofaSection.dataset.messages || '{}');
+    const tMsg = (key, params = {}) => (twofaMessages[key] || key).replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
+
+    const statusBadge = document.getElementById('twofa-status-badge');
+    const enabledMeta = document.getElementById('twofa-enabled-meta');
+    const toggleBtn = document.getElementById('twofa-toggle-btn');
+
+    const enableStep1 = document.getElementById('twofa-enable-step1');
+    const enableStep2 = document.getElementById('twofa-enable-step2');
+    const enableDesc = document.getElementById('twofa-enable-desc');
+    const step2Intro = document.getElementById('twofa-step2-intro');
+    const enablePassword = document.getElementById('twofa-enable-password');
+    const enablePasswordError = document.getElementById('twofa-enable-password-error');
+    const enableCode = document.getElementById('twofa-enable-code');
+    const enableCodeError = document.getElementById('twofa-enable-code-error');
+    const sendCodeBtn = document.getElementById('twofa-send-code');
+    const confirmEnableBtn = document.getElementById('twofa-confirm-enable');
+    const resendEnableBtn = document.getElementById('twofa-resend-enable');
+    const enableResult = document.getElementById('twofa-enable-result');
+
+    const disableForm = document.getElementById('twofa-disable-form');
+    const disablePassword = document.getElementById('twofa-disable-password');
+    const disablePasswordError = document.getElementById('twofa-disable-password-error');
+    const confirmDisableBtn = document.getElementById('twofa-confirm-disable');
+    const disableResult = document.getElementById('twofa-disable-result');
+
+    let isEnabled = twofaSection.dataset.enabled === 'true';
+    let inEnableStep2 = false;
+    let enableCooldownTimer = null;
+    let enableCooldownSec = 0;
+    let enableResendsLeft = 0;
+
+    const stopEnableTimer = () => {
+        if (enableCooldownTimer !== null) {
+            window.clearInterval(enableCooldownTimer);
+            enableCooldownTimer = null;
+        }
+    };
+
+    const updateEnableResendButton = () => {
+        if (enableResendsLeft <= 0) {
+            resendEnableBtn.disabled = true;
+            resendEnableBtn.textContent = tMsg('resendLabel');
+            return;
+        }
+        if (enableCooldownSec > 0) {
+            resendEnableBtn.disabled = true;
+            resendEnableBtn.textContent = tMsg('resendWait', { seconds: enableCooldownSec });
+        } else {
+            resendEnableBtn.disabled = false;
+            resendEnableBtn.textContent = tMsg('resendLabel');
+        }
+    };
+
+    const startEnableCooldown = (seconds, remainingCount) => {
+        stopEnableTimer();
+        enableCooldownSec = Math.max(0, Number(seconds) || 0);
+        if (typeof remainingCount === 'number') {
+            enableResendsLeft = Math.max(0, remainingCount);
+        }
+        updateEnableResendButton();
+        if (enableCooldownSec > 0 && enableResendsLeft > 0) {
+            enableCooldownTimer = window.setInterval(() => {
+                enableCooldownSec = Math.max(0, enableCooldownSec - 1);
+                updateEnableResendButton();
+                if (enableCooldownSec <= 0) {
+                    stopEnableTimer();
+                }
+            }, 1000);
+        }
+    };
+
+    const postTwofa = async (payload) => {
+        try {
+            const response = await fetch(twofaUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+            let body = null;
+            try {
+                body = await response.json();
+            } catch {
+                body = null;
+            }
+            if (!body || typeof body !== 'object') {
+                return { ok: false, error: 'SERVER_ERROR', data: {} };
+            }
+            if (response.ok && body.ok === true) {
+                return { ok: true, data: body.data || {} };
+            }
+            return {
+                ok: false,
+                error: typeof body.error === 'string' ? body.error : 'SERVER_ERROR',
+                message: typeof body.message === 'string' ? body.message : '',
+                data: body.data && typeof body.data === 'object' ? body.data : {},
+            };
+        } catch {
+            return { ok: false, error: 'NETWORK_ERROR', data: {} };
+        }
+    };
+
+    const syncTwofaSummary = (enabled, enabledDateFormatted = '') => {
+        isEnabled = enabled;
+        twofaSection.dataset.enabled = enabled ? 'true' : 'false';
+        statusBadge.textContent = enabled ? tMsg('statusOn') : tMsg('statusOff');
+        statusBadge.classList.toggle('account-settings__badge--on', enabled);
+        statusBadge.classList.toggle('account-settings__badge--off', !enabled);
+        toggleBtn.textContent = enabled ? tMsg('disableButton') : tMsg('enableButton');
+        toggleBtn.classList.toggle('btn--primary', !enabled);
+        toggleBtn.classList.toggle('btn--outline', enabled);
+        if (enabled && enabledDateFormatted) {
+            enabledMeta.textContent = tMsg('enabledSince', { date: enabledDateFormatted });
+            enabledMeta.hidden = false;
+        } else {
+            enabledMeta.textContent = '';
+            enabledMeta.hidden = true;
+        }
+    };
+
+    const resetEnableDialog = () => {
+        stopEnableTimer();
+        inEnableStep2 = false;
+        enableStep1.reset();
+        enableStep2.reset();
+        enableStep1.hidden = false;
+        enableStep2.hidden = true;
+        enableDesc.hidden = false;
+        enablePassword.value = '';
+        enablePassword.removeAttribute('aria-invalid');
+        enablePasswordError.textContent = '';
+        enableCode.value = '';
+        enableCode.removeAttribute('aria-invalid');
+        enableCodeError.textContent = '';
+        enableResult.dataset.error = 'false';
+        enableResult.textContent = '';
+    };
+
+    const resetDisableDialog = () => {
+        disableForm.reset();
+        disablePassword.value = '';
+        disablePassword.removeAttribute('aria-invalid');
+        disablePasswordError.textContent = '';
+        disableResult.dataset.error = 'false';
+        disableResult.textContent = '';
+    };
+
+    const closeEnableDialog = async (notifyServer = true) => {
+        const wasStep2 = inEnableStep2;
+        resetEnableDialog();
+        if (enableDialog.open) enableDialog.close();
+        if (notifyServer && wasStep2) {
+            await postTwofa({ action: 'cancel_enable' });
+        }
+        toggleBtn.focus();
+    };
+
+    const closeDisableDialog = () => {
+        resetDisableDialog();
+        if (disableDialog.open) disableDialog.close();
+        toggleBtn.focus();
+    };
+
+    toggleBtn.addEventListener('click', () => {
+        if (isEnabled) {
+            resetDisableDialog();
+            disableDialog.showModal();
+            disablePassword.focus();
+        } else {
+            resetEnableDialog();
+            enableDialog.showModal();
+            enablePassword.focus();
+        }
+    });
+
+    document.getElementById('twofa-enable-cancel1').addEventListener('click', () => closeEnableDialog(false));
+    document.getElementById('twofa-enable-cancel2').addEventListener('click', () => closeEnableDialog(true));
+    enableDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeEnableDialog(true);
+    });
+
+    document.getElementById('twofa-disable-cancel').addEventListener('click', closeDisableDialog);
+    disableDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeDisableDialog();
+    });
+
+    window.addEventListener('pagehide', () => {
+        resetEnableDialog();
+        resetDisableDialog();
+    });
+
+    enableCode.addEventListener('paste', (event) => {
+        const pasted = (event.clipboardData || window.clipboardData)?.getData('text');
+        if (pasted) {
+            event.preventDefault();
+            enableCode.value = pasted.replace(/\s+/g, '').slice(0, 6);
+        }
+    });
+    enableCode.addEventListener('input', () => {
+        const compact = enableCode.value.replace(/\s+/g, '');
+        if (compact !== enableCode.value) {
+            enableCode.value = compact.slice(0, 6);
+        }
+    });
+
+    const handleStartEnable = async (event) => {
+        event.preventDefault();
+        if (sendCodeBtn.disabled) return;
+
+        const currentVal = enablePassword.value;
+        enableResult.textContent = '';
+        if (!currentVal) {
+            enablePassword.setAttribute('aria-invalid', 'true');
+            enablePasswordError.textContent = tMsg('passwordRequired');
+            enablePassword.focus();
+            return;
+        }
+        enablePassword.setAttribute('aria-invalid', 'false');
+        enablePasswordError.textContent = '';
+
+        sendCodeBtn.disabled = true;
+        sendCodeBtn.setAttribute('aria-busy', 'true');
+
+        const res = await postTwofa({
+            action: 'start_enable',
+            current_password: currentVal,
+        });
+
+        sendCodeBtn.disabled = false;
+        sendCodeBtn.removeAttribute('aria-busy');
+
+        if (res.ok) {
+            enablePassword.value = '';
+            inEnableStep2 = true;
+            enableStep1.hidden = true;
+            enableDesc.hidden = true;
+            enableStep2.hidden = false;
+            const masked = res.data.masked_email || twofaSection.dataset.maskedEmail || '';
+            step2Intro.textContent = tMsg('step2Intro', { email: masked });
+            enableResult.dataset.error = 'false';
+            enableResult.textContent = '';
+            startEnableCooldown(
+                Number(res.data.resend_cooldown ?? 60),
+                Number(res.data.resends_remaining ?? 3)
+            );
+            enableCode.focus();
+            return;
+        }
+
+        enableResult.dataset.error = 'true';
+        if (res.error === 'INVALID_CURRENT_PASSWORD') {
+            enablePassword.value = '';
+            enablePassword.setAttribute('aria-invalid', 'true');
+            enablePasswordError.textContent = tMsg('passwordInvalid');
+            enableResult.textContent = '';
+            enablePassword.focus();
+        } else if (res.error === 'RESEND_COOLDOWN') {
+            enableResult.textContent = tMsg('resendCooldown', { seconds: Number(res.data.retry_after ?? 60) });
+        } else if (res.error === 'TWOFA_EMAIL_FAILED') {
+            enableResult.textContent = tMsg('emailFailed');
+        } else {
+            enableResult.textContent = tMsg('genericError');
+        }
+    };
+
+    enableStep1.addEventListener('submit', handleStartEnable);
+    sendCodeBtn.addEventListener('click', handleStartEnable);
+
+    const handleConfirmEnable = async (event) => {
+        event.preventDefault();
+        if (confirmEnableBtn.disabled) return;
+
+        const cleanCode = enableCode.value.replace(/\s+/g, '');
+        enableResult.textContent = '';
+        if (!cleanCode) {
+            enableCode.setAttribute('aria-invalid', 'true');
+            enableCodeError.textContent = tMsg('codeRequired');
+            enableCode.focus();
+            return;
+        }
+        if (!/^\d{6}$/.test(cleanCode)) {
+            enableCode.setAttribute('aria-invalid', 'true');
+            enableCodeError.textContent = tMsg('codeInvalid');
+            enableCode.focus();
+            return;
+        }
+        enableCode.setAttribute('aria-invalid', 'false');
+        enableCodeError.textContent = '';
+
+        confirmEnableBtn.disabled = true;
+        confirmEnableBtn.setAttribute('aria-busy', 'true');
+
+        const res = await postTwofa({
+            action: 'confirm_enable',
+            code: cleanCode,
+        });
+
+        confirmEnableBtn.disabled = false;
+        confirmEnableBtn.removeAttribute('aria-busy');
+
+        if (res.ok) {
+            syncTwofaSummary(true, res.data.enabled_at_formatted || '');
+            await closeEnableDialog(false);
+            return;
+        }
+
+        enableResult.dataset.error = 'true';
+        if (res.error === 'INVALID_CODE') {
+            const rem = res.data.attempts_remaining;
+            const text = typeof rem === 'number'
+                ? tMsg('codeIncorrectRemaining', { count: rem })
+                : tMsg('codeIncorrect');
+            enableCode.value = '';
+            enableCode.setAttribute('aria-invalid', 'true');
+            enableCodeError.textContent = text;
+            enableResult.textContent = '';
+            enableCode.focus();
+            return;
+        }
+
+        if (['CODE_EXPIRED', 'TOO_MANY_ATTEMPTS', 'ENABLE_SESSION_EXPIRED'].includes(res.error)) {
+            const keyMap = {
+                CODE_EXPIRED: 'codeExpired',
+                TOO_MANY_ATTEMPTS: 'tooManyAttempts',
+                ENABLE_SESSION_EXPIRED: 'sessionExpired',
+            };
+            resetEnableDialog();
+            enableResult.dataset.error = 'true';
+            enableResult.textContent = tMsg(keyMap[res.error]);
+            enablePassword.focus();
+            return;
+        }
+
+        enableResult.textContent = tMsg('genericError');
+    };
+
+    enableStep2.addEventListener('submit', handleConfirmEnable);
+    confirmEnableBtn.addEventListener('click', handleConfirmEnable);
+
+    resendEnableBtn.addEventListener('click', async () => {
+        if (resendEnableBtn.disabled) return;
+        enableResult.textContent = '';
+        resendEnableBtn.disabled = true;
+        resendEnableBtn.setAttribute('aria-busy', 'true');
+
+        const res = await postTwofa({ action: 'resend_enable' });
+        resendEnableBtn.removeAttribute('aria-busy');
+
+        if (res.ok) {
+            startEnableCooldown(
+                Number(res.data.resend_cooldown ?? 60),
+                Number(res.data.resends_remaining ?? Math.max(0, enableResendsLeft - 1))
+            );
+            enableResult.dataset.error = 'false';
+            enableResult.textContent = tMsg('resendSent');
+            enableCode.value = '';
+            enableCode.focus();
+            return;
+        }
+
+        enableResult.dataset.error = 'true';
+        if (res.error === 'RESEND_COOLDOWN') {
+            const waitSec = Number(res.data.retry_after ?? 60);
+            startEnableCooldown(waitSec);
+            enableResult.textContent = tMsg('resendCooldown', { seconds: waitSec });
+        } else if (res.error === 'RESEND_LIMIT_REACHED') {
+            enableResendsLeft = 0;
+            stopEnableTimer();
+            updateEnableResendButton();
+            enableResult.textContent = tMsg('resendLimit');
+        } else if (['CODE_EXPIRED', 'ENABLE_SESSION_EXPIRED'].includes(res.error)) {
+            resetEnableDialog();
+            enableResult.dataset.error = 'true';
+            enableResult.textContent = tMsg(res.error === 'CODE_EXPIRED' ? 'codeExpired' : 'sessionExpired');
+            enablePassword.focus();
+        } else if (res.error === 'TWOFA_EMAIL_FAILED') {
+            updateEnableResendButton();
+            enableResult.textContent = tMsg('emailFailed');
+        } else {
+            updateEnableResendButton();
+            enableResult.textContent = tMsg('genericError');
+        }
+    });
+
+    const handleDisable = async (event) => {
+        event.preventDefault();
+        if (confirmDisableBtn.disabled) return;
+
+        const currentVal = disablePassword.value;
+        disableResult.textContent = '';
+        if (!currentVal) {
+            disablePassword.setAttribute('aria-invalid', 'true');
+            disablePasswordError.textContent = tMsg('passwordRequired');
+            disablePassword.focus();
+            return;
+        }
+        disablePassword.setAttribute('aria-invalid', 'false');
+        disablePasswordError.textContent = '';
+
+        confirmDisableBtn.disabled = true;
+        confirmDisableBtn.setAttribute('aria-busy', 'true');
+
+        const res = await postTwofa({
+            action: 'disable',
+            current_password: currentVal,
+        });
+
+        confirmDisableBtn.disabled = false;
+        confirmDisableBtn.removeAttribute('aria-busy');
+
+        if (res.ok) {
+            syncTwofaSummary(false);
+            closeDisableDialog();
+            return;
+        }
+
+        disableResult.dataset.error = 'true';
+        if (res.error === 'INVALID_CURRENT_PASSWORD') {
+            disablePassword.value = '';
+            disablePassword.setAttribute('aria-invalid', 'true');
+            disablePasswordError.textContent = tMsg('passwordInvalid');
+            disableResult.textContent = '';
+            disablePassword.focus();
+        } else {
+            disableResult.textContent = tMsg('genericError');
+        }
+    };
+
+    disableForm.addEventListener('submit', handleDisable);
+    confirmDisableBtn.addEventListener('click', handleDisable);
 })();

@@ -355,6 +355,26 @@ select.auth-form__input option {
     font-size: 0.875rem;
 }
 
+.auth-form__row--between {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.auth-form__otp {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-align: center;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.auth-form__otp::placeholder {
+    letter-spacing: 0.35em;
+    font-weight: 400;
+}
+
 .auth-form__check {
     display: inline-flex;
     align-items: center;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/twofa.php';
 
 $sessionUser = requireRole(['admin'], true);
 $input = chnRequireJsonPost();
@@ -94,7 +95,7 @@ try {
     $pdo = chnGetPdo();
     $pdo->beginTransaction();
 
-    $userStmt = $pdo->prepare('SELECT user_id, role FROM `user` WHERE user_id = :user_id LIMIT 1 FOR UPDATE');
+    $userStmt = $pdo->prepare('SELECT user_id, role, email FROM `user` WHERE user_id = :user_id LIMIT 1 FOR UPDATE');
     $userStmt->execute([':user_id' => $userId]);
     $existing = $userStmt->fetch();
 
@@ -158,6 +159,10 @@ try {
     $sql .= ' WHERE user_id = :user_id';
     $updateStmt = $pdo->prepare($sql);
     $updateStmt->execute($params);
+
+    if ($updatePassword || strcasecmp((string) $existing['email'], $email) !== 0) {
+        chnClearTwoFactorCode($pdo, $userId);
+    }
 
     if ($role === 'doctor') {
         $docStmt = $pdo->prepare('UPDATE `doctor` SET department_id = :department_id WHERE user_id = :user_id');
