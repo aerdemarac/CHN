@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 return [
     'users.page_title' => 'Управление пользователями',
-    'users.demo_notice' => 'Демо-уведомление',
+    'users.demo_notice' => 'Системное уведомление',
     'users.preview_role' => 'Роль для просмотра',
     'users.title' => 'Управление пользователями',
     'users.subtitle_admin' => 'Создавайте аккаунты с расширенными правами и удаляйте пользователей сети.',

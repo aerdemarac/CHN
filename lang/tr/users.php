@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 return [
     'users.page_title' => 'Kullanıcı Yönetimi',
-    'users.demo_notice' => 'Demo bildirimi',
+    'users.demo_notice' => 'Sistem bildirimi',
     'users.preview_role' => 'Rol önizleme',
     'users.title' => 'Kullanıcı yönetimi',
     'users.subtitle_admin' => 'Yetkili hesaplar oluşturun ve ağdaki kullanıcıları kaldırın.',

@@ -8,8 +8,8 @@ return [
     'common.emergency' => 'Emergency',
     'common.soon' => 'Soon',
     'common.under_development' => '{label} — Under development',
-    'common.demo_title' => 'Demo data.',
-    'common.demo_text' => 'All names and records are fictional. Preview a role:',
+    'common.demo_title' => 'Sample data.',
+    'common.demo_text' => 'Select a role to view:',
     'common.admins_only' => 'Only available for admins',
 
     'role.patient' => 'Patient',
@@ -77,7 +77,7 @@ return [
     'sidebar.group_support' => 'Support',
     'sidebar.primary_nav' => 'Primary navigation',
     'sidebar.status_online' => 'CHN Network: Online',
-    'sidebar.footer' => 'CHN · Academic prototype',
+    'sidebar.footer' => 'CHN · Cyprus Health-Care Network',
 
     'nav.dashboard' => 'Dashboard',
     'nav.appointments' => 'Appointments',

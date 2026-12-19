@@ -8,8 +8,8 @@ return [
     'common.emergency' => 'Экстренный вызов',
     'common.soon' => 'Скоро',
     'common.under_development' => '{label} — в разработке',
-    'common.demo_title' => 'Демо-данные.',
-    'common.demo_text' => 'Все имена и записи вымышлены. Выберите роль для просмотра:',
+    'common.demo_title' => 'Данные системы.',
+    'common.demo_text' => 'Выберите роль для просмотра:',
     'common.admins_only' => 'Доступно только администраторам',
 
     'role.patient' => 'Пациент',
@@ -79,7 +79,7 @@ return [
     'sidebar.group_support' => 'Поддержка',
     'sidebar.primary_nav' => 'Главная навигация',
     'sidebar.status_online' => 'Сеть CHN: В сети',
-    'sidebar.footer' => 'CHN · Учебный прототип',
+    'sidebar.footer' => 'CHN · Сеть здравоохранения Кипра',
 
     'nav.dashboard' => 'Главная',
     'nav.appointments' => 'Записи на приём',

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 return [
-    'appointments.demo_label' => 'Demo bildirimi',
+    'appointments.demo_label' => 'Sistem bildirimi',
     'appointments.preview_role' => 'Rol önizleme',
 
     'appointments.relative_today' => 'Bugün',
