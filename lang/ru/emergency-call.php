@@ -73,7 +73,7 @@ return [
     'emergency_call.result_title' => 'Экстренный вызов отправлен',
     'emergency_call.result_ref' => 'Номер вызова #{id}',
     'emergency_call.result_lead' => 'Ваш экстренный вызов зарегистрирован и передан медперсоналу CHN.',
-    'emergency_call.result_reminder' => 'Если ситуация несёт прямую угрозу жизни,',
+    'emergency_call.result_reminder' => 'Если у вас есть доступ к устройству, с которого можно позвонить,',
     'emergency_call.result_reminder_strong' => 'звоните напрямую по номеру 112.',
     'emergency_call.result_call' => 'Позвонить 112',
     'emergency_call.restart' => 'Отправить новый вызов',
