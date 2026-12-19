@@ -166,21 +166,21 @@ $chnActiveLang = chnLang();
     .topbar {
         display: flex !important;
         align-items: center !important;
-        justify-content: flex-start !important;
+        justify-content: flex-end !important;
         flex-wrap: nowrap !important;
         min-height: 68px !important;
-        padding: 12px 106px 12px 8px !important;
+        padding: 12px 8px 12px 106px !important;
     }
     .topbar > .topbar__actions {
         display: flex !important;
         align-items: center !important;
-        justify-content: flex-start !important;
+        justify-content: flex-end !important;
         flex-wrap: nowrap !important;
         flex: 0 0 auto !important;
         width: max-content !important;
         max-width: none !important;
         gap: 4px !important;
-        margin-left: 0 !important;
+        margin-left: auto !important;
     }
     .topbar__user, .topbar__user:hover {
         background: transparent !important;

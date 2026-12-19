@@ -1496,9 +1496,46 @@ textarea.form-control {
 @media (max-width: 767px) {
     /* Keep the expanded language list within narrow and short mobile screens. */
     #chn-lang-menu {
-        left: 0;
-        right: auto;
+        left: auto;
+        right: 0;
         max-height: calc(100dvh - 88px);
         overflow-y: auto;
+    }
+
+    /* Mobile top bar: Menu button on the far left, action controls on the far right. */
+    .topbar {
+        justify-content: flex-end;
+        padding: 12px 8px 12px 106px;
+    }
+    .topbar__actions {
+        margin-left: auto;
+        justify-content: flex-end;
+    }
+    .sidebar__toggle {
+        left: 8px;
+        right: auto;
+    }
+    .topbar__user {
+        border-radius: var(--radius);
+    }
+    .topbar__user .topbar__avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: var(--radius);
+        font-size: 0.9375rem;
+    }
+    body.chn-sidebar-open .sidebar__toggle {
+        display: none;
+    }
+}
+
+@media (max-width: 359px) {
+    .topbar {
+        padding-left: 106px;
+        padding-right: 8px;
+    }
+    .sidebar__toggle {
+        left: 8px;
+        right: auto;
     }
 }
