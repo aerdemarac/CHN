@@ -20,9 +20,9 @@ return [
     'tier.orange' => 'Turuncu',
     'tier.yellow' => 'Sarı',
     'tier.green' => 'Yeşil',
-    'tier.orange_note' => 'Bakım gerekli',
+    'tier.orange_note' => 'Öncelikli',
     'tier.yellow_note' => 'Önemli',
-    'tier.green_note' => 'Hayati risk yok',
+    'tier.green_note' => 'Düşük risk',
 
     'appointment_status.pending' => 'Beklemede',
     'appointment_status.confirmed' => 'Onaylandı',

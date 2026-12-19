@@ -60,7 +60,7 @@ return [
 
     'dashboard.appointments_today' => 'Appointments today',
     'dashboard.open_cases_in' => 'Open cases in {department}',
-    'dashboard.orange_needs_care' => 'Orange tier · Needs care',
+    'dashboard.orange_needs_care' => 'Orange tier · Prioritized',
     'dashboard.todays_appointments' => "Today's appointments",
     'dashboard.appointments_total' => [
         'one' => '{count} appointment in total',

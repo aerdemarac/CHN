@@ -57,7 +57,7 @@ return [
 
     'dashboard.appointments_today' => 'Bugünkü randevular',
     'dashboard.open_cases_in' => '{department} bölümündeki açık vakalar',
-    'dashboard.orange_needs_care' => 'Turuncu seviye · Bakım gerekli',
+    'dashboard.orange_needs_care' => 'Turuncu seviye · Öncelikli',
     'dashboard.todays_appointments' => 'Bugünkü randevular',
     'dashboard.appointments_total' => [
         'other' => 'Toplam {count} randevu',

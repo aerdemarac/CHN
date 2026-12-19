@@ -20,9 +20,9 @@ return [
     'tier.orange' => 'Оранжевый',
     'tier.yellow' => 'Жёлтый',
     'tier.green' => 'Зелёный',
-    'tier.orange_note' => 'Требует внимания',
+    'tier.orange_note' => 'Приоритетный',
     'tier.yellow_note' => 'Важно',
-    'tier.green_note' => 'Нет угрозы жизни',
+    'tier.green_note' => 'Низкий риск',
 
     'appointment_status.pending' => 'Ожидает',
     'appointment_status.confirmed' => 'Подтверждена',

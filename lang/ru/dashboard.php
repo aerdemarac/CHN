@@ -63,7 +63,7 @@ return [
 
     'dashboard.appointments_today' => 'Записи на сегодня',
     'dashboard.open_cases_in' => 'Открытые случаи в отделении {department}',
-    'dashboard.orange_needs_care' => 'Оранжевый уровень · Требует внимания',
+    'dashboard.orange_needs_care' => 'Оранжевый уровень · Приоритетный',
     'dashboard.todays_appointments' => 'Записи на сегодня',
     'dashboard.appointments_total' => [
         'one' => 'Всего {count} запись',
