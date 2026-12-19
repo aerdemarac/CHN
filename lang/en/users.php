@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 return [
     'users.page_title' => 'User Management',
-    'users.demo_notice' => 'Demo notice',
+    'users.demo_notice' => 'System notice',
     'users.preview_role' => 'Preview role',
     'users.title' => 'User management',
     'users.subtitle_admin' => 'Create privileged accounts and remove users of the network.',

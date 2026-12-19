@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 return [
-    'dashboard.demo_notice' => 'Demo bildirimi',
+    'dashboard.demo_notice' => 'Sistem bildirimi',
     'dashboard.preview_role' => 'Rol önizleme',
     'dashboard.summary' => 'Özet',
     'dashboard.welcome' => 'Tekrar hoş geldiniz, {name}',

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 return [
-    'appointments.demo_label' => 'Демо-уведомление',
+    'appointments.demo_label' => 'Системное уведомление',
     'appointments.preview_role' => 'Роль для просмотра',
 
     'appointments.relative_today' => 'Сегодня',

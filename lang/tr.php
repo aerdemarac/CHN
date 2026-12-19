@@ -8,8 +8,8 @@ return [
     'common.emergency' => 'Acil Durum',
     'common.soon' => 'Yakında',
     'common.under_development' => '{label} — Geliştiriliyor',
-    'common.demo_title' => 'Demo verisi.',
-    'common.demo_text' => 'Tüm isimler ve kayıtlar kurgusaldır. Bir rolü önizleyin:',
+    'common.demo_title' => 'Kayıt bilgisi.',
+    'common.demo_text' => 'Görüntülemek için bir rol seçin:',
     'common.admins_only' => 'Yalnızca yöneticiler kullanabilir',
 
     'role.patient' => 'Hasta',
@@ -76,7 +76,7 @@ return [
     'sidebar.group_support' => 'Destek',
     'sidebar.primary_nav' => 'Birincil gezinme',
     'sidebar.status_online' => 'CHN Ağı: Çevrimiçi',
-    'sidebar.footer' => 'CHN · Akademik prototip',
+    'sidebar.footer' => 'CHN · Kıbrıs Sağlık Ağı',
 
     'nav.dashboard' => 'Ana Sayfa',
     'nav.appointments' => 'Randevular',

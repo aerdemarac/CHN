@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 return [
-    'dashboard.demo_notice' => 'Демо-уведомление',
+    'dashboard.demo_notice' => 'Системное уведомление',
     'dashboard.preview_role' => 'Роль для просмотра',
     'dashboard.summary' => 'Сводка',
     'dashboard.welcome' => 'С возвращением, {name}',
