@@ -20,9 +20,9 @@ return [
     'tier.orange' => 'Orange',
     'tier.yellow' => 'Yellow',
     'tier.green' => 'Green',
-    'tier.orange_note' => 'Needs care',
+    'tier.orange_note' => 'Prioritized',
     'tier.yellow_note' => 'Important',
-    'tier.green_note' => 'No vital risk',
+    'tier.green_note' => 'Low risk',
 
     'appointment_status.pending' => 'Pending',
     'appointment_status.confirmed' => 'Confirmed',

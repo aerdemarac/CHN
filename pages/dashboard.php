@@ -111,7 +111,7 @@ function dashboardTierBadge(string $tier, array $tiers): string
     }
 
     return '<span class="tier-badge tier-badge--' . dashboardEscape($tier) . '">'
-        . dashboardEscape($tiers[$tier]['label'] . ' · ' . $tiers[$tier]['note'])
+        . dashboardEscape($tiers[$tier]['note'])
         . '</span>';
 }
 

@@ -289,9 +289,9 @@ $chnUserRole = $role;
            'requestFailed' => 'cases.request_failed',
            'open' => 'cases.state_open',
            'closed' => 'cases.state_closed',
-           'green' => 'tier.green',
-           'yellow' => 'tier.yellow',
-           'orange' => 'tier.orange',
+           'green' => 'tier.green_note',
+           'yellow' => 'tier.yellow_note',
+           'orange' => 'tier.orange_note',
        ]) ?>"></p>
 
     <?php if (in_array($role, ['patient', 'doctor'], true)): ?>
@@ -453,7 +453,7 @@ $chnUserRole = $role;
             <td><?= mcEscape($case['doctor_name'] ?? t('cases.not_assigned')) ?></td>
             <td><?= mcEscape(mcDate($case['created_at'])) ?></td>
             <td><span data-case-state class="badge <?= $case['case_state'] === 'open' ? 'badge--info' : 'badge--neutral' ?>"><?= mcEscape($stateLabels[$case['case_state']] ?? $case['case_state']) ?></span></td>
-            <td><span data-case-triage class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($case['tier_color']) ?>"><?= te('tier.' . $case['tier_color']) ?></span></td>
+            <td><span data-case-triage class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($case['tier_color']) ?>"><?= te('tier.' . $case['tier_color'] . '_note') ?></span></td>
             <td>
                 <a class="btn btn--outline btn--sm"
                    href="<?= mcEscape(mcUrl(['q' => $query, 'status' => $status, 'hospital' => $hospitalFilter, 'department' => $departmentFilter, 'case' => $case['case_id']], 'case-details')) ?>"
@@ -514,7 +514,7 @@ $chnUserRole = $role;
             <?php if (in_array($role, ['doctor', 'healthcare_staff'], true)): ?>
             <details class="medical-cases__triage-editor">
                 <summary aria-label="<?= te('cases.edit_triage') ?>">
-                    <span><?= te('tier.' . $selected['tier_color']) ?></span>
+                    <span><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
                     <span class="medical-cases__edit-pencil" aria-hidden="true">&#9998;</span>
                     <span class="medical-cases__edit-label"><?= te('cases.edit') ?></span>
                 </summary>
@@ -524,14 +524,14 @@ $chnUserRole = $role;
                     <label class="form-label" for="update-triage"><?= te('cases.update_triage_label') ?></label>
                     <select class="form-control" name="tier_color" id="update-triage" required>
                         <?php foreach (['green', 'yellow', 'orange'] as $color): ?>
-                            <option value="<?= $color ?>" <?= $selected['tier_color'] === $color ? 'selected' : '' ?>><?= te('tier.' . $color) ?></option>
+                            <option value="<?= $color ?>" <?= $selected['tier_color'] === $color ? 'selected' : '' ?>><?= te('tier.' . $color . '_note') ?></option>
                         <?php endforeach; ?>
                     </select>
                     <button class="btn btn--primary" type="submit"><?= te('cases.update_triage') ?></button>
                 </form>
             </details>
             <?php else: ?>
-                <?= te('tier.' . $selected['tier_color']) ?>
+                <?= te('tier.' . $selected['tier_color'] . '_note') ?>
             <?php endif; ?>
             </dd></div>
         </dl>

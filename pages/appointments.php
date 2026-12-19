@@ -70,7 +70,7 @@ function appointmentsTierBadge(string $tier, array $tiers): string
 {
     if (!isset($tiers[$tier])) return '';
     return '<span class="tier-badge tier-badge--' . appointmentsEscape($tier) . '">'
-        . appointmentsEscape($tiers[$tier]['label'] . ' · ' . $tiers[$tier]['note'])
+        . appointmentsEscape($tiers[$tier]['note'])
         . '</span>';
 }
 
