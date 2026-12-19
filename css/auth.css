@@ -320,6 +320,24 @@ select.auth-form__input option {
     border-color: var(--color-danger);
 }
 
+.auth-form__phone {
+    display: flex;
+    gap: 8px;
+}
+
+.auth-form__phone-code {
+    flex: 0 0 78px;
+    width: 78px;
+    padding-left: 8px;
+    padding-right: 6px;
+    font-size: 0.875rem;
+}
+
+.auth-form__phone-number {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .auth-form__toggle {
     display: flex;
     align-items: center;

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/include/i18n.php';
 $countries = require __DIR__ . '/lib/countries.php';
+$dialCodes = require __DIR__ . '/lib/dial_codes.php';
 $pinnedCountries = ['XN', 'TR'];
 ?>
 <!DOCTYPE html>
@@ -132,8 +133,18 @@ $pinnedCountries = ['XN', 'TR'];
 
                 <div class="auth-form__field">
                     <label class="auth-form__label" for="phone"><?= te('register.phone') ?></label>
-                    <input class="auth-form__input" type="tel" id="phone" name="phone"
-                           autocomplete="tel" maxlength="16" placeholder="+905331234567" required>
+                    <div class="auth-form__phone">
+                        <input class="auth-form__input auth-form__phone-code" type="text" id="phone-code" name="phone_code"
+                               list="phone-code-list" value="+90" inputmode="tel" autocomplete="tel-country-code"
+                               maxlength="5" aria-label="<?= te('register.phone_code') ?>" required>
+                        <datalist id="phone-code-list">
+                            <?php foreach ($dialCodes as $dialValue => $dialLabel): ?>
+                                <option value="<?= htmlspecialchars($dialValue, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(trim(str_replace($dialValue, '', $dialLabel)), ENT_QUOTES, 'UTF-8') ?></option>
+                            <?php endforeach; ?>
+                        </datalist>
+                        <input class="auth-form__input auth-form__phone-number" type="tel" id="phone" name="phone"
+                               inputmode="numeric" autocomplete="tel-national" maxlength="13" placeholder="5331234567" required>
+                    </div>
                     <p class="auth-form__error" id="phone-error" role="alert"></p>
                 </div>
 

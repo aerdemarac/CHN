@@ -132,6 +132,7 @@ return [
     'register.national_id' => 'Kimlik / Pasaport numarası',
     'register.national_id_hint' => 'T.C. Kimlik No, ulusal kimlik veya pasaport numarası.',
     'register.phone' => 'Telefon numarası',
+    'register.phone_code' => 'Ülke kodu',
     'register.password_hint' => 'En az 8 karakter; en az bir harf ve bir rakam içermeli.',
     'register.password_confirm' => 'Şifreyi onaylayın',
     'register.submit' => 'Hesap oluştur',

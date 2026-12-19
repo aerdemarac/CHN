@@ -133,6 +133,7 @@ return [
     'register.national_id' => 'National ID / Passport number',
     'register.national_id_hint' => 'T.C. Kimlik No, national ID or passport number.',
     'register.phone' => 'Phone number',
+    'register.phone_code' => 'Country code',
     'register.password_hint' => 'At least 8 characters with a letter and a number.',
     'register.password_confirm' => 'Confirm password',
     'register.submit' => 'Create account',

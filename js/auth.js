@@ -380,6 +380,7 @@ function initRegisterForm() {
     const msg = getMessages(form);
     const namePattern = /^\p{L}[\p{L}\p{M}\s'.-]*$/u;
     const phonePattern = /^\+?[0-9\s()-]+$/;
+    const phoneLocalPattern = /^[0-9\s()-]+$/;
     const documentPattern = /^[A-Za-z0-9\s-]+$/;
     const addressPattern = /^[A-Za-zçÇğĞıİöÖşŞüÜ0-9\s,.\-\/:#'()]+$/;
 
@@ -394,12 +395,78 @@ function initRegisterForm() {
     form.nationality.addEventListener('change', updateNationalIdKeyboard);
     updateNationalIdKeyboard();
 
+    const normalizeDialCode = (raw) => {
+        const digits = String(raw || '').replace(/\D/g, '').slice(0, 4);
+        return digits ? `+${digits}` : '';
+    };
+
+    const updatePhoneConstraints = () => {
+        if (!form.phone_code) return;
+        const codeDigits = form.phone_code.value.replace(/\D/g, '');
+        const maxLocalDigits = Math.max(5, 15 - codeDigits.length);
+        form.phone.maxLength = maxLocalDigits;
+    };
+
+    const resolveDialCode = (raw) => {
+        const trimmed = String(raw || '').trim();
+        const codeList = document.getElementById('phone-code-list');
+        if (codeList && trimmed !== '') {
+            const upper = trimmed.toUpperCase();
+            const byIso = [...codeList.options].find(
+                (opt) => opt.textContent.trim().toUpperCase() === upper
+            );
+            if (byIso) return byIso.value;
+        }
+        return normalizeDialCode(trimmed);
+    };
+
+    if (form.phone_code) {
+        form.phone_code.addEventListener('input', () => {
+            updatePhoneConstraints();
+        });
+        form.phone_code.addEventListener('change', () => {
+            const resolved = resolveDialCode(form.phone_code.value);
+            if (resolved) {
+                form.phone_code.value = resolved;
+            }
+            updatePhoneConstraints();
+        });
+        form.phone_code.addEventListener('blur', () => {
+            const resolved = resolveDialCode(form.phone_code.value);
+            form.phone_code.value = resolved;
+            updatePhoneConstraints();
+        });
+        updatePhoneConstraints();
+    }
+
+    form.phone.addEventListener('input', () => {
+        const cleaned = form.phone.value.replace(/[^\d\s()-]/g, '');
+        if (cleaned !== form.phone.value) {
+            form.phone.value = cleaned;
+        }
+    });
+
     form.phone.addEventListener('paste', (event) => {
         const pasted = (event.clipboardData || window.clipboardData)?.getData('text');
         if (pasted) {
             event.preventDefault();
-            const normalized = normalizePhone(pasted).slice(0, 16);
-            form.phone.value = normalized;
+            const normalized = normalizePhone(pasted);
+            const codeList = document.getElementById('phone-code-list');
+            if (form.phone_code && codeList && normalized.startsWith('+')) {
+                const options = [...codeList.options]
+                    .map((opt) => opt.value)
+                    .sort((a, b) => b.length - a.length);
+                const matchedCode = options.find((code) => normalized.startsWith(code));
+                if (matchedCode) {
+                    form.phone_code.value = matchedCode;
+                    updatePhoneConstraints();
+                    form.phone.value = normalized.slice(matchedCode.length).slice(0, form.phone.maxLength);
+                    form.phone.dispatchEvent(new Event('input', { bubbles: true }));
+                    return;
+                }
+            }
+            const digitsOnly = normalized.replace(/\D/g, '').slice(0, form.phone.maxLength || 15);
+            form.phone.value = digitsOnly;
             form.phone.dispatchEvent(new Event('input', { bubbles: true }));
         }
     });
@@ -453,9 +520,20 @@ function initRegisterForm() {
             }],
             [form.phone, 'phone-error', (value) => {
                 if (!value) return msg('phone_required');
+                const localDigits = value.replace(/\D/g, '');
+                if (!localDigits) return msg('phone_required');
+                if (form.phone_code) {
+                    const normalizedCode = resolveDialCode(form.phone_code.value);
+                    const codeDigits = normalizedCode.replace(/\D/g, '');
+                    const totalDigits = codeDigits.length + localDigits.length;
+                    if (!/^\+[1-9]\d{0,3}$/.test(normalizedCode) || !phoneLocalPattern.test(value) || localDigits.length < 5 || totalDigits < 7 || totalDigits > 15) {
+                        return msg('phone_invalid');
+                    }
+                    form.phone_code.value = normalizedCode;
+                    return '';
+                }
                 const normalized = normalizePhone(value);
-                const digits = normalized.replace(/\D/g, '');
-                if (!phonePattern.test(value) || digits.length < 7 || normalized.length > 16) {
+                if (!phonePattern.test(value) || localDigits.length < 7 || normalized.length > 16) {
                     return msg('phone_invalid');
                 }
                 return '';
@@ -488,7 +566,12 @@ function initRegisterForm() {
             return;
         }
 
-        form.phone.value = normalizePhone(form.phone.value);
+        const combinedPhone = form.phone_code
+            ? resolveDialCode(form.phone_code.value) + form.phone.value.replace(/\D/g, '')
+            : normalizePhone(form.phone.value);
+        if (!form.phone_code) {
+            form.phone.value = combinedPhone;
+        }
         form.national_id.value = form.nationality.value === 'TR'
             ? form.national_id.value.replace(/\s/g, '')
             : form.national_id.value.trim();
@@ -501,7 +584,7 @@ function initRegisterForm() {
             nationality: form.nationality.value,
             national_id: form.national_id.value,
             email: form.email.value.trim(),
-            phone: form.phone.value,
+            phone: combinedPhone,
             full_address: form.full_address.value.trim(),
             password: form.password.value,
             password_confirm: form.password_confirm.value,
