@@ -18,6 +18,7 @@
             sidebar.classList.toggle('is-open', actualOpen);
             backdrop.classList.toggle('is-open', actualOpen);
             document.body.classList.toggle('chn-sidebar-open', actualOpen);
+            toggle.hidden = actualOpen;
             toggle.setAttribute('aria-expanded', String(actualOpen));
             toggle.setAttribute('aria-label', actualOpen
                 ? (toggle.dataset.labelClose || 'Close navigation menu')
@@ -57,9 +58,9 @@
             }
             if (event.key !== 'Tab') return;
             const links = [...sidebar.querySelectorAll('a.sidebar__link[href]')];
-            const items = [toggle, ...links];
-            const first = items[0];
-            const last = items[items.length - 1];
+            if (links.length === 0) return;
+            const first = links[0];
+            const last = links[links.length - 1];
             if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault();
                 last.focus();
