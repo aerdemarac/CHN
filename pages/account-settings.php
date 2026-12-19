@@ -34,13 +34,6 @@ if ($dbUser === false) {
     exit;
 }
 
-$accountRoles = [
-    'patient' => t('role.patient'),
-    'doctor' => t('role.doctor'),
-    'healthcare_staff' => t('role.healthcare_staff'),
-    'admin' => t('role.admin'),
-];
-
 $account = [
     'name' => (string) ($dbUser['name'] ?? ''),
     'surname' => (string) ($dbUser['surname'] ?? ''),
@@ -148,10 +141,6 @@ $twofaEndpoint = $chnBaseUrl . 'backend/toggle_2fa.php';
                     <p class="card__subtitle"><?= $accountCanManageSettings ? te('account.personal_subtitle_admin') : te('account.personal_subtitle_user') ?></p>
                 </div>
             </header>
-            <p class="account-settings__identity">
-                <?= strtr(te('account.role_line'), ['{role}' => '<strong>' . accountEscape($accountRoles[$accountRole] ?? $accountRole) . '</strong>']) ?>
-                <span><?= te('account.managed') ?></span>
-            </p>
             <div class="account-settings__grid">
                 <?php
                 $personalFields = [
