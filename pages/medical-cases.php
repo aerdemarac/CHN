@@ -551,7 +551,7 @@ $chnUserRole = $role;
             <?php if (in_array($role, ['doctor', 'healthcare_staff'], true)): ?>
             <details class="medical-cases__triage-editor">
                 <summary aria-label="<?= te('cases.edit_triage') ?>">
-                    <span><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
+                    <span class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($selected['tier_color']) ?>"><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
                     <span class="medical-cases__edit-pencil" aria-hidden="true">&#9998;</span>
                     <span class="medical-cases__edit-label"><?= te('cases.edit') ?></span>
                 </summary>
@@ -568,7 +568,7 @@ $chnUserRole = $role;
                 </form>
             </details>
             <?php else: ?>
-                <?= te('tier.' . $selected['tier_color'] . '_note') ?>
+                <span class="badge medical-cases__triage medical-cases__triage--<?= mcEscape($selected['tier_color']) ?>"><?= te('tier.' . $selected['tier_color'] . '_note') ?></span>
             <?php endif; ?>
             </dd></div>
         </dl>
