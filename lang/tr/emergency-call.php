@@ -73,7 +73,7 @@ return [
     'emergency_call.result_title' => 'Acil Durum Talebi Gönderildi',
     'emergency_call.result_ref' => 'Acil Durum No #{id}',
     'emergency_call.result_lead' => 'Acil durum talebiniz kaydedildi ve CHN sağlık personeline iletildi.',
-    'emergency_call.result_reminder' => 'Durumunuz acil hayati tehlike içeriyorsa,',
+    'emergency_call.result_reminder' => 'Arama yapabilen cihazlara erişiminiz mevcutsa,',
     'emergency_call.result_reminder_strong' => 'lütfen hemen doğrudan 112\'yi arayın.',
     'emergency_call.result_call' => 'Hemen 112\'yi Ara',
     'emergency_call.restart' => 'Yeni Talep Oluştur',

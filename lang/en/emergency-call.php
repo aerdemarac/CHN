@@ -73,7 +73,7 @@ return [
     'emergency_call.result_title' => 'Emergency Request Submitted',
     'emergency_call.result_ref' => 'Emergency Reference #{id}',
     'emergency_call.result_lead' => 'Your emergency request has been recorded and sent to CHN healthcare staff.',
-    'emergency_call.result_reminder' => 'If your situation is immediately life-threatening,',
+    'emergency_call.result_reminder' => 'If you have access to a device that can make phone calls,',
     'emergency_call.result_reminder_strong' => 'please call 112 directly now.',
     'emergency_call.result_call' => 'Call 112 Now',
     'emergency_call.restart' => 'Submit Another Request',

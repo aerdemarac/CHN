@@ -15,7 +15,7 @@
 .emergency__brand {
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    padding: 14px 24px;
+    padding: 8px 24px;
     box-shadow: 0 2px 4px rgba(18, 59, 93, 0.03);
 }
 
@@ -47,8 +47,9 @@
 
 .emergency__brand img {
     display: block;
-    max-width: 136px;
-    height: auto;
+    height: 36px;
+    width: auto;
+    max-width: none;
 }
 
 .emergency__brand-call {
@@ -870,7 +871,7 @@
     }
 
     .emergency__brand {
-        padding: 10px 16px;
+        padding: 8px 16px;
     }
 
     .emergency__brand-inner {
@@ -882,7 +883,9 @@
     }
 
     .emergency__brand img {
-        max-width: 110px;
+        height: 30px;
+        width: auto;
+        max-width: none;
     }
 
     .emergency__brand-call {
