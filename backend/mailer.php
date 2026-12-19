@@ -192,7 +192,7 @@ function chnSendNotificationEmail(
     $buttonUrl = '';
     if ($path !== null) {
         loadChnEnv();
-        $appUrl = rtrim((string) (getenv('APP_URL') ?: 'http://localhost/CHN'), '/');
+        $appUrl = rtrim((string) (getenv('APP_URL') ?: 'https://localhost/CHN'), '/');
         $buttonUrl = $appUrl . '/' . $path;
     }
 

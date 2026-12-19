@@ -1,4 +1,4 @@
 {
-  "serverUrl": "http://localhost/CHN/",
+  "serverUrl": "https://localhost/CHN/",
   "startPage": "login.php"
 }
