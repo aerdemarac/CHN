@@ -93,22 +93,22 @@ if (!is_file($resetScript)) {
 
 echo "XAMPP MySQL directory: {$mysqlDir}\n";
 
-echo "1/5 Stopping any running mysqld.exe processes...\n";
+echo "1/6 Stopping any running mysqld.exe processes...\n";
 exec('taskkill /F /IM mysqld.exe 2>NUL');
 usleep(500000);
 
 if (is_dir($dataDir)) {
     $archiveDir = $mysqlDir . '\\data_old_' . date('Ymd_His');
-    echo "2/5 Backing up corrupted data\\ to " . basename($archiveDir) . "...\n";
+    echo "2/6 Backing up corrupted data\\ to " . basename($archiveDir) . "...\n";
     if (!@rename($dataDir, $archiveDir)) {
         fwrite(STDERR, "Failed to rename {$dataDir}. Close XAMPP / MySQL locks and retry.\n");
         exit(1);
     }
 } else {
-    echo "2/5 No existing data\\ directory found; creating fresh one...\n";
+    echo "2/6 No existing data\\ directory found; creating fresh one...\n";
 }
 
-echo "3/5 Restoring clean data\\ from backup\\...\n";
+echo "3/6 Restoring clean data\\ from backup\\...\n";
 try {
     copyDirectory($backupDir, $dataDir);
 } catch (Throwable $e) {
@@ -116,7 +116,7 @@ try {
     exit(1);
 }
 
-echo "4/5 Starting mysqld.exe...\n";
+echo "4/6 Starting mysqld.exe...\n";
 $args = is_file($myIni) ? "--defaults-file=\\\"{$myIni}\\\"" : '';
 $psCmd = sprintf(
     'powershell -NoProfile -Command "Start-Process -FilePath \'%s\' %s -WindowStyle Hidden"',
@@ -129,13 +129,39 @@ require_once dirname(__DIR__) . '/backend/env.php';
 loadChnEnv();
 $host = (string) (getenv('DB_HOST') ?: '127.0.0.1');
 $port = (int) (getenv('DB_PORT') ?: 3306);
+$dbUser = (string) (getenv('DB_USER') ?: 'root');
+$dbPass = getenv('DB_PASS') !== false ? (string) getenv('DB_PASS') : '';
 
 if (!waitForMysqlPort($host, $port, 15)) {
     fwrite(STDERR, "MySQL did not open {$host}:{$port} within 15s. Check {$dataDir}\\mysql_error.log.\n");
     exit(1);
 }
 
-echo "5/5 Running db\\reset_db.php to import schema.sql and seed.sql...\n\n";
+echo "5/6 Applying .env MySQL credentials for `root`...\n";
+try {
+    $bootstrapPdo = new PDO(
+        "mysql:host={$host};port={$port};charset=utf8mb4",
+        'root',
+        '',
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+    );
+    $quotedPass = $bootstrapPdo->quote($dbPass);
+    foreach (['localhost', '127.0.0.1', '::1'] as $h) {
+        $bootstrapPdo->exec("ALTER USER IF EXISTS 'root'@'{$h}' IDENTIFIED BY {$quotedPass}");
+    }
+    if ($dbUser !== '' && $dbUser !== 'root' && preg_match('/^[A-Za-z0-9_]+$/', $dbUser) === 1) {
+        foreach (['localhost', '127.0.0.1'] as $h) {
+            $bootstrapPdo->exec("CREATE USER IF NOT EXISTS '{$dbUser}'@'{$h}' IDENTIFIED BY {$quotedPass}");
+            $bootstrapPdo->exec("GRANT ALL PRIVILEGES ON *.* TO '{$dbUser}'@'{$h}' WITH GRANT OPTION");
+        }
+    }
+    $bootstrapPdo->exec('FLUSH PRIVILEGES');
+} catch (Throwable $e) {
+    fwrite(STDERR, "Failed to apply .env credentials: " . $e->getMessage() . "\n");
+    exit(1);
+}
+
+echo "6/6 Running db\\reset_db.php to import schema.sql and seed.sql...\n\n";
 $phpBin = PHP_BINARY;
 $cmd = escapeshellarg($phpBin) . ' ' . escapeshellarg($resetScript);
 passthru($cmd, $resetExit);
