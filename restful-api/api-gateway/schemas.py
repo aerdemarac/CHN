@@ -43,3 +43,8 @@ class PatientPatchRequest(BaseModel):
         ):
             raise ValueError("Provide at least one demographic or address field to update.")
         return self
+
+
+class DepartmentCreateRequest(BaseModel):
+    hospital_id: int = Field(ge=1)
+    department_key: str = Field(min_length=1, max_length=100)

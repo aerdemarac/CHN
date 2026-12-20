@@ -94,6 +94,12 @@ if ($method === 'GET' && $routePath === '/hospitals') {
     exit;
 }
 
+if ($method === 'POST' && $routePath === '/departments') {
+    $auth = chnApiAuthenticate($pdo, 'departments:write', $method, '/api/v1/departments', $clientIp);
+    require __DIR__ . '/departments.php';
+    exit;
+}
+
 if ($method === 'GET' && $routePath === '/doctors') {
     $auth = chnApiAuthenticate($pdo, 'doctors:read', $method, '/api/v1/doctors', $clientIp);
     require __DIR__ . '/doctors.php';

@@ -16,6 +16,7 @@ const CHN_API_PERMISSIONS = [
     'appointments:read',
     'emergencies:read',
     'hospitals:read',
+    'departments:write',
     'doctors:read',
     'stats:read',
 ];

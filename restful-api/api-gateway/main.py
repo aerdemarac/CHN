@@ -13,7 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from config import Settings, get_settings
 from rate_limit import SlidingWindowRateLimiter
-from schemas import PatientLookupRequest, PatientPatchRequest
+from schemas import DepartmentCreateRequest, PatientLookupRequest, PatientPatchRequest
 from signing import build_internal_headers
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -74,6 +74,7 @@ RESTful API Gateway for authorized external & government systems integrating wit
 - `appointments:read` — Read patient appointment history
 - `emergencies:read` — Read emergency logs (`ip_address` excluded)
 - `hospitals:read` — Read public hospitals & departments
+- `departments:write` — Add standardized clinical departments (`POST /api/v1/departments`)
 - `doctors:read` — Read public doctor roster (no personal contacts)
 - `stats:read` — Read anonymized aggregate health statistics
 
@@ -346,6 +347,28 @@ async def get_hospitals(
         "/hospitals",
         token=auth,
         params={"page": page, "limit": limit},
+    )
+
+
+@app.post(
+    "/api/v1/departments",
+    tags=["Directory"],
+    summary="Add a standardized clinical department to a public hospital",
+    description="Required permission: `departments:write`. Accepts one of the 23 standardized `department_key` values.",
+    status_code=201,
+)
+async def create_department(
+    request: Request,
+    payload: DepartmentCreateRequest,
+    auth: str | JSONResponse = Depends(_require_bearer),
+) -> Response:
+    if isinstance(auth, JSONResponse):
+        return auth
+    return await _forward_to_chn(
+        request,
+        "/departments",
+        token=auth,
+        json_body=payload.model_dump(),
     )
 
 

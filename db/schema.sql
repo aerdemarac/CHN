@@ -332,6 +332,7 @@ CREATE TABLE `api_auth_token` (
     'appointments:read',
     'emergencies:read',
     'hospitals:read',
+    'departments:write',
     'doctors:read',
     'stats:read'
   ) NOT NULL DEFAULT '',

@@ -58,4 +58,24 @@ def test_rate_limiter_blocks_over_limit():
     assert limiter.allow("tok1", 2)[0] is True
     allowed, retry_after = limiter.allow("tok1", 2)
     assert allowed is False
+
+
+def test_create_department_requires_bearer_token():
+    with TestClient(gw.app) as client:
+        res = client.post(
+            "/api/v1/departments",
+            json={"hospital_id": 1, "department_key": "cardiology"},
+        )
+        assert res.status_code == 401
+        assert res.json()["error"] == "MISSING_TOKEN"
+
+
+def test_create_department_validates_payload():
+    with TestClient(gw.app) as client:
+        res = client.post(
+            "/api/v1/departments",
+            headers={"Authorization": "Bearer chn_live_test"},
+            json={"hospital_id": 0, "department_key": ""},
+        )
+        assert res.status_code == 422
     assert retry_after >= 1

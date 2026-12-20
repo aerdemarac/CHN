@@ -123,12 +123,51 @@
             </div>
             <div id="hosp-feedback"></div>
             <div class="gov-card" style="margin-top:16px;">
-                <div class="gov-table-wrap">
-                    <table class="gov-table">
-                        <thead><tr><th>ID</th><th>Hospital Name</th><th>City</th><th>Phone</th><th>Departments</th></tr></thead>
-                        <tbody id="hosp-tbody"><tr><td colspan="5">Loading...</td></tr></tbody>
-                    </table>
+                <div class="gov-card__header">
+                    <div>
+                        <h3 class="gov-card__title">Add Clinical Department</h3>
+                        <p class="gov-muted" style="margin:4px 0 0;font-size:0.84rem;">Register a standardized clinical unit for a public hospital via <code>departments:write</code>.</p>
+                    </div>
+                    <span class="gov-badge gov-badge--info">POST /api/v1/departments</span>
                 </div>
+                <div class="gov-row">
+                    <div style="flex:1 1 240px;">
+                        <label class="gov-label" for="dept-hospital">Hospital</label>
+                        <select class="gov-input" id="dept-hospital"><option value="">Select hospital...</option></select>
+                    </div>
+                    <div style="flex:1 1 240px;">
+                        <label class="gov-label" for="dept-key">Standardized Department</label>
+                        <select class="gov-input" id="dept-key">
+                            <option value="allergy_immunology">Allergy &amp; Immunology</option>
+                            <option value="anesthesiology">Anesthesiology</option>
+                            <option value="cardiology">Cardiology</option>
+                            <option value="dermatology">Dermatology</option>
+                            <option value="emergency_medicine">Emergency Medicine</option>
+                            <option value="endocrinology">Endocrinology</option>
+                            <option value="ent">ENT (Otolaryngology)</option>
+                            <option value="family_medicine">Family Medicine</option>
+                            <option value="gastroenterology">Gastroenterology</option>
+                            <option value="general_surgery">General Surgery</option>
+                            <option value="gynecology_obstetrics">Gynecology &amp; Obstetrics</option>
+                            <option value="hematology">Hematology</option>
+                            <option value="infectious_diseases">Infectious Diseases</option>
+                            <option value="internal_medicine">Internal Medicine</option>
+                            <option value="nephrology">Nephrology</option>
+                            <option value="neurology">Neurology</option>
+                            <option value="oncology">Oncology</option>
+                            <option value="ophthalmology">Ophthalmology</option>
+                            <option value="orthopedics">Orthopedics</option>
+                            <option value="pediatrics">Pediatrics</option>
+                            <option value="psychiatry">Psychiatry</option>
+                            <option value="pulmonology">Pulmonology</option>
+                            <option value="urology">Urology</option>
+                        </select>
+                    </div>
+                    <button class="gov-btn gov-btn--teal" id="add-dept-btn" type="button" style="white-space:nowrap;">+ Add Department</button>
+                </div>
+            </div>
+            <div id="hosp-cards" class="gov-grid--2" style="margin-top:16px;">
+                <div class="gov-card gov-muted">Loading...</div>
             </div>
         </section>
 
@@ -270,15 +309,53 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         const rows = data.data || [];
-        document.getElementById('hosp-tbody').innerHTML = rows.length
-            ? rows.map((h) => `<tr>
-                <td>#${esc(h.hospital_id)}</td>
-                <td><strong>${esc(h.hospital_name)}</strong></td>
-                <td>${esc(h.city || '—')}</td>
-                <td>${esc(h.phone || '—')}</td>
-                <td>${esc((h.departments || []).length)} departments</td>
-            </tr>`).join('')
-            : '<tr><td colspan="5">No hospitals found.</td></tr>';
+        const hospSelect = document.getElementById('dept-hospital');
+        if (hospSelect) {
+            const prev = hospSelect.value;
+            hospSelect.innerHTML = '<option value="">Select hospital...</option>' +
+                rows.map((h) => `<option value="${esc(h.hospital_id)}">#${esc(h.hospital_id)} — ${esc(h.hospital_name)}</option>`).join('');
+            if (prev) hospSelect.value = prev;
+        }
+        document.getElementById('hosp-cards').innerHTML = rows.length
+            ? rows.map((h) => {
+                const depts = h.departments || [];
+                const deptList = depts.length
+                    ? `<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;">
+                        ${depts.map((d) => `<li style="padding:8px 12px;background:var(--gov-bg);border:1px solid var(--gov-border);border-radius:8px;font-size:0.88rem;font-weight:500;">${esc(d.department_name)}</li>`).join('')}
+                       </ul>`
+                    : '<p class="gov-muted" style="margin:0;font-size:0.86rem;">No departments registered.</p>';
+                return `<div class="gov-card" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="gov-card__header" style="margin-bottom:0;">
+                        <div>
+                            <h3 class="gov-card__title">#${esc(h.hospital_id)} ${esc(h.hospital_name)}</h3>
+                            <p class="gov-muted" style="margin:4px 0 0;font-size:0.84rem;">${esc(h.city || '—')}${h.phone ? ' · ' + esc(h.phone) : ''}</p>
+                        </div>
+                        <span class="gov-badge gov-badge--info">${esc(depts.length)} departments</span>
+                    </div>
+                    ${deptList}
+                </div>`;
+            }).join('')
+            : '<div class="gov-card gov-muted">No hospitals found.</div>';
+    };
+
+    const addDepartment = async () => {
+        clearErr('hosp-feedback');
+        const hospitalId = Number(document.getElementById('dept-hospital').value || 0);
+        const departmentKey = document.getElementById('dept-key').value;
+        if (!hospitalId || !departmentKey) {
+            showErr('hosp-feedback', { message: 'Select a hospital and department.' });
+            return;
+        }
+        const { status, data } = await portal.callApi('POST', '/api/v1/departments', {
+            hospital_id: hospitalId,
+            department_key: departmentKey,
+        });
+        if (status !== 201 || !data.ok) {
+            showErr('hosp-feedback', data);
+            return;
+        }
+        document.getElementById('hosp-feedback').innerHTML = `<div class="gov-alert gov-alert--info">${esc(data.data.department_name)} added to ${esc(data.data.hospital_name)}.</div>`;
+        await Promise.all([loadHospitals(), loadDoctors()]);
     };
 
     const loadDoctors = async () => {
@@ -308,7 +385,22 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('load-emg-btn').addEventListener('click', loadEmergencies);
     document.getElementById('emg-status').addEventListener('change', loadEmergencies);
     document.getElementById('load-hosp-btn').addEventListener('click', loadHospitals);
+    document.getElementById('add-dept-btn').addEventListener('click', addDepartment);
     document.getElementById('load-doc-btn').addEventListener('click', loadDoctors);
+
+    const sectionLoaders = {
+        'sec-overview': loadStats,
+        'sec-emergencies': loadEmergencies,
+        'sec-hospitals': loadHospitals,
+        'sec-doctors': loadDoctors,
+    };
+    document.querySelectorAll('[data-section-target]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!portal.getToken()) return;
+            const loader = sectionLoaders[btn.dataset.sectionTarget];
+            if (loader) loader();
+        });
+    });
 });
 </script>
 </body>

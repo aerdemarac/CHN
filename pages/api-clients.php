@@ -22,6 +22,7 @@ $allPermissions = [
     'appointments:read',
     'emergencies:read',
     'hospitals:read',
+    'departments:write',
     'doctors:read',
     'stats:read',
 ];
