@@ -13,7 +13,11 @@
         const statusEl = document.getElementById('gw-status');
 
         const getUrl = () => (localStorage.getItem('chn_demo_gw_url') || DEFAULT_URL).trim().replace(/\/+$/, '');
-        const getToken = () => (localStorage.getItem(`chn_demo_token_${storagePrefix}`) || '').trim();
+        const getToken = () => (
+            localStorage.getItem('chn_demo_token')
+            || localStorage.getItem(`chn_demo_token_${storagePrefix}`)
+            || ''
+        ).trim();
 
         const setStatus = (ok, text) => {
             if (!statusEl) return;
@@ -50,11 +54,21 @@
         if (saveBtn && dialog) {
             saveBtn.addEventListener('click', async () => {
                 if (urlInput) localStorage.setItem('chn_demo_gw_url', urlInput.value.trim());
-                if (tokenInput) localStorage.setItem(`chn_demo_token_${storagePrefix}`, tokenInput.value.trim());
+                if (tokenInput) {
+                    const tok = tokenInput.value.trim();
+                    localStorage.setItem('chn_demo_token', tok);
+                    localStorage.setItem(`chn_demo_token_${storagePrefix}`, tok);
+                }
                 dialog.close();
                 if (typeof onReady === 'function') await onReady();
             });
         }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'chn_demo_token' || event.key === 'chn_demo_gw_url') {
+                if (typeof onReady === 'function') onReady();
+            }
+        });
 
         // Sidebar section switcher
         const navButtons = document.querySelectorAll('[data-section-target]');
