@@ -595,13 +595,27 @@ function initRegisterForm() {
             return;
         }
 
+        if (result.error === 'EMAIL_EXISTS') {
+            validateField(form.email, 'email-error', () => msg(result.error));
+            showNotice(notice, 'danger', msg(result.error));
+            form.email.focus();
+            return;
+        }
+
+        if (result.error === 'NATIONAL_ID_EXISTS') {
+            validateField(form.national_id, 'national-id-error', () => msg(result.error));
+            showNotice(notice, 'danger', msg(result.error));
+            form.national_id.focus();
+            return;
+        }
+
         if (result.error === 'INVALID_ADDRESS') {
             validateField(form.full_address, 'full-address-error', () => msg(result.error));
             form.full_address.focus();
             return;
         }
 
-        showNotice(notice, 'danger', msg(knownCode(result.error, ['network_error'])));
+        showNotice(notice, 'danger', msg(knownCode(result.error, ['INVALID_INPUT', 'network_error'])));
     });
 }
 
