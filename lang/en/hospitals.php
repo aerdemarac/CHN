@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 return [
-    'hospitals.page_title' => 'Hospitals & Departments',
-    'hospitals.title' => 'Island-wide Hospitals & Departments',
-    'hospitals.subtitle' => 'Manage public hospitals and their clinical departments across Cyprus.',
+    'hospitals.page_title' => 'Hospitals',
+    'hospitals.title' => 'CHN Public Hospitals',
+    'hospitals.subtitle' => 'Read-only directory of public hospitals in the Cyprus Health-Care Network and their contact details.',
     'hospitals.add_hospital' => 'Add public hospital',
     'hospitals.edit_hospital' => 'Edit public hospital',
     'hospitals.public_only_note' => 'Only verified state/public hospitals are supported.',

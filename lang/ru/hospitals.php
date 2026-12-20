@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 return [
-    'hospitals.page_title' => 'Больницы и отделения',
-    'hospitals.title' => 'Больницы и отделения по всему острову',
-    'hospitals.subtitle' => 'Управляйте государственными больницами и их отделениями на Кипре.',
+    'hospitals.page_title' => 'Больницы',
+    'hospitals.title' => 'Государственные больницы CHN',
+    'hospitals.subtitle' => 'Справочник государственных больниц сети CHN и их контактные данные (только для чтения).',
     'hospitals.add_hospital' => 'Добавить государственную больницу',
     'hospitals.edit_hospital' => 'Редактировать больницу',
     'hospitals.public_only_note' => 'Поддерживаются только государственные больницы.',

@@ -482,7 +482,7 @@ Same page; patients and doctors are sent to their Dashboard. Statuses: **Pending
 - New alerts send a bell notification to all staff; the list does not refresh by itself (reload).
 
 **Admin (Emergency Logs)**
-- Every request from all hospitals, with **IP address** (staff never see IPs). Filters **Search** and **Status**.
+- Every request from all hospitals, with **IP address** (staff never see IPs); medical emergency type, location/address, and anonymous patient details are hidden from admins. Filters **Search** and **Status**.
 - Cannot claim or resolve. **Flag as fraud** on any non-fraud record. **Ban** (TR "Engelle", RU "Заблокировать") suspends the sender's account (signed out, cannot sign in). Before banning, the admin must write the **Reason for the ban** (required, up to 255 characters, English or Turkish letters, digits and normal punctuation); the user receives it by email. For already **Banned** users the button switches to **Unban** (TR "Engeli Kaldır", RU "Разблокировать"). Banning is disabled for anonymous reports, admin accounts and your own account. Ban does not change the emergency status. Admins can also unban accounts in **User Management**.
 
 **Rules:** only one hospital can claim an alert ("already claimed"); staff cannot act on other hospitals' alerts; only In Progress can become Resolved; Resolved and Fraud cannot be changed back.
@@ -522,22 +522,7 @@ Admin only. See every account, create accounts (patients, doctors, healthcare st
 
 ## Hospitals
 
-Admin only. The list of public hospitals and their departments, used everywhere else.
-
-- **Add public hospital**: **Hospital name** * (unique, max 200), **City / District** * , **Phone**, **Address** → **Save hospital**. **Edit** on a hospital card fills this form (**Update hospital**, **Cancel**).
-- **Add department**: **Hospital** + **Department name** from a fixed list of 23 standard departments (no free typing) → **Save department**. Each department only once per hospital.
-- **Public Hospitals Directory**: one card per hospital with staff count (healthcare staff only, not doctors), departments with "<n> doctors · <n> cases" and **Delete** per department.
-
-**Rules:** only public hospitals (no private). Text: Latin / Turkish letters, digits and , . - / : # ' ( ). **Hospitals cannot be deleted.** Departments cannot be renamed or moved, and can be deleted only when no doctor, staff, case or appointment uses them. A hospital without departments cannot receive doctors or staff in User Management.
-
-**Common problems**
-- **"How do I delete a hospital?"** → not possible → use **Edit** to correct details.
-- **"Deleting a department fails"** → it is in use → move doctors / staff in **User Management** first; departments with cases or appointments can never be deleted.
-- **"I need a department not in the list"** → only the 23 standard ones → choose the closest.
-- **"Department already exists"** → the hospital already has it.
-- **"Wrong department / wrong hospital"** → if unused, **Delete** it and add again.
-- **"I can't create a doctor for a new hospital"** → add a department to it first.
-- **"Can I add a private hospital?"** → no; CHN supports public hospitals only.
+Admin only (read-only). Lists the public hospitals in CHN with their city, phone number, and address. No clinical departments, case counts, or editing actions are shown here.
 
 ## API Clients & Tokens
 
