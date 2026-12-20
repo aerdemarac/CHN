@@ -4,7 +4,7 @@ declare(strict_types=1);
 return [
     'hospitals.page_title' => 'Hastaneler',
     'hospitals.title' => 'CHN Kamu Hastaneleri',
-    'hospitals.subtitle' => 'Kıbrıs Sağlık Ağı kapsamındaki kamu hastanelerinin ve iletişim bilgilerinin salt okunur listesi.',
+    'hospitals.subtitle' => 'Kıbrıs genelindeki kamu hastanelerini ve iletişim bilgilerini yönetin.',
     'hospitals.add_hospital' => 'Kamu hastanesi ekle',
     'hospitals.edit_hospital' => 'Kamu hastanesini düzenle',
     'hospitals.public_only_note' => 'Yalnızca doğrulanmış devlet/kamu hastaneleri desteklenir.',

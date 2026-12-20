@@ -4,7 +4,7 @@ declare(strict_types=1);
 return [
     'hospitals.page_title' => 'Больницы',
     'hospitals.title' => 'Государственные больницы CHN',
-    'hospitals.subtitle' => 'Справочник государственных больниц сети CHN и их контактные данные (только для чтения).',
+    'hospitals.subtitle' => 'Управляйте государственными больницами и их контактными данными на Кипре.',
     'hospitals.add_hospital' => 'Добавить государственную больницу',
     'hospitals.edit_hospital' => 'Редактировать больницу',
     'hospitals.public_only_note' => 'Поддерживаются только государственные больницы.',
