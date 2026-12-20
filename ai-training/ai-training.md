@@ -522,7 +522,10 @@ Admin only. See every account, create accounts (patients, doctors, healthcare st
 
 ## Hospitals
 
-Admin only (read-only). Lists the public hospitals in CHN with their city, phone number, and address. No clinical departments, case counts, or editing actions are shown here.
+Admin only. Lists the public hospitals in CHN with their city, phone number, and address.
+
+- **Add public hospital**: **Hospital name** * (unique, max 200), **City / District** * , **Phone**, **Address** → **Save hospital**. **Edit** on a hospital card fills this form (**Update hospital**, **Cancel**).
+- Only public hospitals are supported; hospitals cannot be deleted. Clinical departments and case counts are not shown on this page.
 
 ## API Clients & Tokens
 
