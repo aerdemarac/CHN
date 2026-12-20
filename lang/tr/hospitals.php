@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 return [
-    'hospitals.page_title' => 'Hastaneler ve Bölümler',
-    'hospitals.title' => 'Ada Genelindeki Hastaneler ve Bölümler',
-    'hospitals.subtitle' => 'Kıbrıs genelindeki kamu hastanelerini ve klinik bölümlerini yönetin.',
+    'hospitals.page_title' => 'Hastaneler',
+    'hospitals.title' => 'CHN Kamu Hastaneleri',
+    'hospitals.subtitle' => 'Kıbrıs Sağlık Ağı kapsamındaki kamu hastanelerinin ve iletişim bilgilerinin salt okunur listesi.',
     'hospitals.add_hospital' => 'Kamu hastanesi ekle',
     'hospitals.edit_hospital' => 'Kamu hastanesini düzenle',
     'hospitals.public_only_note' => 'Yalnızca doğrulanmış devlet/kamu hastaneleri desteklenir.',
