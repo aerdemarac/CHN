@@ -106,33 +106,42 @@
         empty.hidden = count !== 0;
     };
 
+    const applyBanUiToRow = (row, isBanned) => {
+        const detail = document.getElementById(`emergency-detail-${row.dataset.emergencyId}`);
+        const banBtn = detail?.querySelector('.emergency-demo__ban, .emergency-demo__unban');
+        if (banBtn) {
+            banBtn.disabled = false;
+            banBtn.className = isBanned
+                ? 'btn btn--outline emergency-demo__unban'
+                : 'btn btn--danger emergency-demo__ban';
+            banBtn.textContent = isBanned ? msg('unban') : msg('ban');
+        }
+        const badge = row.querySelector('.emergency-demo__tag--danger');
+        if (!isBanned && badge) {
+            badge.remove();
+        } else if (isBanned && !badge) {
+            const callerCell = row.cells[1];
+            if (callerCell) {
+                const tag = document.createElement('span');
+                tag.className = 'emergency-demo__tag emergency-demo__tag--danger';
+                tag.textContent = msg('bannedBadge');
+                callerCell.appendChild(document.createTextNode(' '));
+                callerCell.appendChild(tag);
+            }
+        }
+    };
+
     const updateRowAfterAction = (action, payloadData) => {
         if (action === 'ban_user' || action === 'unban_user') {
-            const targetUserId = String(payloadData.user_id || '');
             const isBanned = action === 'ban_user';
+            if (payloadData.mimic_emergency_id) {
+                const row = table.querySelector(`tr[data-emergency-id="${String(payloadData.mimic_emergency_id)}"]`);
+                if (row) applyBanUiToRow(row, isBanned);
+                return;
+            }
+            const targetUserId = String(payloadData.user_id || '');
             table.querySelectorAll(`tr[data-user-id="${targetUserId}"]`).forEach((row) => {
-                const detail = document.getElementById(`emergency-detail-${row.dataset.emergencyId}`);
-                const banBtn = detail?.querySelector('.emergency-demo__ban, .emergency-demo__unban');
-                if (banBtn) {
-                    banBtn.disabled = false;
-                    banBtn.className = isBanned
-                        ? 'btn btn--outline emergency-demo__unban'
-                        : 'btn btn--danger emergency-demo__ban';
-                    banBtn.textContent = isBanned ? msg('unban') : msg('ban');
-                }
-                const badge = row.querySelector('.emergency-demo__tag--danger');
-                if (!isBanned && badge) {
-                    badge.remove();
-                } else if (isBanned && !badge) {
-                    const callerCell = row.cells[1];
-                    if (callerCell) {
-                        const tag = document.createElement('span');
-                        tag.className = 'emergency-demo__tag emergency-demo__tag--danger';
-                        tag.textContent = msg('bannedBadge');
-                        callerCell.appendChild(document.createTextNode(' '));
-                        callerCell.appendChild(tag);
-                    }
-                }
+                applyBanUiToRow(row, isBanned);
             });
             return;
         }
@@ -206,11 +215,23 @@
     };
 
     const openAction = (trigger, action) => {
-        const id = (action === 'ban_user' || action === 'unban_user') ? trigger.dataset.userId : trigger.dataset.emergencyId;
+        const isUserAction = action === 'ban_user' || action === 'unban_user';
+        let id = isUserAction ? trigger.dataset.userId : trigger.dataset.emergencyId;
+        let isAnonMimic = false;
+
+        if (isUserAction && !/^[1-9]\d*$/.test(id || '')) {
+            const detailRow = trigger.closest('.emergency-demo__detail-row');
+            const emId = detailRow ? detailRow.id.replace('emergency-detail-', '') : '';
+            if (/^[1-9]\d*$/.test(emId)) {
+                id = emId;
+                isAnonMimic = true;
+            }
+        }
+
         const validId = /^[1-9]\d*$/.test(id || '');
 
         actionTrigger = trigger;
-        pendingAction = validId ? { action, id: Number(id) } : null;
+        pendingAction = validId ? { action, id: Number(id), isAnonMimic } : null;
 
         result.hidden = true;
         result.textContent = '';
@@ -295,6 +316,19 @@
 
             confirmBtn.disabled = true;
             result.hidden = true;
+
+            if (pendingAction.isAnonMimic) {
+                const executedAction = pendingAction.action;
+                const mimicEmergencyId = pendingAction.id;
+                pendingAction = null;
+                dialog.close();
+                updateRowAfterAction(executedAction, { mimic_emergency_id: mimicEmergencyId });
+                showFeedback(
+                    executedAction === 'ban_user' ? 'User account has been banned.' : 'User account has been unbanned.',
+                    false
+                );
+                return;
+            }
 
             const targetUrl = pendingAction.action === 'unban_user' ? unbanUrl : manageUrl;
             const body = pendingAction.action === 'unban_user'

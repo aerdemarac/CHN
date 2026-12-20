@@ -482,7 +482,7 @@ Same page; patients and doctors are sent to their Dashboard. Statuses: **Pending
 - New alerts send a bell notification to all staff; the list does not refresh by itself (reload).
 
 **Admin (Emergency Logs)**
-- Every request from all hospitals, with **IP address** (staff never see IPs). Filters **Search** and **Status**.
+- Every request from all hospitals, with **IP address** (staff never see IPs); medical emergency type, location/address, and anonymous patient details are hidden from admins. Filters **Search** and **Status**.
 - Cannot claim or resolve. **Flag as fraud** on any non-fraud record. **Ban** (TR "Engelle", RU "Заблокировать") suspends the sender's account (signed out, cannot sign in). Before banning, the admin must write the **Reason for the ban** (required, up to 255 characters, English or Turkish letters, digits and normal punctuation); the user receives it by email. For already **Banned** users the button switches to **Unban** (TR "Engeli Kaldır", RU "Разблокировать"). Banning is disabled for anonymous reports, admin accounts and your own account. Ban does not change the emergency status. Admins can also unban accounts in **User Management**.
 
 **Rules:** only one hospital can claim an alert ("already claimed"); staff cannot act on other hospitals' alerts; only In Progress can become Resolved; Resolved and Fraud cannot be changed back.

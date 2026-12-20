@@ -41,25 +41,36 @@ try {
         }
     }
 
-    $sql = "SELECT e.emergency_id, e.user_id, e.hospital_id, e.ip_address,
-                   e.emergency_date, e.emergency_time, e.gps_location, e.manual_address,
-                   e.emergency_type, e.anon_name, e.anon_phone, e.anon_dob,
-                   e.status, e.handled_by_staff_id, e.handled_at, e.created_at,
-                   u.name AS user_first_name, u.surname AS user_last_name,
-                   u.phone AS user_phone, u.birth_date AS user_dob,
-                   u.role AS user_role, u.is_banned AS user_is_banned,
-                   p.full_address AS account_address,
-                   h.hospital_name,
-                   su.name AS staff_first_name, su.surname AS staff_last_name
-            FROM `emergency_log` e
-            LEFT JOIN `user` u ON u.user_id = e.user_id
-            LEFT JOIN `patient` p ON p.user_id = e.user_id
-            LEFT JOIN `hospital` h ON h.hospital_id = e.hospital_id
-            LEFT JOIN `staff` s ON s.staff_id = e.handled_by_staff_id
-            LEFT JOIN `user` su ON su.user_id = s.user_id";
+    if ($isLogs) {
+        $sql = "SELECT e.emergency_id, e.user_id, e.ip_address,
+                       e.emergency_date, e.emergency_time,
+                       e.status, e.created_at,
+                       u.name AS user_first_name, u.surname AS user_last_name,
+                       u.phone AS user_phone, u.birth_date AS user_dob,
+                       u.role AS user_role, u.is_banned AS user_is_banned
+                FROM `emergency_log` e
+                LEFT JOIN `user` u ON u.user_id = e.user_id
+                ORDER BY e.created_at DESC, e.emergency_id DESC";
+        $params = [];
+    } else {
+        $sql = "SELECT e.emergency_id, e.user_id, e.hospital_id, e.ip_address,
+                       e.emergency_date, e.emergency_time, e.gps_location, e.manual_address,
+                       e.emergency_type, e.anon_name, e.anon_phone, e.anon_dob,
+                       e.status, e.handled_by_staff_id, e.handled_at, e.created_at,
+                       u.name AS user_first_name, u.surname AS user_last_name,
+                       u.phone AS user_phone, u.birth_date AS user_dob,
+                       u.role AS user_role, u.is_banned AS user_is_banned,
+                       p.full_address AS account_address,
+                       h.hospital_name,
+                       su.name AS staff_first_name, su.surname AS staff_last_name
+                FROM `emergency_log` e
+                LEFT JOIN `user` u ON u.user_id = e.user_id
+                LEFT JOIN `patient` p ON p.user_id = e.user_id
+                LEFT JOIN `hospital` h ON h.hospital_id = e.hospital_id
+                LEFT JOIN `staff` s ON s.staff_id = e.handled_by_staff_id
+                LEFT JOIN `user` su ON su.user_id = s.user_id";
 
-    $params = [];
-    if (!$isLogs) {
+        $params = [];
         if ($staffHospitalId !== null) {
             $sql .= " WHERE (e.status = 'pending' AND e.hospital_id IS NULL) OR e.hospital_id = :staff_hospital_id";
             $params[':staff_hospital_id'] = $staffHospitalId;
@@ -68,8 +79,6 @@ try {
         }
         $sql .= " ORDER BY CASE WHEN e.status = 'pending' THEN 0 WHEN e.status = 'in_progress' THEN 1 ELSE 2 END,
                            e.created_at DESC, e.emergency_id DESC";
-    } else {
-        $sql .= ' ORDER BY e.created_at DESC, e.emergency_id DESC';
     }
 
     $stmt = $pdo->prepare($sql);
@@ -114,7 +123,7 @@ if (!function_exists('emergencyDate')) {
 }
 
 $pendingCount = count(array_filter($records, static fn(array $r): bool => $r['status'] === 'pending'));
-$handledCount = count(array_filter($records, static fn(array $r): bool => $r['hospital_id'] !== null && ($staffHospitalId === null || (int) $r['hospital_id'] === $staffHospitalId)));
+$handledCount = $isLogs ? 0 : count(array_filter($records, static fn(array $r): bool => ($r['hospital_id'] ?? null) !== null && ($staffHospitalId === null || (int) $r['hospital_id'] === $staffHospitalId)));
 $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['status'] === 'fraud'));
 ?>
 <!DOCTYPE html>
@@ -258,12 +267,12 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                     <tr>
                         <th scope="col"><?= te('emergency.col_id') ?></th>
                         <th scope="col"><?= te('emergency.col_user') ?></th>
-                        <th scope="col"><?= te('emergency.col_type') ?></th>
+                        <?php if (!$isLogs): ?><th scope="col"><?= te('emergency.col_type') ?></th><?php endif; ?>
                         <?php if ($isLogs): ?><th scope="col"><?= te('emergency.col_ip') ?></th><?php endif; ?>
-                        <th scope="col"><?= te('emergency.col_location') ?></th>
+                        <?php if (!$isLogs): ?><th scope="col"><?= te('emergency.col_location') ?></th><?php endif; ?>
                         <th scope="col"><?= te('emergency.col_created') ?></th>
                         <th scope="col"><?= te('emergency.status') ?></th>
-                        <th scope="col"><?= te('emergency.col_staff') ?></th>
+                        <?php if (!$isLogs): ?><th scope="col"><?= te('emergency.col_staff') ?></th><?php endif; ?>
                         <th scope="col"><?= te('emergency.col_details') ?></th>
                     </tr>
                 </thead>
@@ -273,27 +282,27 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                     $isGuest = $record['user_id'] === null;
                     $regFullName = trim((string) ($record['user_first_name'] ?? '') . ' ' . (string) ($record['user_last_name'] ?? ''));
                     $callerName = $isGuest
-                        ? ((string) ($record['anon_name'] ?? '') !== '' ? (string) $record['anon_name'] : t('emergency.anonymous'))
+                        ? (!$isLogs && (string) ($record['anon_name'] ?? '') !== '' ? (string) $record['anon_name'] : t('emergency.anonymous'))
                         : ($regFullName !== '' ? $regFullName : t('emergency.user_ref', ['id' => $record['user_id']]));
-                    $callerPhone = $isGuest ? ($record['anon_phone'] ?? null) : ($record['user_phone'] ?? null);
-                    $callerDob = $isGuest ? ($record['anon_dob'] ?? null) : ($record['user_dob'] ?? null);
-                    $typeLabel = $record['emergency_type'] !== null && isset($typeLabels[$record['emergency_type']])
+                    $callerPhone = $isGuest ? ($isLogs ? null : ($record['anon_phone'] ?? null)) : ($record['user_phone'] ?? null);
+                    $callerDob = $isGuest ? ($isLogs ? null : ($record['anon_dob'] ?? null)) : ($record['user_dob'] ?? null);
+                    $typeLabel = !$isLogs && ($record['emergency_type'] ?? null) !== null && isset($typeLabels[$record['emergency_type']])
                         ? $typeLabels[$record['emergency_type']]
                         : t('emergency.not_available');
-                    $gpsText = trim((string) ($record['gps_location'] ?? ''));
-                    $accountAddrText = trim((string) ($record['account_address'] ?? ''));
-                    $manualText = trim((string) ($record['manual_address'] ?? ''));
+                    $gpsText = $isLogs ? '' : trim((string) ($record['gps_location'] ?? ''));
+                    $accountAddrText = $isLogs ? '' : trim((string) ($record['account_address'] ?? ''));
+                    $manualText = $isLogs ? '' : trim((string) ($record['manual_address'] ?? ''));
                     $locationParts = array_values(array_unique(array_filter([$gpsText, $manualText, $accountAddrText], static fn(string $v): bool => $v !== '')));
                     $locationSummary = $locationParts !== [] ? implode(' · ', $locationParts) : t('emergency.not_available');
-                    $staffFullName = trim((string) ($record['staff_first_name'] ?? '') . ' ' . (string) ($record['staff_last_name'] ?? ''));
-                    $hospitalName = trim((string) ($record['hospital_name'] ?? ''));
-                    $assignmentSummary = $record['handled_by_staff_id'] === null && $hospitalName === ''
+                    $staffFullName = $isLogs ? '' : trim((string) ($record['staff_first_name'] ?? '') . ' ' . (string) ($record['staff_last_name'] ?? ''));
+                    $hospitalName = $isLogs ? '' : trim((string) ($record['hospital_name'] ?? ''));
+                    $assignmentSummary = $isLogs || ($record['handled_by_staff_id'] === null && $hospitalName === '')
                         ? t('emergency.unassigned')
                         : trim(($hospitalName !== '' ? $hospitalName : '') . ($staffFullName !== '' ? ($hospitalName !== '' ? ' · ' : '') . $staffFullName : ($record['handled_by_staff_id'] !== null ? ' · ' . t('emergency.staff_ref', ['id' => $record['handled_by_staff_id']]) : '')));
-                    $queueGroup = ($record['status'] === 'pending' && $record['hospital_id'] === null) ? 'pending' : 'handled';
+                    $queueGroup = (!$isLogs && $record['status'] === 'pending' && ($record['hospital_id'] ?? null) === null) ? 'pending' : 'handled';
                     $userIsBanned = (int) ($record['user_is_banned'] ?? 0) === 1;
-                    $canBan = $isLogs && !$isGuest && (string) ($record['user_role'] ?? '') !== 'admin' && !$userIsBanned && (int) $record['user_id'] !== $sessionUser['user_id'];
-                    $colSpan = $isLogs ? '9' : '8';
+                    $canBan = $isLogs && ($isGuest || ((string) ($record['user_role'] ?? '') !== 'admin' && !$userIsBanned && (int) $record['user_id'] !== $sessionUser['user_id']));
+                    $colSpan = $isLogs ? '6' : '8';
                 ?>
                     <tr data-emergency-id="<?= $emId ?>" data-status="<?= emergencyEscape($record['status']) ?>" data-queue="<?= emergencyEscape($queueGroup) ?>" data-user-id="<?= emergencyEscape($record['user_id'] ?? '') ?>">
                         <td><strong>#<?= $emId ?></strong></td>
@@ -308,12 +317,12 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                                 <?php endif; ?>
                             <?php endif; ?>
                         </td>
-                        <td><?= emergencyEscape($typeLabel) ?></td>
+                        <?php if (!$isLogs): ?><td><?= emergencyEscape($typeLabel) ?></td><?php endif; ?>
                         <?php if ($isLogs): ?><td><?= emergencyEscape(emergencyValue($record['ip_address'])) ?></td><?php endif; ?>
-                        <td class="emergency-demo__loc-cell"><?= emergencyEscape($locationSummary) ?></td>
+                        <?php if (!$isLogs): ?><td class="emergency-demo__loc-cell"><?= emergencyEscape($locationSummary) ?></td><?php endif; ?>
                         <td><?= emergencyEscape(emergencyDate($record['created_at'], 'Y-m-d H:i:s', 'medium_time')) ?></td>
                         <td><span class="emergency-demo__status emergency-demo__status--<?= emergencyEscape($record['status']) ?>" data-role="status-badge"><?= emergencyEscape($labels[$record['status']] ?? $record['status']) ?></span></td>
-                        <td data-role="assignment-cell"><?= emergencyEscape($assignmentSummary) ?></td>
+                        <?php if (!$isLogs): ?><td data-role="assignment-cell"><?= emergencyEscape($assignmentSummary) ?></td><?php endif; ?>
                         <td><button type="button" class="btn btn--outline emergency-demo__details-button" aria-expanded="false" aria-controls="emergency-detail-<?= $emId ?>"><?= te('emergency.view_details') ?></button></td>
                     </tr>
                     <tr class="emergency-demo__detail-row" id="emergency-detail-<?= $emId ?>" hidden>
@@ -324,6 +333,7 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                                     <div><dt><?= te('emergency.reported_date') ?></dt><dd><?= emergencyEscape(emergencyDate($record['emergency_date'], '!Y-m-d', 'medium')) ?></dd></div>
                                     <div><dt><?= te('emergency.reported_time') ?></dt><dd><?= emergencyEscape(emergencyValue($record['emergency_time'] === null ? null : substr((string) $record['emergency_time'], 0, 5))) ?></dd></div>
                                     <div><dt><?= te('emergency.col_created') ?></dt><dd><?= emergencyEscape(emergencyDate($record['created_at'], 'Y-m-d H:i:s', 'medium_time')) ?></dd></div>
+                                    <?php if (!$isLogs): ?>
                                     <div><dt><?= te('emergency.handled_at') ?></dt><dd data-role="detail-handled-at"><?= emergencyEscape(emergencyDate($record['handled_at'], 'Y-m-d H:i:s', 'medium_time')) ?></dd></div>
                                     <div><dt><?= te('emergency.col_type') ?></dt><dd><?= emergencyEscape($typeLabel) ?></dd></div>
                                     <div><dt><?= te('emergency.gps_location') ?></dt><dd><?= emergencyEscape(emergencyValue($record['gps_location'])) ?></dd></div>
@@ -331,6 +341,7 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                                     <div><dt><?= te('emergency.manual_address') ?></dt><dd><?= emergencyEscape(emergencyValue($record['manual_address'])) ?></dd></div>
                                     <div><dt><?= te('emergency.hospital') ?></dt><dd data-role="detail-hospital"><?= emergencyEscape(emergencyValue($hospitalName)) ?></dd></div>
                                     <div><dt><?= te('emergency.col_staff') ?></dt><dd data-role="detail-staff"><?= emergencyEscape($staffFullName !== '' ? $staffFullName : ($record['handled_by_staff_id'] === null ? t('emergency.unassigned') : t('emergency.staff_ref', ['id' => $record['handled_by_staff_id']]))) ?></dd></div>
+                                    <?php endif; ?>
                                     <div><dt><?= te('emergency.caller_name') ?></dt><dd><?= emergencyEscape($callerName) ?></dd></div>
                                     <div><dt><?= te('emergency.caller_phone') ?></dt><dd><?= emergencyEscape(emergencyValue($callerPhone)) ?></dd></div>
                                     <div><dt><?= te('emergency.caller_dob') ?></dt><dd><?= emergencyEscape(emergencyDate($callerDob, '!Y-m-d', 'medium')) ?></dd></div>
