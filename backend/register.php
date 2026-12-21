@@ -20,6 +20,10 @@ $fullAddress = chnInputString($input, 'full_address');
 $password = is_string($input['password'] ?? null) ? $input['password'] : '';
 $passwordConfirm = is_string($input['password_confirm'] ?? null) ? $input['password_confirm'] : '';
 
+if (($input['terms_accepted'] ?? null) !== true) {
+    chnJsonError('TERMS_NOT_ACCEPTED', 'You must accept the Terms of Use to create an account.', 422);
+}
+
 $countries = require dirname(__DIR__) . '/lib/countries.php';
 
 if (

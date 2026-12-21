@@ -29,16 +29,18 @@ Bu doküman, CHN projesindeki **kayıt → e-posta doğrulama → giriş → coo
    - E-posta formatı
    - Telefon normalizasyonu (`+` ve rakamlar, max 16 karakter)
    - Şifre gücü ve şifre tekrarı eşleşmesi
+   - Kullanım Koşulları onay kutusunun işaretli olması (baştan işaretsiz gelir). Koşullar metni formu kaybettirmeden `#terms-dialog` penceresinde açılır; aynı metin `terms.php` sayfasında da vardır (`include/terms-content.php` + `lang/<dil>/terms.php`).
 3. `sendForm()` fonksiyonu `fetch('backend/register.php', ...)` ile isteği gönderir:
    - **Method:** `POST`
    - **Credentials:** `credentials: 'same-origin'`
    - **Headers:** `Content-Type: application/json`, `Accept: application/json`
-   - **Body:** `first_name`, `last_name`, `birth_date`, `gender`, `nationality`, `national_id`, `email`, `phone`, `password`, `password_confirm` alanlarını içeren JSON.
+   - **Body:** `first_name`, `last_name`, `birth_date`, `gender`, `nationality`, `national_id`, `email`, `phone`, `password`, `password_confirm`, `terms_accepted` (`true`) alanlarını içeren JSON.
 
 ### B. Arka Yüz (`backend/register.php`)
 1. `chnRequireJsonPost()`:
    - HTTP metodunun `POST` olduğunu doğrular (değilse `405 METHOD_NOT_ALLOWED`).
    - `php://input` üzerinden ham JSON gövdesini `json_decode(..., true)` ile çözer (geçersizse `400 INVALID_JSON`).
+   - `terms_accepted` değeri `true` değilse veritabanına dokunmadan `422 TERMS_NOT_ACCEPTED` döner. Onay DB'ye ayrıca yazılmaz: bu uçtan açılan her hesap koşulları kabul etmiştir, kabul zamanı `user.created_at` değeridir. Admin'in oluşturduğu hesaplar bu kontrolden geçmez.
 2. **Sunucu Taraflı Karakter Seti ve Format Doğrulaması (`backend/validation.php`):**
    - Frontend doğrulaması atlatılsa bile backend tüm alanları bağımsız doğrular.
    - `CHN_ALLOWED_LETTERS` (`A-Za-zçÇğĞıİöÖşŞüÜ`) sabiti ile yalnızca İngilizce ve Türkçe Latin harflere + alan bazlı izinli noktalama işaretlerine izin verilir.

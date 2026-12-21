@@ -169,6 +169,7 @@ Open to everyone; no menu or top bar. Top left: CHN logo and **EN / TR / RU** la
 **Register** — heading **Create your account** (TR "Hesabınızı oluşturun", RU "Создайте аккаунт")
 - **Patients only**; no role choice. Doctor, staff and admin accounts are created by an admin and need no verification.
 - All fields required: **First name**, **Last name**, **Date of birth**, **Gender** (Female / Male), **Nationality** (Northern Cyprus and Türkiye first), **National ID / Passport number**, **Email address**, **Phone number** (e.g. +905331234567), **Full address**, **Password**, **Confirm password**. Button **Create account** (TR "Hesap oluştur", RU "Создать аккаунт").
+- The **Terms of Use** (TR "Kullanım Koşulları", RU "Условия использования") checkbox above the button must be ticked; the link in it opens the full text. Not ticked: "You must accept the Terms of Use to continue."
 - Success: **Registration successful** — "Please check your email inbox before logging in." with a **Log in** button.
 - An invalid full address shows an error under **Full address**. Other server refusals, including an **already registered email**, show "Something went wrong. Please try again later."
 

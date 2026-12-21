@@ -478,6 +478,14 @@ function initRegisterForm() {
     };
 
     const notice = document.getElementById('register-notice');
+    const getTermsError = () => (form.terms_accepted.checked ? '' : msg('TERMS_NOT_ACCEPTED'));
+
+    initTermsDialog();
+    form.terms_accepted.addEventListener('change', () => {
+        if (form.terms_accepted.checked) {
+            validateField(form.terms_accepted, 'terms-accepted-error', getTermsError);
+        }
+    });
 
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -555,6 +563,7 @@ function initRegisterForm() {
                 if (form.password_confirm.value !== password) return msg('password_mismatch');
                 return '';
             }],
+            [form.terms_accepted, 'terms-accepted-error', getTermsError],
         ];
 
         const invalid = checks
@@ -588,6 +597,7 @@ function initRegisterForm() {
             full_address: form.full_address.value.trim(),
             password: form.password.value,
             password_confirm: form.password_confirm.value,
+            terms_accepted: form.terms_accepted.checked,
         });
 
         if (result.ok) {
@@ -615,8 +625,33 @@ function initRegisterForm() {
             return;
         }
 
+        if (result.error === 'TERMS_NOT_ACCEPTED') {
+            validateField(form.terms_accepted, 'terms-accepted-error', () => msg(result.error));
+            form.terms_accepted.focus();
+            return;
+        }
+
         showNotice(notice, 'danger', msg(knownCode(result.error, ['INVALID_INPUT', 'network_error'])));
     });
+}
+
+function initTermsDialog() {
+    const link = document.getElementById('terms-link');
+    const dialog = document.getElementById('terms-dialog');
+    if (!link || !dialog || typeof dialog.showModal !== 'function') return;
+
+    link.addEventListener('click', (event) => {
+        event.preventDefault();
+        dialog.showModal();
+        const body = document.getElementById('terms-dialog-body');
+        body.scrollTop = 0;
+        body.focus();
+    });
+    document.getElementById('terms-dialog-close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => link.focus());
 }
 
 function initForgotPasswordForm() {
