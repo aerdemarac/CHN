@@ -35,6 +35,7 @@ return [
                 'If you suspect unauthorized use of your account, you must change your password immediately and report it.',
                 'On shared devices, you must log out and clear your chat history when you are finished.',
                 'For security, access to your account may be temporarily blocked after too many failed login attempts.',
+                'Email two-factor authentication (2FA) is optional and off by default; you can turn it on or off in Account Settings. Keeping 2FA disabled or turning it off is your responsibility.',
             ],
         ],
         [
@@ -86,6 +87,7 @@ return [
                 'If your condition gets worse, you must go to a healthcare facility without waiting for your appointment and call 112 in an emergency.',
                 'Appointments may be changed or cancelled depending on the situation of the doctor, department or hospital.',
                 'You are responsible for keeping track of your appointment, arriving on time and cancelling it if you cannot attend.',
+                'Appointments cannot be cancelled online by a patient less than 2 hours before the scheduled time; in that case, you must contact the relevant hospital directly.',
                 'The treatment information in CHN helps you follow your doctor\'s instructions. If you do not understand something or think it is wrong, ask your doctor before acting on it.',
                 'CHN does not guarantee any particular treatment result.',
             ],
@@ -95,7 +97,9 @@ return [
             'items' => [
                 'CHN processes your identity, contact, address, case, appointment, diagnosis, treatment, feedback and emergency information in order to provide the service.',
                 'Your health information can be accessed by healthcare professionals who are authorized because of their duties.',
+                'System administrators cannot view clinical cases, diagnoses, treatments or emergency medical details; their access is limited to account, institutional and technical security administration.',
                 'Necessary information may be shared with authorized public institutions only within the permissions given to them.',
+                'Medical, appointment and emergency records may be retained in accordance with legal retention obligations even if an account is suspended or closed.',
                 'CHN uses cookies to remember your session, your language and the last account used. On shared devices you can clear the saved account information on the emergency page.',
                 'CHN takes technical measures to protect your data. However, nothing done over the internet is completely free of risk.',
                 'Your legal rights regarding your personal data are reserved. You can send your requests from the Feedback & Support page.',

@@ -35,6 +35,7 @@ return [
                 'Hesabınızın izinsiz kullanıldığından şüphelenirseniz şifrenizi hemen değiştirmeli ve durumu bildirmelisiniz.',
                 'Ortak kullanılan cihazlarda işiniz bittiğinde çıkış yapmalı ve sohbet geçmişinizi temizlemelisiniz.',
                 'Güvenlik amacıyla çok sayıda hatalı girişten sonra hesabınıza erişim geçici olarak durdurulabilir.',
+                'E-posta ile iki faktörlü doğrulama (2FA) isteğe bağlıdır ve varsayılan olarak kapalıdır; Hesap Ayarları sayfasından açıp kapatabilirsiniz. 2FA\'yı etkinleştirmemek veya kapatmak sizin sorumluluğunuzdadır.',
             ],
         ],
         [
@@ -87,6 +88,7 @@ return [
                 'Durumunuz kötüleşirse randevu gününü beklemeden bir sağlık kuruluşuna başvurmalı, acil durumda 112\'yi aramalısınız.',
                 'Randevular; doktorun, bölümün veya hastanenin durumuna göre değiştirilebilir veya iptal edilebilir.',
                 'Randevunuzu takip etmek, zamanında gelmek ve gelemeyecekseniz iptal etmek sizin sorumluluğunuzdadır.',
+                'Randevu saatine 2 saatten az kaldığında hasta tarafından çevrimiçi iptal yapılamaz; bu durumda ilgili hastaneyle doğrudan iletişime geçmeniz gerekir.',
                 'CHN\'deki tedavi bilgileri doktorunuzun talimatlarını takip etmenize yardımcı olur. Anlamadığınız veya hatalı olduğunu düşündüğünüz bir bilgiyi uygulamadan önce doktorunuza sorunuz.',
                 'CHN belirli bir tedavi sonucunu garanti etmez.',
             ],
@@ -96,7 +98,9 @@ return [
             'items' => [
                 'CHN; kimlik, iletişim, adres, vaka, randevu, tanı, tedavi, geri bildirim ve acil durum bilgilerinizi hizmeti sunmak amacıyla işler.',
                 'Sağlık bilgilerinize, görevleri gereği yetkili olan sağlık çalışanları erişebilir.',
+                'Sistem yöneticileri (Admin) tıbbi vaka, tanı, tedavi ve acil durum sağlık detaylarına erişemez; yetkileri yalnızca hesap, kurum ve teknik güvenlik yönetimiyle sınırlıdır.',
                 'Gerekli bilgiler, yetkilendirilmiş kamu kurumlarıyla yalnızca kendilerine verilen izinler kapsamında paylaşılabilir.',
+                'Tıbbi kayıtlar, randevular ve acil durum bildirimleri, yasal saklama yükümlülükleri gereği hesap askıya alınsa veya kapatılsa dahi arşivde tutulabilir.',
                 'CHN; oturumunuzu, dil tercihinizi ve son kullanılan hesabı hatırlamak için çerez kullanır. Ortak cihazlarda acil durum sayfasındaki kayıtlı hesap bilgisini temizleyebilirsiniz.',
                 'CHN verilerinizi korumak için teknik önlemler alır. Ancak internet üzerinden yapılan hiçbir işlem tamamen risksiz değildir.',
                 'Kişisel verilerinize ilişkin yasal haklarınız saklıdır. Taleplerinizi Geri Bildirim ve Destek sayfasından iletebilirsiniz.',

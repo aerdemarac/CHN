@@ -402,7 +402,10 @@ select.auth-form__input option {
 
 .auth-form__check--terms {
     align-items: flex-start;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--color-text-muted);
 }
 
 .auth-form__check--terms input {
