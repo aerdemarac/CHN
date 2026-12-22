@@ -165,6 +165,8 @@ return [
     'register.password_weak' => 'Пароль не соответствует требованиям.',
     'register.password_confirm_required' => 'Подтвердите пароль.',
     'register.password_mismatch' => 'Пароли не совпадают.',
+    'register.terms_label' => 'Я прочитал(а) и принимаю документ «{link}». Я понимаю, что Molehi-AI может ошибаться и что нельзя следовать его ответам без проверки.',
+    'register.terms_required' => 'Чтобы продолжить, необходимо принять условия использования.',
     'register.success_title' => 'Регистрация прошла успешно',
     'register.success_text' => 'Прежде чем войти, проверьте входящие письма в электронной почте.',
 

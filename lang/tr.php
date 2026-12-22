@@ -162,6 +162,8 @@ return [
     'register.password_weak' => 'Şifre gereksinimleri karşılamıyor.',
     'register.password_confirm_required' => 'Lütfen şifrenizi tekrar girin.',
     'register.password_mismatch' => 'Şifreler eşleşmiyor.',
+    'register.terms_label' => '{link} metnini okudum ve kabul ediyorum. Molehi-AI\'nın hata yapabileceğini ve yanıtlarını doğrulamadan uygulamamam gerektiğini anlıyorum.',
+    'register.terms_required' => 'Devam etmek için Kullanım Koşulları\'nı kabul etmelisiniz.',
     'register.success_title' => 'Kayıt başarılı',
     'register.success_text' => 'Giriş yapmadan önce lütfen e-posta gelen kutunuzu kontrol edin.',
 

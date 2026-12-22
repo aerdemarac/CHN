@@ -163,6 +163,8 @@ return [
     'register.password_weak' => 'Password does not meet the requirements.',
     'register.password_confirm_required' => 'Please confirm your password.',
     'register.password_mismatch' => 'Passwords do not match.',
+    'register.terms_label' => 'I have read and accept the {link}. I understand that Molehi-AI can make mistakes and that I must not act on its replies without verifying them.',
+    'register.terms_required' => 'You must accept the Terms of Use to continue.',
     'register.success_title' => 'Registration successful',
     'register.success_text' => 'Please check your email inbox before logging in.',
 

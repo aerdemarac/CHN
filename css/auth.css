@@ -400,6 +400,24 @@ select.auth-form__input option {
     cursor: pointer;
 }
 
+.auth-form__check--terms {
+    align-items: flex-start;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+}
+
+.auth-form__check--terms input {
+    flex-shrink: 0;
+    margin-block-start: 2px;
+}
+
+.auth-form__check input[aria-invalid="true"] {
+    outline: 1px solid var(--color-danger);
+    outline-offset: 1px;
+}
+
 .auth-form__check input {
     width: 1rem;
     height: 1rem;

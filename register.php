@@ -3,6 +3,7 @@ require_once __DIR__ . '/include/i18n.php';
 $countries = require __DIR__ . '/lib/countries.php';
 $dialCodes = require __DIR__ . '/lib/dial_codes.php';
 $pinnedCountries = ['XN', 'TR'];
+$termsLabel = explode('{link}', t('register.terms_label'), 2) + ['', ''];
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars(chnLang(), ENT_QUOTES, 'UTF-8') ?>" dir="ltr">
@@ -13,6 +14,7 @@ $pinnedCountries = ['XN', 'TR'];
     <link rel="icon" type="image/x-icon" href="assets/icon.ico">
     <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/auth.css?v=<?= filemtime(__DIR__ . '/css/auth.css') ?>">
+    <link rel="stylesheet" href="css/terms.css?v=<?= filemtime(__DIR__ . '/css/terms.css') ?>">
     <script src="js/auth.js?v=<?= filemtime(__DIR__ . '/js/auth.js') ?>" defer></script>
 </head>
 <body class="auth">
@@ -69,6 +71,7 @@ $pinnedCountries = ['XN', 'TR'];
                       'password_weak' => 'register.password_weak',
                       'password_confirm_required' => 'register.password_confirm_required',
                       'password_mismatch' => 'register.password_mismatch',
+                      'TERMS_NOT_ACCEPTED' => 'register.terms_required',
                   ]) ?>">
                 <div class="auth-form__grid">
                     <div class="auth-form__field auth-form__field--quarter">
@@ -190,6 +193,14 @@ $pinnedCountries = ['XN', 'TR'];
                     <p class="auth-form__error" id="password-confirm-error" role="alert"></p>
                 </div>
 
+                <div class="auth-form__field auth-form__field--full">
+                    <label class="auth-form__check auth-form__check--terms" for="terms-accepted">
+                        <input type="checkbox" id="terms-accepted" name="terms_accepted" value="1" required>
+                        <span><?= htmlspecialchars($termsLabel[0], ENT_QUOTES, 'UTF-8') ?><a class="auth-form__link" id="terms-link" href="terms.php" target="_blank" rel="noopener"><?= te('terms.page_title') ?></a><?= htmlspecialchars($termsLabel[1], ENT_QUOTES, 'UTF-8') ?></span>
+                    </label>
+                    <p class="auth-form__error" id="terms-accepted-error" role="alert"></p>
+                </div>
+
                 <button class="btn btn--primary" type="submit"><?= te('register.submit') ?></button>
             </form>
 
@@ -204,6 +215,18 @@ $pinnedCountries = ['XN', 'TR'];
         <span class="icon icon--phone" aria-hidden="true"></span>
         <?= te('common.emergency') ?>
     </a>
+
+    <dialog class="terms-dialog" id="terms-dialog" aria-labelledby="terms-dialog-title">
+        <div class="terms-dialog__header">
+            <h2 class="terms-dialog__title" id="terms-dialog-title"><?= te('terms.title') ?></h2>
+        </div>
+        <div class="terms-dialog__body terms" id="terms-dialog-body" tabindex="0" role="region" aria-labelledby="terms-dialog-title">
+            <?php $chnTermsHeading = 'h3'; require __DIR__ . '/include/terms-content.php'; ?>
+        </div>
+        <div class="terms-dialog__footer">
+            <button class="btn btn--primary" type="button" id="terms-dialog-close"><?= te('terms.close') ?></button>
+        </div>
+    </dialog>
 
     <?php require __DIR__ . '/include/auth-faq.php'; ?>
 </body>
