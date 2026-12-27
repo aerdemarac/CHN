@@ -74,6 +74,10 @@ $patientsSearchTypes = [
     ],
 ];
 
+if ($patientsRole !== 'healthcare_staff') {
+    unset($patientsSearchTypes['national_id']);
+}
+
 $patientsSearchBy = 'name';
 $patientsSearchType = $patientsSearchTypes[$patientsSearchBy];
 
