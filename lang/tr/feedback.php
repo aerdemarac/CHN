@@ -17,6 +17,7 @@ return [
     'feedback.overview_label' => 'Geri bildirim özeti',
     'feedback.total_label' => 'Toplam geri bildirim',
     'feedback.form_subtitle' => 'Mesajınız bir CHN yöneticisi tarafından incelenecektir.',
+    'feedback.patient_privacy_warning' => 'Tıbbi veya kişisel bilgilerinizi paylaşmayın.',
     'feedback.form_help' => 'Geri bildiriminizi, önerinizi veya şikâyetinizi aşağıda açıkça belirtin.',
     'feedback.message_label' => 'Mesajınız',
     'feedback.required' => '(zorunlu)',

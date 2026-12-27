@@ -17,6 +17,7 @@ return [
     'feedback.overview_label' => 'Сводка по отзывам',
     'feedback.total_label' => 'Всего отзывов',
     'feedback.form_subtitle' => 'Ваше сообщение будет рассмотрено администратором CHN.',
+    'feedback.patient_privacy_warning' => 'Не сообщайте медицинские или личные данные.',
     'feedback.form_help' => 'Подробно опишите ваш отзыв, предложение или жалобу ниже.',
     'feedback.message_label' => 'Ваше сообщение',
     'feedback.required' => '(обязательно)',

@@ -17,6 +17,7 @@ return [
     'feedback.overview_label' => 'Feedback summary',
     'feedback.total_label' => 'Total feedback',
     'feedback.form_subtitle' => 'Your message will be reviewed by a CHN administrator.',
+    'feedback.patient_privacy_warning' => 'Do not share medical or personal information.',
     'feedback.form_help' => 'Describe your feedback, suggestion, or complaint clearly below.',
     'feedback.message_label' => 'Your message',
     'feedback.required' => '(required)',
