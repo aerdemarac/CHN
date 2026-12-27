@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TRNC Population & Civil Registry | Citizen Identity Portal</title>
-    <link rel="stylesheet" href="demo.css">
-    <script src="demo.js" defer></script>
+    <link rel="stylesheet" href="demo.css?v=2">
+    <script src="demo.js?v=2" defer></script>
 </head>
 <body>
 <div class="gov-shell">
@@ -150,7 +150,11 @@
     </div>
     <div class="gov-field" style="margin-bottom:16px;">
         <label for="gw-token">Civil Registry Bearer Token</label>
-        <input class="gov-input" id="gw-token" type="password" placeholder="chn_live_...">
+        <div class="gov-token-wrap">
+            <input class="gov-input" id="gw-token" type="password" placeholder="chn_live_..." autocomplete="off">
+            <button type="button" class="gov-token-btn" id="toggle-token-btn" aria-pressed="false" title="Show or hide token">Show</button>
+            <button type="button" class="gov-token-btn" id="copy-token-btn" title="Copy token">Copy</button>
+        </div>
     </div>
     <div class="gov-row" style="justify-content:flex-end;">
         <button type="button" class="gov-btn gov-btn--outline" id="close-settings-btn">Cancel</button>
