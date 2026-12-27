@@ -225,7 +225,7 @@ $appointmentsFilterDepartment = null;
 $appointmentsFilterStatus = null;
 $appointmentsFilterPatient = '';
 $appointmentsStatusOptions = array_diff_key($appointmentsStatuses, ['cancelled' => true]);
-$appointmentsHasStatusFilter = $appointmentsRole === 'healthcare_staff' && $appointmentsView !== 'cancelled';
+$appointmentsHasStatusFilter = $appointmentsRole === 'healthcare_staff' && in_array($appointmentsView, ['today', 'past'], true);
 $appointmentsFilterFrom = null;
 $appointmentsFilterTo = null;
 
@@ -281,7 +281,7 @@ $appointmentsRows = array_values(array_filter($appointmentsAll, static function 
     if ($item['appointment_status'] === 'cancelled') return false;
     if ($appointmentsView === 'today') return $date === $appointmentsTodayKey;
     if ($appointmentsView === 'past') return $date < $appointmentsTodayKey;
-    return $date > $appointmentsTodayKey;
+    return $item['appointment_status'] === 'confirmed' && $date > $appointmentsTodayKey;
 }));
 
 usort($appointmentsRows, static function (array $a, array $b) use ($appointmentsView): int {
