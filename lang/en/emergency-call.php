@@ -27,6 +27,7 @@ return [
     'emergency_call.review_title' => 'Review Your Location & Details',
     'emergency_call.review_subtitle' => 'Please verify your detected coordinates or saved account address below.',
     'emergency_call.gps_label' => 'Current GPS Location',
+    'emergency_call.open_gmaps' => 'Open in Google Maps',
     'emergency_call.address_label' => 'Account Address',
     'emergency_call.match_question' => 'Do your GPS coordinates and saved account address match?',
     'emergency_call.match_yes' => 'Yes, they match',

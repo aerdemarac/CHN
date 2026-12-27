@@ -58,6 +58,7 @@ return [
     'emergency.reported_time' => 'Reported time',
     'emergency.handled_at' => 'Handled at',
     'emergency.gps_location' => 'GPS Coordinates',
+    'emergency.open_gmaps' => 'Open in Google Maps',
     'emergency.account_address' => 'Account Address',
     'emergency.manual_address' => 'Manual Address',
     'emergency.hospital' => 'Assigned Hospital',

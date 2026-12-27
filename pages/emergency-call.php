@@ -250,7 +250,13 @@ if ($isAuthenticated) {
                             </span>
                             <span><?= te('emergency_call.gps_label') ?></span>
                         </dt>
-                        <dd id="emergency-gps" class="emergency__loc-dd"></dd>
+                        <dd class="emergency__loc-dd">
+                            <span id="emergency-gps"></span>
+                            <a id="emergency-gmaps-link" class="emergency__gmaps-icon-btn" href="#" target="_blank" rel="noopener noreferrer"
+                               title="<?= te('emergency_call.open_gmaps') ?>" aria-label="<?= te('emergency_call.open_gmaps') ?>" hidden>
+                                <img src="../assets/icons/google-maps.png" alt="" width="22" height="22">
+                            </a>
+                        </dd>
                     </div>
 
                     <div class="emergency__loc-card emergency__loc-card--address">

@@ -27,6 +27,7 @@ return [
     'emergency_call.review_title' => 'Проверьте местоположение и данные',
     'emergency_call.review_subtitle' => 'Проверьте определённые координаты или сохранённый адрес аккаунта ниже.',
     'emergency_call.gps_label' => 'Текущее GPS-местоположение',
+    'emergency_call.open_gmaps' => 'Открыть в Google Картах',
     'emergency_call.address_label' => 'Адрес аккаунта',
     'emergency_call.match_question' => 'Совпадают ли ваши GPS-координаты с адресом аккаунта?',
     'emergency_call.match_yes' => 'Да, совпадают',
