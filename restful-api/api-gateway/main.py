@@ -8,7 +8,8 @@ from typing import Any, Literal
 
 import httpx
 from fastapi import Depends, FastAPI, Path, Query, Request, Response
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from config import Settings, get_settings
@@ -86,11 +87,189 @@ app = FastAPI(
     title="CHN Government Integration API",
     description=API_DESCRIPTION,
     version="1.0.0",
-    docs_url="/docs",
+    docs_url=None,
     redoc_url="/redoc",
     openapi_url="/openapi.json",
     lifespan=lifespan,
 )
+
+SWAGGER_TOKEN_HELPER_SNIPPET = """
+<style>
+.chn-sw-token-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.chn-sw-token-btn {
+    padding: 5px 10px;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.chn-sw-token-btn:hover {
+    background: #e2e8f0;
+}
+.chn-sw-saved-box {
+    margin: 10px 0 12px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.chn-sw-saved-code {
+    font-family: monospace;
+    font-size: 12px;
+    word-break: break-all;
+    flex: 1 1 200px;
+}
+</style>
+<script>
+(function () {
+    function getSavedSwaggerToken() {
+        try {
+            var raw = localStorage.getItem('authorized');
+            if (!raw) return '';
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.HTTPBearer && parsed.HTTPBearer.value) {
+                return String(parsed.HTTPBearer.value);
+            }
+            for (var k in parsed) {
+                if (parsed[k] && parsed[k].value) return String(parsed[k].value);
+            }
+        } catch (e) {}
+        return '';
+    }
+
+    function copyText(text, btn) {
+        if (!text) return;
+        var done = function () {
+            var prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = prev; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(function () {});
+        } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        }
+    }
+
+    function enhanceAuthModal() {
+        var modal = document.querySelector('.swagger-ui .dialog-ux .modal-ux');
+        if (!modal) return;
+
+        // 1. Mask the input field when entering a token and add Show/Hide + Copy buttons
+        var input = modal.querySelector('.auth-container input[type="text"], .auth-container input[type="password"]');
+        if (input && !input.dataset.chnEnhanced) {
+            input.dataset.chnEnhanced = '1';
+            input.type = 'password';
+            input.autocomplete = 'off';
+
+            var wrap = document.createElement('span');
+            wrap.className = 'chn-sw-token-actions';
+
+            var toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'chn-sw-token-btn';
+            toggleBtn.textContent = 'Show';
+            toggleBtn.addEventListener('click', function () {
+                var hidden = input.type === 'password';
+                input.type = hidden ? 'text' : 'password';
+                toggleBtn.textContent = hidden ? 'Hide' : 'Show';
+            });
+
+            var copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'chn-sw-token-btn';
+            copyBtn.textContent = 'Copy';
+            copyBtn.addEventListener('click', function () {
+                copyText(input.value.trim(), copyBtn);
+            });
+
+            wrap.appendChild(toggleBtn);
+            wrap.appendChild(copyBtn);
+            input.insertAdjacentElement('afterend', wrap);
+        }
+
+        // 2. When already authorized, Swagger hides the input and shows ******;
+        //    add a masked saved-token box with Show/Hide + Copy so the token is never lost.
+        var authContainer = modal.querySelector('.auth-container');
+        if (authContainer && !input && !authContainer.querySelector('.chn-sw-saved-box')) {
+            var saved = getSavedSwaggerToken();
+            if (saved) {
+                var box = document.createElement('div');
+                box.className = 'chn-sw-saved-box';
+
+                var code = document.createElement('span');
+                code.className = 'chn-sw-saved-code';
+                var masked = '••••••••••••••••••••••••';
+                code.textContent = masked;
+                var revealed = false;
+
+                var showBtn = document.createElement('button');
+                showBtn.type = 'button';
+                showBtn.className = 'chn-sw-token-btn';
+                showBtn.textContent = 'Show';
+                showBtn.addEventListener('click', function () {
+                    revealed = !revealed;
+                    code.textContent = revealed ? saved : masked;
+                    showBtn.textContent = revealed ? 'Hide' : 'Show';
+                });
+
+                var cpBtn = document.createElement('button');
+                cpBtn.type = 'button';
+                cpBtn.className = 'chn-sw-token-btn';
+                cpBtn.textContent = 'Copy';
+                cpBtn.addEventListener('click', function () {
+                    copyText(saved, cpBtn);
+                });
+
+                box.appendChild(code);
+                box.appendChild(showBtn);
+                box.appendChild(cpBtn);
+
+                var btnWrapper = authContainer.querySelector('.auth-btn-wrapper');
+                if (btnWrapper) {
+                    btnWrapper.insertAdjacentElement('beforebegin', box);
+                } else {
+                    authContainer.appendChild(box);
+                }
+            }
+        }
+    }
+
+    var observer = new MutationObserver(enhanceAuthModal);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+"""
+
+
+@app.get("/docs", include_in_schema=False)
+async def custom_swagger_ui() -> HTMLResponse:
+    html_response = get_swagger_ui_html(
+        openapi_url=app.openapi_url or "/openapi.json",
+        title=f"{app.title} - Swagger UI",
+        swagger_ui_parameters={"persistAuthorization": True},
+    )
+    html = html_response.body.decode("utf-8").replace("</body>", SWAGGER_TOKEN_HELPER_SNIPPET + "</body>")
+    return HTMLResponse(content=html)
 
 
 @app.get("/", include_in_schema=False)
