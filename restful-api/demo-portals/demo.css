@@ -461,6 +461,40 @@ body {
     color: var(--gov-navy);
 }
 
+.gov-token-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.gov-token-wrap .gov-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.gov-token-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--gov-border);
+    background: #f8fafc;
+    color: var(--gov-navy);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.gov-token-btn:hover {
+    background: #eef2ff;
+    border-color: #cbd5e1;
+}
+
 .gov-section[hidden] { display: none; }
 
 .gov-json {
