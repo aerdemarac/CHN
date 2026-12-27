@@ -1,6 +1,7 @@
 .icon--search   { --icon: url("../assets/icons/search.svg"); }
 .icon--envelope { --icon: url("../assets/icons/envelope.svg"); }
-.icon--geo      { --icon: url("../assets/icons/geo-alt.svg"); }
+.icon--eye      { --icon: url("../assets/icons/eye.svg"); }
+.icon--eye-slash { --icon: url("../assets/icons/eye-slash.svg"); }
 .icon--cases    { --icon: url("../assets/icons/clipboard2-pulse.svg"); }
 
 .topbar + .content {
@@ -165,6 +166,24 @@
 .patients-result__value {
     margin: 4px 0 0;
     overflow-wrap: anywhere;
+}
+
+.patients-result__contact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.patients-result__reveal {
+    flex-shrink: 0;
+    padding: 0 12px;
+    min-width: 44px;
+    min-height: 44px;
+}
+
+.patients-result__reveal .icon {
+    width: 1.25rem;
+    height: 1.25rem;
 }
 
 .patients-result__link {

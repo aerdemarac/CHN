@@ -76,7 +76,7 @@ try {
         $searchParams[':scope_id'] = $scope['hospital_id'];
     }
 
-    $sql = "SELECT p.patient_id, u.name, u.surname, u.birth_date, u.phone, u.email, p.full_address,
+    $sql = "SELECT p.patient_id, u.name, u.surname, u.birth_date, u.phone, u.email,
                    c.case_id, c.case_state, dep.department_name, h.hospital_name
             FROM `patient` p
             INNER JOIN `user` u ON u.user_id = p.user_id
@@ -113,7 +113,6 @@ try {
                 'age' => $age,
                 'phone' => $row['phone'] !== null ? (string) $row['phone'] : null,
                 'email' => (string) $row['email'],
-                'full_address' => $row['full_address'] !== null ? (string) $row['full_address'] : null,
                 'cases' => [],
             ];
         }
