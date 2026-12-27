@@ -699,7 +699,7 @@ require $chnProjectRoot . '/include/top-bar.php';
                                                                 data-appointment-complete="<?= (int) $appointmentsItem['appointment_id'] ?>"><?= te('appointments.complete_visit') ?></button>
                                                     <?php endif; ?>
                                                     <?php if ($appointmentsCanDiagnose): ?>
-                                                        <a class="btn btn--outline btn--sm" href="<?= appointmentsEscape('medical-cases.php?case=' . (int) $appointmentsItem['case_id'] . '#add-diagnosis') ?>"><?= te('appointments.add_diagnosis') ?></a>
+                                                        <a class="btn btn--outline btn--sm" href="<?= appointmentsEscape('medical-cases.php?case=' . (int) $appointmentsItem['case_id'] . '#case-details') ?>"><?= te('appointments.add_diagnosis') ?></a>
                                                     <?php endif; ?>
                                                     <?php if ($appointmentsIsOpen): ?>
                                                         <button type="button" class="btn btn--outline btn--sm appointments-actions__cancel"
