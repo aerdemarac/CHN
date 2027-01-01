@@ -96,6 +96,69 @@
         });
     }
 
+    const maskEmailValue = (val) => {
+        const trimmed = (val || '').trim();
+        const at = trimmed.indexOf('@');
+        if (at <= 0) return '***';
+        const local = trimmed.slice(0, at);
+        const domain = trimmed.slice(at + 1);
+        if (local.length === 1) return `*@${domain}`;
+        if (local.length === 2) return `${local[0]}*@${domain}`;
+        return `${local[0]}${'*'.repeat(Math.min(4, local.length - 2))}${local[local.length - 1]}@${domain}`;
+    };
+
+    const maskPhoneValue = (val) => {
+        const trimmed = (val || '').trim();
+        if (!trimmed) return '';
+        const hasPlus = trimmed.startsWith('+');
+        const digits = trimmed.replace(/\D/g, '');
+        const len = digits.length;
+        if (len <= 4) return (hasPlus ? '+' : '') + '*'.repeat(len);
+        const prefixLen = Math.min(3, len - 2);
+        const prefix = (hasPlus ? '+' : '') + digits.slice(0, prefixLen);
+        const suffix = digits.slice(-2);
+        const maskedCount = Math.max(2, len - prefixLen - 2);
+        const stars = '*'.repeat(maskedCount).replace(/(.{3})(?=.)/g, '$1 ');
+        return `${prefix} ${stars} ${suffix}`;
+    };
+
+    function addContact(dd, field, value) {
+        if (!value) {
+            dd.textContent = msg('not_provided');
+            return;
+        }
+
+        var phone = field === 'phone';
+        var masked = phone ? maskPhoneValue(value) : maskEmailValue(value);
+        var display = el('span');
+        var button = el('button', 'btn btn--outline patients-result__reveal');
+        var icon = el('span', 'icon icon--eye');
+        icon.setAttribute('aria-hidden', 'true');
+        button.type = 'button';
+        button.appendChild(icon);
+        dd.classList.add('patients-result__contact');
+        dd.appendChild(display);
+        dd.appendChild(button);
+
+        function setVisible(visible) {
+            if (visible) {
+                var link = el('a', 'patients-result__link', value);
+                link.href = phone ? 'tel:' + value.replace(/[^0-9+]/g, '') : 'mailto:' + value;
+                display.replaceChildren(link);
+            } else {
+                display.textContent = masked;
+            }
+            button.setAttribute('aria-pressed', String(visible));
+            button.setAttribute('aria-label', msg(visible ? 'hide_value' : 'show_value', { field: msg(field) }));
+            icon.className = visible ? 'icon icon--eye-slash' : 'icon icon--eye';
+        }
+
+        setVisible(false);
+        button.addEventListener('click', function () {
+            setVisible(button.getAttribute('aria-pressed') !== 'true');
+        });
+    }
+
     function renderResults(patients, radio) {
         resultsSection.textContent = '';
         resultsSection.hidden = false;
@@ -169,23 +232,11 @@
             }
 
             addRow('icon--phone', msg('phone'), function (dd) {
-                if (patient.phone) {
-                    var a = el('a', 'patients-result__link', patient.phone);
-                    a.href = 'tel:' + patient.phone.replace(/[^0-9+]/g, '');
-                    dd.appendChild(a);
-                } else {
-                    dd.textContent = msg('not_provided');
-                }
+                addContact(dd, 'phone', patient.phone);
             });
 
             addRow('icon--envelope', msg('email'), function (dd) {
-                var a = el('a', 'patients-result__link', patient.email);
-                a.href = 'mailto:' + patient.email;
-                dd.appendChild(a);
-            });
-
-            addRow('icon--geo', msg('address'), function (dd) {
-                dd.textContent = patient.full_address || msg('not_provided');
+                addContact(dd, 'email', patient.email);
             });
 
             addRow('icon--cases', casesLabel, function (dd) {
