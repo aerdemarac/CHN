@@ -118,7 +118,7 @@ $chatRoleLabels = [
 $chatLangLabels = ['en' => 'English', 'tr' => 'Turkish', 'ru' => 'Russian'];
 $chatDeviceLabels = [
     'desktop' => 'desktop (computer browser; the left menu is always visible)',
-    'mobile' => 'mobile (narrow screen; the left menu is hidden behind the Menu button at the top right)',
+    'mobile' => 'mobile (narrow screen; the left menu is hidden behind the Menu button at the top left)',
     'desktop_app' => 'desktop_app (CHN desktop application; the left menu is always visible)',
     'unknown' => 'unknown',
 ];
