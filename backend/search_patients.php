@@ -12,6 +12,10 @@ $input = chnRequireJsonPost();
 $searchBy = chnInputString($input, 'search_by');
 $rawQuery = chnInputString($input, 'q');
 
+if ($searchBy === 'national_id' && $sessionUser['role'] !== 'healthcare_staff') {
+    chnJsonError('FORBIDDEN', 'Only healthcare staff can search by national ID.', 403);
+}
+
 if ($rawQuery !== '' && !in_array($searchBy, ['phone', 'email', 'national_id', 'name'], true)) {
     chnJsonError('INVALID_INPUT', 'Select a valid search type.', 422);
 }

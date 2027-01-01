@@ -8,7 +8,7 @@ return [
     'patients.denied_text' => 'Doktorlar ve sağlık personeli bu sayfada, bölümlerinde veya hastanelerinde vakası olan hastaların iletişim bilgilerini arar.',
     'patients.back_dashboard' => 'Ana sayfaya dön',
     'patients.search_title' => 'Hasta bul',
-    'patients.search_subtitle_doctor' => 'Tam telefon numarası, e-posta adresi veya kimlik numarasıyla ya da hastanın adıyla arayın. Yalnızca bölümünüzde vakası olan hastalar bulunabilir.',
+    'patients.search_subtitle_doctor' => 'Hastanın adı, tam telefon numarası veya e-posta adresiyle arayın. Yalnızca bölümünüzde vakası olan hastalar bulunabilir.',
     'patients.search_subtitle_healthcare_staff' => 'Tam telefon numarası, e-posta adresi veya kimlik numarasıyla ya da hastanın adıyla arayın. Yalnızca hastanenizde vakası olan hastalar bulunabilir.',
     'patients.search_by' => 'Arama ölçütü',
     'patients.type_national_id' => 'Kimlik No',

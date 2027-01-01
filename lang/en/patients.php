@@ -8,7 +8,7 @@ return [
     'patients.denied_text' => 'Doctors and healthcare staff use this page to look up the contact details of patients who have a case in their department or hospital.',
     'patients.back_dashboard' => 'Back to dashboard',
     'patients.search_title' => 'Find a patient',
-    'patients.search_subtitle_doctor' => "Search with an exact phone number, email address or national ID, or with the patient's name. Only patients who have a case in your department can be found.",
+    'patients.search_subtitle_doctor' => "Search with the patient's name, exact phone number or email address. Only patients who have a case in your department can be found.",
     'patients.search_subtitle_healthcare_staff' => "Search with an exact phone number, email address or national ID, or with the patient's name. Only patients who have a case in your hospital can be found.",
     'patients.search_by' => 'Search by',
     'patients.type_national_id' => 'National ID',
