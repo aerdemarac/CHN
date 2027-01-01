@@ -58,6 +58,7 @@ return [
     'emergency.reported_time' => 'Bildirim saati',
     'emergency.handled_at' => 'İlgilenilme zamanı',
     'emergency.gps_location' => 'GPS Koordinatları',
+    'emergency.open_gmaps' => 'Google Haritalar\'da Aç',
     'emergency.account_address' => 'Hesap Adresi',
     'emergency.manual_address' => 'Manuel Adres',
     'emergency.hospital' => 'Atanan Hastane',

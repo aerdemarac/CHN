@@ -58,6 +58,7 @@ return [
     'emergency.reported_time' => 'Время вызова',
     'emergency.handled_at' => 'Обработан',
     'emergency.gps_location' => 'GPS-координаты',
+    'emergency.open_gmaps' => 'Открыть в Google Картах',
     'emergency.account_address' => 'Адрес аккаунта',
     'emergency.manual_address' => 'Ручной адрес',
     'emergency.hospital' => 'Назначенная больница',

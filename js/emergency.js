@@ -10,6 +10,7 @@
     const review = document.getElementById('emergency-review');
     const reviewTitle = document.getElementById('emergency-review-title');
     const gpsField = document.getElementById('emergency-gps');
+    const gmapsLink = document.getElementById('emergency-gmaps-link');
     const addressField = document.getElementById('emergency-address');
     const matchGroup = document.getElementById('emergency-match-group');
     const matchYes = document.getElementById('emergency-match-yes');
@@ -141,6 +142,10 @@
         gps = null;
         draft = null;
         gpsField.textContent = '';
+        if (gmapsLink) {
+            gmapsLink.hidden = true;
+            gmapsLink.removeAttribute('href');
+        }
         addressField.textContent = '';
         warningLocation.textContent = '';
         warningType.textContent = '';
@@ -265,6 +270,10 @@
         start.hidden = true;
         review.hidden = false;
         gpsField.textContent = msg('finding');
+        if (gmapsLink) {
+            gmapsLink.hidden = true;
+            gmapsLink.removeAttribute('href');
+        }
         status.textContent = '';
         updateReview();
         reviewTitle.focus();
@@ -298,6 +307,15 @@
         gpsField.textContent = gps
             ? msg('coords', { lat: latitude.toFixed(6), lng: longitude.toFixed(6) })
             : (errMsgs[code] ?? errMsgs[2]);
+        if (gmapsLink) {
+            if (gps) {
+                gmapsLink.href = `https://www.google.com/maps?q=${encodeURIComponent(`${latitude.toFixed(6)},${longitude.toFixed(6)}`)}`;
+                gmapsLink.hidden = false;
+            } else {
+                gmapsLink.hidden = true;
+                gmapsLink.removeAttribute('href');
+            }
+        }
         status.textContent = gps ? msg('gpsReady') : gpsField.textContent;
         state = 'review';
         updateReview();

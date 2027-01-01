@@ -122,6 +122,21 @@ if (!function_exists('emergencyDate')) {
     }
 }
 
+if (!function_exists('emergencyGmapsUrl')) {
+    function emergencyGmapsUrl(?string $gps): ?string
+    {
+        if ($gps === null || !preg_match('/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/', $gps, $m)) {
+            return null;
+        }
+        $lat = (float) $m[1];
+        $lng = (float) $m[2];
+        if ($lat < -90.0 || $lat > 90.0 || $lng < -180.0 || $lng > 180.0) {
+            return null;
+        }
+        return 'https://www.google.com/maps?q=' . rawurlencode(sprintf('%.6F,%.6F', $lat, $lng));
+    }
+}
+
 $pendingCount = count(array_filter($records, static fn(array $r): bool => $r['status'] === 'pending'));
 $handledCount = $isLogs ? 0 : count(array_filter($records, static fn(array $r): bool => ($r['hospital_id'] ?? null) !== null && ($staffHospitalId === null || (int) $r['hospital_id'] === $staffHospitalId)));
 $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['status'] === 'fraud'));
@@ -319,7 +334,10 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                         </td>
                         <?php if (!$isLogs): ?><td><?= emergencyEscape($typeLabel) ?></td><?php endif; ?>
                         <?php if ($isLogs): ?><td><?= emergencyEscape(emergencyValue($record['ip_address'])) ?></td><?php endif; ?>
-                        <?php if (!$isLogs): ?><td class="emergency-demo__loc-cell"><?= emergencyEscape($locationSummary) ?></td><?php endif; ?>
+                        <?php if (!$isLogs): ?>
+                        <?php $gmapsUrl = emergencyGmapsUrl($record['gps_location'] ?? null); ?>
+                        <td><?= emergencyEscape($locationSummary) ?></td>
+                        <?php endif; ?>
                         <td><?= emergencyEscape(emergencyDate($record['created_at'], 'Y-m-d H:i:s', 'medium_time')) ?></td>
                         <td><span class="emergency-demo__status emergency-demo__status--<?= emergencyEscape($record['status']) ?>" data-role="status-badge"><?= emergencyEscape($labels[$record['status']] ?? $record['status']) ?></span></td>
                         <?php if (!$isLogs): ?><td data-role="assignment-cell"><?= emergencyEscape($assignmentSummary) ?></td><?php endif; ?>
@@ -336,7 +354,7 @@ $fraudCount = count(array_filter($records, static fn(array $r): bool => $r['stat
                                     <?php if (!$isLogs): ?>
                                     <div><dt><?= te('emergency.handled_at') ?></dt><dd data-role="detail-handled-at"><?= emergencyEscape(emergencyDate($record['handled_at'], 'Y-m-d H:i:s', 'medium_time')) ?></dd></div>
                                     <div><dt><?= te('emergency.col_type') ?></dt><dd><?= emergencyEscape($typeLabel) ?></dd></div>
-                                    <div><dt><?= te('emergency.gps_location') ?></dt><dd><?= emergencyEscape(emergencyValue($record['gps_location'])) ?></dd></div>
+                                    <div><dt><?= te('emergency.gps_location') ?></dt><dd class="emergency-demo__loc-wrap"><span><?= emergencyEscape(emergencyValue($record['gps_location'])) ?></span><?php if ($gmapsUrl !== null): ?> <a class="emergency-demo__gmaps-icon-btn" href="<?= emergencyEscape($gmapsUrl) ?>" target="_blank" rel="noopener noreferrer" title="<?= te('emergency.open_gmaps') ?>" aria-label="<?= te('emergency.open_gmaps') ?>"><img src="../assets/icons/google-maps.png" alt="" width="20" height="20"></a><?php endif; ?></dd></div>
                                     <div><dt><?= te('emergency.account_address') ?></dt><dd><?= emergencyEscape(emergencyValue($record['account_address'])) ?></dd></div>
                                     <div><dt><?= te('emergency.manual_address') ?></dt><dd><?= emergencyEscape(emergencyValue($record['manual_address'])) ?></dd></div>
                                     <div><dt><?= te('emergency.hospital') ?></dt><dd data-role="detail-hospital"><?= emergencyEscape(emergencyValue($hospitalName)) ?></dd></div>

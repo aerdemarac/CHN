@@ -577,6 +577,10 @@
 }
 
 .emergency__loc-card--gps .emergency__loc-dd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     font-size: 1rem;
     color: var(--color-primary);
@@ -1199,4 +1203,26 @@
 
 .emergency__result-ref:empty {
     display: none;
+}
+
+.emergency__gmaps-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.emergency__gmaps-icon-btn:hover {
+    background-color: rgba(18, 59, 93, 0.08);
+    transform: scale(1.08);
+}
+.emergency__gmaps-icon-btn:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+}
+.emergency__gmaps-icon-btn[hidden] {
+    display: none !important;
 }

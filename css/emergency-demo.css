@@ -30,7 +30,11 @@
 .emergency-demo__tag { display: inline-block; margin-inline-start: 6px; padding: 2px 6px; border-radius: 6px; font-size: .75rem; font-weight: 600; background: #F4F7FA; color: #64748B; border: 1px solid #E2E8F0; }
 .emergency-demo__tag--danger { color: #D64545; background: rgba(214, 69, 69, .1); border-color: rgba(214, 69, 69, .3); }
 .emergency-demo__muted-inline { color: #64748B; font-size: .8125rem; margin-inline-start: 4px; }
-.emergency-demo__loc-cell { max-width: 240px; white-space: normal; overflow-wrap: anywhere; }
+.emergency-demo__loc-cell { max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
+.emergency-demo__loc-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.emergency-demo__gmaps-icon-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px; transition: background-color .15s ease, transform .15s ease; }
+.emergency-demo__gmaps-icon-btn:hover { background-color: rgba(18, 59, 93, .08); transform: scale(1.08); }
+.emergency-demo__gmaps-icon-btn:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
 .emergency-demo__feedback { margin: 0 0 16px; }
 .emergency-demo button:disabled { opacity: .65; cursor: not-allowed; }
 .emergency-demo [hidden] { display: none !important; }

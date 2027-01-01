@@ -27,6 +27,7 @@ return [
     'emergency_call.review_title' => 'Konumunuzu ve Bilgilerinizi Kontrol Edin',
     'emergency_call.review_subtitle' => 'Lütfen aşağıda tespit edilen koordinatlarınızı veya kayıtlı hesap adresinizi doğrulayın.',
     'emergency_call.gps_label' => 'Mevcut GPS Konumu',
+    'emergency_call.open_gmaps' => 'Google Haritalar\'da Aç',
     'emergency_call.address_label' => 'Hesap Adresi',
     'emergency_call.match_question' => 'GPS konumunuz ile hesaptan gelen adres eşleşiyor mu?',
     'emergency_call.match_yes' => 'Evet, eşleşiyor',

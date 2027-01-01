@@ -182,7 +182,7 @@ function requireRole(array $allowedRoles, bool $isApi = true): array
 
     try {
         $pdo = chnGetPdo();
-        $banStmt = $pdo->prepare('SELECT is_banned FROM `user` WHERE user_id = :user_id LIMIT 1');
+        $banStmt = $pdo->prepare('SELECT is_banned, name, surname FROM `user` WHERE user_id = :user_id LIMIT 1');
         $banStmt->execute([':user_id' => (int) $_SESSION['user_id']]);
         $banRow = $banStmt->fetch();
         if ($banRow === false || (int) $banRow['is_banned'] === 1) {
@@ -197,6 +197,8 @@ function requireRole(array $allowedRoles, bool $isApi = true): array
             header('Location: ' . $baseUrl . 'login.php');
             exit;
         }
+        $_SESSION['name'] = (string) ($banRow['name'] ?? '');
+        $_SESSION['surname'] = (string) ($banRow['surname'] ?? '');
     } catch (Throwable $e) {
         chnLogError('Session verification error: ' . $e->getMessage());
     }
