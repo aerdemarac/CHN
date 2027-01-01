@@ -193,7 +193,12 @@ try {
         <header class="card__header">
             <div>
                 <h2 class="card__title" id="feedback-form-title"><?= fbEscape($view['form']) ?></h2>
-                <p class="card__subtitle"><?= te('feedback.form_subtitle') ?></p>
+                <p class="card__subtitle">
+                    <?= te('feedback.form_subtitle') ?>
+                    <?php if ($role === 'patient'): ?>
+                        <strong><?= te('feedback.patient_privacy_warning') ?></strong>
+                    <?php endif; ?>
+                </p>
             </div>
         </header>
         <form id="feedback-form" method="post" action="../backend/create_feedback.php" novalidate
